@@ -56,7 +56,7 @@ Config key: `model`. A complete method. A seed-based detector holds the six stag
 
 ## Scene encoders
 
-Config key: `model.backbone`. Point cloud to features, on every point or on a subsample. <span class="gp-nowrap"><span class="gp-chip">Seed-based methods</span> [Options](slots/scene_encoders.md)</span>
+Config key: `model.backbone`. Point cloud to features, on every point or on a subsample. Used by the seed-based methods. [List of options](slots/scene_encoders.md).
 
 ??? note "Classes"
 
@@ -104,7 +104,7 @@ Config key: `model.backbone`. Point cloud to features, on every point or on a su
 
 ## Image encoders
 
-Config key: `model.image_encoder`. RGB or RGB-D image to feature maps. <span class="gp-nowrap"><span class="gp-chip">HGGD only</span> [Options](slots/image_encoders.md)</span>
+Config key: `model.image_encoder`. RGB or RGB-D image to feature maps. Used by HGGD. [List of options](slots/image_encoders.md).
 
 ??? note "Classes"
 
@@ -121,7 +121,7 @@ Config key: `model.image_encoder`. RGB or RGB-D image to feature maps. <span cla
 
 ## Seed proposals
 
-Config key: `model.proposal`. Scene features to seed points. <span class="gp-nowrap"><span class="gp-chip">Seed-based methods</span> [Options](slots/proposal.md)</span>
+Config key: `model.proposal`. Scene features to seed points. Used by the seed-based methods. [List of options](slots/proposal.md).
 
 ??? note "Classes"
 
@@ -142,7 +142,7 @@ Config key: `model.proposal`. Scene features to seed points. <span class="gp-now
 
 ## Seed samplers
 
-Config key: `model.proposal.sampler`. Selection of the seeds among the candidate points of a proposal. <span class="gp-nowrap"><span class="gp-chip">Seed-based methods</span> [Options](slots/proposal.md)</span>
+Config key: `model.proposal.sampler`. Selection of the seeds among the candidate points of a proposal. Used by the seed-based methods. [List of options](slots/proposal.md).
 
 ??? note "Classes"
 
@@ -168,7 +168,7 @@ Config key: `model.proposal.sampler`. Selection of the seeds among the candidate
 
 ## View stages
 
-Config key: `model.view`. One approach direction per seed. <span class="gp-nowrap"><span class="gp-chip">Seed-based methods</span> [Options](slots/view.md)</span>
+Config key: `model.view`. One approach direction per seed. Used by the seed-based methods. [List of options](slots/view.md).
 
 ??? note "Classes"
 
@@ -194,7 +194,7 @@ Config key: `model.view`. One approach direction per seed. <span class="gp-nowra
 
 ## Assigners
 
-Config key: `model.assigner`. Matching of seeds and views to grasp labels, in training. <span class="gp-nowrap"><span class="gp-chip">Seed-based methods</span> [Options](slots/head_loss.md)</span>
+Config key: `model.assigner`. Matching of seeds and views to grasp labels, in training. Used by the seed-based methods. [List of options](slots/head_loss.md).
 
 ??? note "Classes"
 
@@ -214,7 +214,7 @@ Config key: `model.assigner`. Matching of seeds and views to grasp labels, in tr
 
 ## Groupers
 
-Config key: `model.grouper`. One local crop per seed, aligned with its approach direction. <span class="gp-nowrap"><span class="gp-chip">Seed-based methods</span> [Options](slots/grouper.md)</span>
+Config key: `model.grouper`. One local crop per seed, aligned with its approach direction. Used by the seed-based methods. [List of options](slots/grouper.md).
 
 ??? note "Classes"
 
@@ -244,7 +244,7 @@ Config key: `model.grouper`. One local crop per seed, aligned with its approach 
 
 ## Head bundles
 
-Config key: `model.head`. Prediction layers, target encoder, loss and decoder as one unit. <span class="gp-nowrap"><span class="gp-chip">Seed-based methods</span> [Options](slots/head_loss.md)</span>
+Config key: `model.head`. Prediction layers, target encoder, loss and decoder as one unit. Used by the seed-based methods. [List of options](slots/head_loss.md).
 
 ??? note "Classes"
 
@@ -267,7 +267,7 @@ Config key: `model.head`. Prediction layers, target encoder, loss and decoder as
 
 ## Primitive losses
 
-Config key: `<stage>.<name>_loss`. Loss of one predicted quantity of a stage. <span class="gp-nowrap"><span class="gp-chip">Seed-based methods</span> [Options](slots/losses.md)</span>
+Config key: `<stage>.<name>_loss`. Loss of one predicted quantity of a stage. Used by the seed-based methods. [List of options](slots/losses.md).
 
 ??? note "Classes"
 
@@ -305,7 +305,7 @@ Config key: `<stage>.<name>_loss`. Loss of one predicted quantity of a stage. <s
 
 ## Post-processors
 
-Config key: `evaluation.variants.<name>[i]`. Filtering and reordering of the predicted grasps at inference. <span class="gp-nowrap"><span class="gp-chip">All methods</span> [Options](slots/post.md)</span>
+Config key: `evaluation.variants.<name>[i]`. Filtering and reordering of the predicted grasps at inference. Used by all methods. [List of options](slots/post.md).
 
 ??? note "Classes"
 
@@ -391,7 +391,7 @@ Config key: `evaluation.evaluator`. Benchmark protocol from prediction files to 
 
 ## Hooks
 
-Config key: `hooks[i]`. Actions around the training loop. <span class="gp-nowrap"><span class="gp-chip">All methods</span> [Options](slots/recipe.md)</span>
+Config key: `hooks[i]`. Actions around the training loop. Used by all methods. [List of options](slots/recipe.md).
 
 ??? note "Classes"
 
@@ -417,7 +417,7 @@ Config key: `hooks[i]`. Actions around the training loop. <span class="gp-nowrap
 
 ## Optimizers
 
-Config key: `optimizer`. The optimizers of `torch.optim`, by class name. <span class="gp-nowrap"><span class="gp-chip">All methods</span> [Options](slots/recipe.md)</span>
+Config key: `optimizer`. The optimizers of `torch.optim`, by class name. Used by all methods. [List of options](slots/recipe.md).
 
 Any class of the installed PyTorch, by name. `grasppanda components --slot optimizers` lists them.
 
@@ -436,7 +436,7 @@ Any class of the installed PyTorch, by name. `grasppanda components --slot optim
 
 ## Schedulers
 
-Config key: `scheduler`. The schedulers of `torch.optim.lr_scheduler`, by class name. <span class="gp-nowrap"><span class="gp-chip">All methods</span> [Options](slots/recipe.md)</span>
+Config key: `scheduler`. The schedulers of `torch.optim.lr_scheduler`, by class name. Used by all methods. [List of options](slots/recipe.md).
 
 Any class of the installed PyTorch, by name. `grasppanda components --slot schedulers` lists them.
 

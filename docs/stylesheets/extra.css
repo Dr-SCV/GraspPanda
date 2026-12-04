@@ -1,11 +1,18 @@
-/* GraspPanda documentation theme. Colours are shared with the explorer
- * (docs/explorer/explorer.css) so the site and the app read as one product. */
+/* GraspPanda documentation theme.
+ *
+ * Light pages: lab white (#ffffff), a cool mineral surface (#f1f5f5), graphite text (#0f1c1f).
+ * Dark pages: marine ink (#0b1416), the dark ground of point-cloud viewers.
+ * One accent, depth teal (#0b7470 light, #5bc2b5 dark): the middle tone of the colormaps that
+ * show depth images, and the color of the table in the scene of the social card.
+ * Green, amber and red mark status only: probe results, and pending or unavailable cells.
+ * Muted text keeps 4.5:1 or more on the page and on the surface, in both schemes.
+ * The explorer (docs/explorer/explorer.css) and the figures (tools/render_reproduction_figure.py,
+ * tools/make_brand_assets.py, tools/make_social_card.py) use the same values. */
 
 /* ------------------------------------------------------------------ fonts
  * Inter and JetBrains Mono, served from this site (docs/assets/fonts, subsets of the
- * releases named in THIRD_PARTY_NOTICES.md): no request leaves the site, and a reader
- * behind a firewall sees the same page. `theme.font: false` in mkdocs.yml switches the
- * theme's own font request off. */
+ * releases named in THIRD_PARTY_NOTICES.md). `theme.font: false` in mkdocs.yml switches the
+ * theme's own font request off. JetBrains Mono sets code only. */
 @font-face {
   font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap;
   src: url("../assets/fonts/Inter.var.woff2") format("woff2");
@@ -19,321 +26,503 @@
   src: url("../assets/fonts/JetBrainsMono.var.woff2") format("woff2");
 }
 
+/* ------------------------------------------------------------------ tokens
+ * Type scale (1 rem is 20 px below a width of 100em): the page title and the home masthead
+ * are display sizes; below them a page uses three sizes, heading (h2), body (prose, lists,
+ * h3, h4) and small (navigation, tables, code, folds), and a fourth, compact, step inside
+ * the dense result tables only. */
 :root {
   --md-text-font: "Inter";
   --md-code-font: "JetBrains Mono";
-  --md-accent-fg-color: #1a7f37;
-  --md-accent-fg-color--transparent: #1a7f371a;
-  --md-typeset-a-color: #0969da;
-  --gp-ink: #1f2328;
-  --gp-muted: #59636e;
-  --gp-line: #d1d9e0;
-  --gp-line-soft: #e6eaef;
-  --gp-surface: #f6f8fa;
-  --gp-chip-bg: #eff2f5;
-  --gp-chip-fg: #1f2328;
-  --gp-ok: #1a7f37;
-  --gp-ok-bg: #dafbe1;
-  --gp-warn: #9a6700;
-  --gp-warn-bg: #fff8c5;
-  --gp-no: #cf222e;
-  --gp-no-bg: #ffebe9;
-  --gp-hero-bg: linear-gradient(180deg, #f6f8fa 0%, #ffffff 100%);
-  --gp-radius: 0.4rem;
-  --gp-bar-bg: rgba(255, 255, 255, 0.86);
+  --gp-text-display: clamp(2rem, 1rem + 3.2vw, 3.6rem);
+  --gp-text-title: clamp(1.6rem, 1.2rem + 1.6vw, 2rem);
+  --gp-text-heading: 1.2rem;
+  --gp-text-body: 0.8rem;
+  --gp-text-sm: 0.7rem;
+  --gp-text-xs: 0.65rem;
+  --gp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --gp-radius: 0.3rem;
+  --gp-measure: 65ch;
 }
 
 [data-md-color-scheme="default"] {
-  --md-typeset-a-color: #0969da;
-  --md-typeset-color: var(--gp-ink);
-  --md-code-bg-color: var(--gp-surface);
-  --md-code-fg-color: var(--gp-ink);
-  --md-code-hl-keyword-color: #0550ae;
-  --md-code-hl-string-color: #116329;
+  --gp-bg: #ffffff;           /* lab white */
+  --gp-surface: #f1f5f5;      /* mineral */
+  --gp-surface-2: #e6eded;
+  --gp-line: #d3dcdc;
+  --gp-line-soft: #e3e9e9;
+  --gp-ink: #0f1c1f;          /* graphite */
+  --gp-muted: #586a6e;        /* 5.6:1 on lab white, 5.1:1 on mineral */
+  --gp-accent: #0b7470;       /* depth teal, 5.6:1 on lab white */
+  --gp-accent-strong: #085956;
+  --gp-accent-tint: #e1f0ee;
+  --gp-on-accent: #ffffff;
+  --gp-ok: #17643a;    --gp-ok-bg: #e2f3e8;
+  --gp-warn: #7a4e00;  --gp-warn-bg: #fcf1d8;
+  --gp-no: #a1242c;    --gp-no-bg: #fce8e8;
+  --gp-code-key: #0b7470;
+  --gp-code-string: #2f5e86;
 }
 
-/* The dark scheme stands on the surfaces of the explorer, so a page, a figure and the
- * app share one background. */
 [data-md-color-scheme="slate"] {
-  --md-default-bg-color: #0d1117;
-  --md-default-fg-color: #e6edf3;
-  --md-default-fg-color--light: #9198a1;
-  --md-default-fg-color--lighter: #6e7681;
-  --md-default-fg-color--lightest: #21262d;
-  --md-typeset-color: #d1d7e0;
-  --md-code-bg-color: #151b23;
-  --md-code-fg-color: #e6edf3;
-  --md-typeset-a-color: #4493f8;
-  --md-accent-fg-color: #3fb950;
-  --md-accent-fg-color--transparent: #3fb9501a;
-  --gp-ink: #e6edf3;
-  --gp-muted: #9198a1;
-  --gp-line: #30363d;
-  --gp-line-soft: #21262d;
-  --gp-surface: #151b23;
-  --gp-chip-bg: #262c36;
-  --gp-chip-fg: #e6edf3;
-  --gp-ok: #3fb950;
-  --gp-ok-bg: #12261e;
-  --gp-warn: #d29922;
-  --gp-warn-bg: #272115;
-  --gp-no: #f85149;
-  --gp-no-bg: #2d1416;
-  --gp-hero-bg: linear-gradient(180deg, #151b23 0%, var(--md-default-bg-color) 100%);
-  --gp-bar-bg: rgba(13, 17, 23, 0.82);
-  --md-code-hl-keyword-color: #79c0ff;
-  --md-code-hl-string-color: #7ee787;
+  --gp-bg: #0b1416;           /* marine ink */
+  --gp-surface: #121e21;
+  --gp-surface-2: #18272b;
+  --gp-line: #27393d;
+  --gp-line-soft: #1b2b2f;
+  --gp-ink: #e2ecec;
+  --gp-muted: #97abad;        /* 7.8:1 on marine ink, 7.1:1 on its surface */
+  --gp-accent: #5bc2b5;       /* depth teal, 8.7:1 on marine ink */
+  --gp-accent-strong: #84d6cb;
+  --gp-accent-tint: #12302f;
+  --gp-on-accent: #0b1416;
+  --gp-ok: #7bd69b;    --gp-ok-bg: #0f2a1c;
+  --gp-warn: #e7b85a;  --gp-warn-bg: #2b2210;
+  --gp-no: #f59a94;    --gp-no-bg: #321719;
+  --gp-code-key: #5bc2b5;
+  --gp-code-string: #8eb8da;
 }
-/* Highlighting in two colours and a grey: keywords and keys in blue, strings in green,
- * comments muted. Numbers, built-ins, escapes and names stay in ink, so a command line
- * shows no accidental red (a backslash, `test`, 0.35). */
+
+/* The theme's own variables, taken from the tokens. */
 [data-md-color-scheme] {
+  --md-default-bg-color: var(--gp-bg);
+  --md-default-bg-color--light: var(--gp-bg);
+  --md-default-fg-color: var(--gp-ink);
+  --md-default-fg-color--light: var(--gp-muted);
+  --md-default-fg-color--lighter: var(--gp-line);
+  --md-default-fg-color--lightest: var(--gp-line-soft);
+  --md-primary-fg-color: var(--gp-bg);
+  --md-primary-fg-color--light: var(--gp-surface);
+  --md-primary-fg-color--dark: var(--gp-line);
+  --md-primary-bg-color: var(--gp-ink);
+  --md-primary-bg-color--light: var(--gp-muted);
+  --md-accent-fg-color: var(--gp-accent-strong);
+  --md-accent-fg-color--transparent: var(--gp-accent-tint);
+  --md-accent-bg-color: var(--gp-on-accent);
+  --md-typeset-color: var(--gp-ink);
+  --md-typeset-a-color: var(--gp-accent);
+  --md-typeset-table-color: var(--gp-line-soft);
+  --md-typeset-table-color--light: var(--gp-surface);
+  --md-code-bg-color: var(--gp-surface);
+  --md-code-fg-color: var(--gp-ink);
+  --md-code-hl-color: var(--gp-accent);
+  --md-code-hl-color--light: var(--gp-accent-tint);
+  --md-code-hl-keyword-color: var(--gp-code-key);
+  --md-code-hl-string-color: var(--gp-code-string);
+  --md-code-hl-name-color: var(--md-code-fg-color);
+  --md-code-hl-operator-color: var(--md-code-fg-color);
+  --md-code-hl-punctuation-color: var(--gp-muted);
   --md-code-hl-number-color: var(--md-code-fg-color);
   --md-code-hl-special-color: var(--md-code-fg-color);
   --md-code-hl-constant-color: var(--md-code-fg-color);
   --md-code-hl-function-color: var(--md-code-fg-color);
   --md-code-hl-variable-color: var(--md-code-fg-color);
+  --md-code-hl-generic-color: var(--gp-muted);
   --md-code-hl-comment-color: var(--gp-muted);
-}
-
-body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
-
-/* ------------------------------------------------------------------ chrome
- * One quiet bar: a hairline instead of a shadow, the page showing through. */
-.md-header, .md-header--shadow {
-  color: var(--gp-ink); background-color: var(--gp-bar-bg); box-shadow: none;
-  border-bottom: 1px solid var(--gp-line-soft);
-  -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px);
-}
-.md-tabs { color: var(--gp-ink); background-color: transparent; }
-.md-header__title { font-weight: 650; letter-spacing: -0.01em; }
-.md-tabs__link { margin-top: 0.7rem; padding-bottom: 0.7rem; opacity: 1; color: var(--gp-muted); border-bottom: 2px solid transparent; transition: color 0.15s, border-color 0.15s; }
-.md-tabs__link:is(:hover, :focus-visible) { color: var(--gp-ink); }
-.md-tabs__item--active .md-tabs__link { color: var(--gp-ink); font-weight: 600; border-bottom-color: var(--gp-ink); }
-.md-tabs__item { height: auto; }
-.md-tabs__list { align-items: flex-end; }
-.md-source { color: var(--gp-ink); }
-.md-source__repository { font-weight: 500; }
-@media screen and (min-width: 60em) {
-  .md-search__form {
-    height: 1.7rem; border-radius: var(--gp-radius); background-color: var(--gp-surface);
-    box-shadow: inset 0 0 0 1px var(--gp-line); transition: box-shadow 0.15s, background-color 0.15s;
-  }
-  .md-search__form:hover { background-color: var(--gp-surface); box-shadow: inset 0 0 0 1px var(--gp-muted); }
-  .md-search__input { color: var(--gp-ink); font-size: 0.72rem; }
-  .md-search__input::placeholder { color: var(--gp-muted); }
-  .md-search__icon[for="__search"] { top: 0.25rem; color: var(--gp-muted); }
-  [data-md-toggle="search"]:checked ~ .md-header .md-search__form { border-radius: var(--gp-radius) var(--gp-radius) 0 0; background-color: var(--md-default-bg-color); }
-}
-.md-nav__title { color: var(--gp-ink); }
-.md-nav__link { color: var(--gp-muted); }
-.md-nav__link:is(:hover, :focus-visible) { color: var(--gp-ink); }
-.md-nav__item .md-nav__link--active, .md-nav__link--active code { color: var(--gp-ink); font-weight: 600; }
-.md-nav--secondary .md-nav__link--active { color: var(--md-accent-fg-color); }
-@media screen and (min-width: 76.25em) {
-  .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__link { color: var(--gp-ink); }
-  .md-nav__item--section > .md-nav__link { font-size: 0.62rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gp-muted); }
-}
-.md-path { font-size: 0.66rem; }
-
-.md-footer {
   --md-footer-fg-color: var(--gp-ink);
   --md-footer-fg-color--light: var(--gp-muted);
   --md-footer-fg-color--lighter: var(--gp-muted);
-  --md-footer-bg-color: var(--md-default-bg-color);
-  --md-footer-bg-color--dark: var(--md-default-bg-color);
-  border-top: 1px solid var(--gp-line-soft);
+  --md-footer-bg-color: var(--gp-bg);
+  --md-footer-bg-color--dark: var(--gp-bg);
+  --md-shadow-z1: 0 1px 2px rgba(5, 20, 22, 0.08);
+  --md-shadow-z2: 0 4px 14px -6px rgba(5, 20, 22, 0.22);
+  --md-shadow-z3: 0 12px 28px -10px rgba(5, 20, 22, 0.32);
+  color-scheme: light;
 }
+[data-md-color-scheme="slate"] { color-scheme: dark; }
+
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+::selection { background-color: var(--gp-accent-tint); }
+
+/* The pages and the header share one grid, wide enough for the result tables. */
+.md-grid { max-width: 68rem; }
+
+/* ------------------------------------------------------------------ motion
+ * Transitions move transform and opacity only, 140 to 240 ms, on one easing. Colors of
+ * links, buttons, rows and code change at once. */
+.md-typeset a, .md-typeset a::before, .md-typeset :is(code, kbd, pre), .md-typeset .md-button,
+.md-typeset .tabbed-labels > label, .md-typeset table:not([class]) tbody tr,
+.md-typeset :is(.admonition, details), .md-nav__link, .md-footer__link, .md-source,
+.md-header__button, .md-search__form, .md-search__icon, .md-search__input::placeholder,
+.md-search-result__link, .md-clipboard, .md-code__button, .md-code__nav {
+  transition: none;
+}
+.md-typeset .headerlink { transition: opacity 160ms var(--gp-ease); }
+.md-typeset summary::after { transition: transform 180ms var(--gp-ease); }
+.md-top { transition: transform 200ms var(--gp-ease), opacity 200ms var(--gp-ease); }
+@media screen and (max-width: 76.234375em) {
+  .md-sidebar--primary { transition: transform 240ms var(--gp-ease); }
+  .md-overlay { transition: width 0s 240ms, height 0s 240ms, opacity 240ms var(--gp-ease); }
+  [data-md-toggle="drawer"]:checked ~ .md-overlay { transition: opacity 240ms var(--gp-ease); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+}
+
+/* ------------------------------------------------------------------ header
+ * One line: the wordmark, the sections, the color scheme, search and the repository. The
+ * bar has the page's color and gets a hairline once the page scrolls (overrides/main.html
+ * sets gp-scrolled). */
+.md-header, .md-header--shadow {
+  color: var(--gp-ink); background-color: var(--gp-bg); box-shadow: none;
+}
+.md-header::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+  background-color: var(--gp-line); opacity: 0; transition: opacity 180ms var(--gp-ease);
+}
+.md-header.gp-scrolled::after { opacity: 1; }
+.md-header__inner { gap: 0.2rem; }
+
+.gp-brand {
+  display: flex; flex-shrink: 0; align-items: center; gap: 0.5rem; height: 2.4rem;
+  margin: 0 0.2rem; color: var(--gp-ink);
+}
+.gp-brand:is(:hover, :focus-visible) { color: var(--gp-ink); }
+.gp-brand img { display: block; width: 1.5rem; height: 1.5rem; }
+.gp-brand__name { font-size: 0.95rem; font-weight: 700; letter-spacing: -0.03em; }
+[data-md-color-scheme="default"] .gp-brand .gp-only-dark,
+[data-md-color-scheme="slate"] .gp-brand .gp-only-light { display: none; }
+
+.gp-sections { display: none; }
+@media screen and (min-width: 76.25em) {
+  .gp-sections {
+    display: flex; flex: 1 1 auto; align-items: stretch; gap: 0.8rem; min-width: 0;
+    height: 2.4rem; margin: 0 0 0 1rem; padding: 0; overflow: hidden; list-style: none;
+  }
+  .gp-sections__link {
+    position: relative; display: flex; align-items: center; height: 100%;
+    font-size: var(--gp-text-sm); font-weight: 500; white-space: nowrap; color: var(--gp-muted);
+  }
+  .gp-sections__link:is(:hover, :focus-visible) { color: var(--gp-ink); }
+  .gp-sections__link[aria-current] { color: var(--gp-ink); }
+  .gp-sections__link[aria-current]::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+    background-color: var(--gp-accent);
+  }
+  [data-md-toggle="search"]:checked ~ .md-header .gp-sections { visibility: hidden; }
+}
+@media screen and (min-width: 85em) {
+  .gp-sections { gap: 1.2rem; margin-left: 1.4rem; }
+}
+@media screen and (max-width: 76.234375em) {
+  .gp-brand { margin-left: 0.2rem; flex-grow: 1; }
+}
+
+.md-header__button.md-icon { color: var(--gp-muted); }
+.md-header__button.md-icon:is(:hover, :focus-visible) { color: var(--gp-ink); opacity: 1; }
+.md-header__option { margin-left: auto; }
+.md-source { color: var(--gp-muted); font-size: var(--gp-text-sm); }
+.md-source:is(:hover, :focus-visible) { color: var(--gp-ink); opacity: 1; }
+.md-source__repository { font-weight: 500; }
+@media screen and (min-width: 60em) {
+  .md-header__source { width: auto; max-width: none; margin-left: 0.6rem; }
+  .md-search__inner { width: 7rem; }
+  .md-search__form {
+    height: 1.7rem; border-radius: var(--gp-radius); background-color: var(--gp-surface);
+    box-shadow: inset 0 0 0 1px var(--gp-line-soft);
+  }
+  .md-search__form:hover { background-color: var(--gp-surface-2); }
+  .md-search__input { color: var(--gp-ink); font-size: var(--gp-text-sm); }
+  .md-search__input::placeholder { color: var(--gp-muted); }
+  .md-search__icon[for="__search"] { top: 0.25rem; color: var(--gp-muted); }
+  [data-md-toggle="search"]:checked ~ .md-header .md-search__form {
+    border-radius: var(--gp-radius) var(--gp-radius) 0 0; background-color: var(--gp-bg);
+    box-shadow: inset 0 0 0 1px var(--gp-line);
+  }
+}
+@media screen and (min-width: 85em) {
+  .md-search__inner { width: 9rem; }
+}
+/* The icon names the repository; its title says where it leads. */
+.md-header .md-source__icon + .md-source__repository { display: none; }
+.md-source__facts { display: none; }
+.md-search__output { border-radius: 0 0 var(--gp-radius) var(--gp-radius); }
+.md-search-result { color: var(--gp-ink); }
+.md-search-result__meta { font-size: var(--gp-text-sm); color: var(--gp-muted); background-color: var(--gp-surface); }
+.md-search-result__article { font-size: var(--gp-text-sm); }
+.md-search-result__teaser { font-size: var(--gp-text-sm); color: var(--gp-muted); }
+.md-typeset .footnote { font-size: var(--gp-text-sm); color: var(--gp-muted); }
+.md-search-result mark { color: var(--gp-accent); }
+
+/* ------------------------------------------------------------------ navigation */
+.md-nav { font-size: var(--gp-text-sm); }
+.md-nav__title { color: var(--gp-ink); }
+.md-nav__link { color: var(--gp-muted); }
+.md-nav__link:is(:hover, :focus-visible) { color: var(--gp-ink); }
+.md-nav__item .md-nav__link--active, .md-nav__link--active code { color: var(--gp-accent); font-weight: 600; }
+.md-nav--secondary .md-nav__title { font-weight: 600; color: var(--gp-ink); }
+@media screen and (min-width: 76.25em) {
+  .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__link {
+    font-weight: 650; color: var(--gp-ink);
+  }
+  .md-nav__item--section > .md-nav__link,
+  .md-nav__item--section > .md-nav__link[for] { font-weight: 600; color: var(--gp-ink); }
+}
+@media screen and (max-width: 76.234375em) {
+  .md-nav--primary .md-nav__title[for="__drawer"] { color: var(--gp-ink); background-color: var(--gp-surface); }
+  .md-nav--primary .md-nav__item--active > .md-nav__link { color: var(--gp-accent); }
+  .md-nav__source { color: var(--gp-ink); background-color: var(--gp-surface); }
+}
+
+/* ------------------------------------------------------------------ footer */
+.md-footer { border-top: 1px solid var(--gp-line-soft); }
 .md-footer__link { opacity: 1; padding-top: 1.1rem; padding-bottom: 0.9rem; }
-.md-footer__title { font-size: 0.8rem; font-weight: 600; }
-.md-footer__direction { font-size: 0.6rem; letter-spacing: 0.04em; text-transform: uppercase; opacity: 1; color: var(--gp-muted); }
-.md-footer-meta { border-top: 1px solid var(--gp-line-soft); }
-.md-copyright { font-size: 0.62rem; }
-.md-top { border-radius: 1rem; box-shadow: 0 0 0 1px var(--gp-line), 0 4px 12px rgba(31, 35, 40, 0.08); }
+.md-footer__link:is(:hover, :focus-visible) { opacity: 1; color: var(--gp-accent); }
+.md-footer__title { font-size: var(--gp-text-body); font-weight: 600; }
+.md-footer__direction { font-size: var(--gp-text-sm); opacity: 1; color: var(--gp-muted); }
+.md-footer-meta { border-top: 1px solid var(--gp-line-soft); background-color: var(--gp-bg); }
+.md-copyright { font-size: var(--gp-text-sm); color: var(--gp-muted); }
+.md-top {
+  font-size: var(--gp-text-sm); color: var(--gp-ink); background-color: var(--gp-bg);
+  border-radius: var(--gp-radius); box-shadow: 0 0 0 1px var(--gp-line), var(--md-shadow-z2);
+}
+.md-top:is(:hover, :focus-visible) { color: var(--gp-on-accent); background-color: var(--gp-accent); }
+.md-tooltip, .md-tooltip2 { font-size: var(--gp-text-sm); }
 
 /* ------------------------------------------------------------------ type */
-.md-typeset { font-feature-settings: "calt", "cv05", "cv08"; }
-.md-typeset h1 { margin-bottom: 1em; font-size: 1.8em; font-weight: 650; letter-spacing: -0.022em; color: var(--gp-ink); }
-.md-typeset h2 { margin-top: 2em; font-size: 1.35em; font-weight: 650; letter-spacing: -0.017em; }
-.md-typeset h3 { font-size: 1.1em; font-weight: 600; letter-spacing: -0.01em; }
-.md-typeset h4 { font-weight: 600; }
-.md-typeset :is(h2, h3, h4) { color: var(--gp-ink); }
+.md-typeset {
+  font-size: var(--gp-text-body); line-height: 1.65;
+  font-feature-settings: "calt", "cv05", "cv08";
+}
+.md-typeset :is(h1, h2, h3, h4, h5, h6) { color: var(--gp-ink); text-wrap: balance; }
+.md-typeset h1 {
+  margin: 0 0 0.9em; font-size: var(--gp-text-title); line-height: 1.15; font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.md-typeset h2 {
+  margin: 2.2em 0 0.6em; font-size: var(--gp-text-heading); line-height: 1.3; font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.md-typeset h3 {
+  margin: 1.8em 0 0.5em; font-size: var(--gp-text-body); line-height: 1.5; font-weight: 650;
+  letter-spacing: -0.005em;
+}
+.md-typeset h2 + h3 { margin-top: 0.8em; }
+.md-typeset :is(h4, h5, h6) { margin: 1.4em 0 0.4em; font-size: var(--gp-text-body); font-weight: 600; letter-spacing: 0; }
+.md-typeset h5 { text-transform: none; }
 .md-typeset :is(strong, b) { font-weight: 600; color: var(--gp-ink); }
+.md-typeset small { font-size: var(--gp-text-sm); color: var(--gp-muted); }
 .md-typeset a { text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
-.md-typeset a:is(:hover, :focus-visible) { color: var(--md-typeset-a-color); text-decoration: underline; }
-.md-typeset :is(a.md-button, a.gp-chip, a.headerlink, .grid.cards a, .md-content__button):is(:hover, :focus-visible) { text-decoration: none; }
+.md-typeset a:is(:hover, :focus-visible) { color: var(--gp-accent-strong); text-decoration: underline; }
+.md-typeset :is(a.md-button, a.headerlink, .md-content__button):is(:hover, :focus-visible) { text-decoration: none; }
 .md-typeset hr { border-bottom-color: var(--gp-line-soft); }
+.md-typeset .headerlink { color: var(--gp-line); }
+.md-typeset :target > .headerlink, .md-typeset .headerlink:is(:hover, :focus-visible) { color: var(--gp-accent); }
+.md-content__button { color: var(--gp-muted); }
+
+/* Prose keeps a reading measure; tables, code, figures and tabs use the column. */
+.md-typeset > :is(p, ul, ol, dl, blockquote),
+.md-typeset :is(li, dd) > p,
+.md-typeset .tabbed-block > :is(p, ul, ol),
+.md-typeset details > :is(p, ul, ol) { max-width: var(--gp-measure); }
+.md-typeset > p:has(> img:only-child), .md-typeset > p:has(> a:only-child > img) { max-width: none; }
 
 /* ------------------------------------------------------------------ code */
-.md-typeset code { font-size: 0.84em; border-radius: 0.3rem; font-feature-settings: "calt" 0, "liga" 0; }
-.md-typeset :not(pre) > code { padding: 0.1em 0.38em; box-shadow: inset 0 0 0 1px var(--gp-line-soft); }
-.md-typeset :is(h1, h2, h3, h4) code { box-shadow: none; }
-.md-typeset pre > code { border-radius: var(--gp-radius); box-shadow: inset 0 0 0 1px var(--gp-line-soft); font-size: 0.8em; line-height: 1.6; }
-.md-typeset .highlight span.filename { border-radius: var(--gp-radius) var(--gp-radius) 0 0; border-bottom: 0; box-shadow: inset 0 0 0 1px var(--gp-line-soft); font-weight: 600; }
+.md-typeset code { font-size: 0.875em; border-radius: 0.25rem; font-feature-settings: "calt" 0, "liga" 0; }
+.md-typeset :not(pre) > code { padding: 0.1em 0.35em; background-color: var(--gp-surface); box-shadow: none; }
+.md-typeset :is(h1, h2) code { font-size: inherit; background-color: transparent; padding: 0; }
+.md-typeset :is(h3, h4) code { font-size: var(--gp-text-sm); background-color: transparent; padding: 0; }
+.md-typeset pre > code {
+  font-size: var(--gp-text-sm); line-height: 1.6; border-radius: var(--gp-radius); box-shadow: none;
+  padding: 0.9em 1.1em;
+}
+.md-typeset .highlight span.filename {
+  font-size: var(--gp-text-sm); font-weight: 600; border-radius: var(--gp-radius) var(--gp-radius) 0 0;
+  border-bottom: 1px solid var(--gp-line-soft); background-color: var(--gp-surface);
+}
 .md-typeset .md-code__button, .md-typeset .md-clipboard { color: var(--gp-muted); }
-/* The copy button stands on the block's own colour: a long line ends under it instead of
- * showing through. */
-.md-typeset .md-code__nav, .md-typeset :hover > .md-code__nav { background-color: var(--md-code-bg-color); }
-/* Six method names fit the column without a scroller. */
-.md-typeset .tabbed-labels > label { padding-left: 0.85em; padding-right: 0.85em; font-weight: 600; font-size: 0.66rem; color: var(--gp-muted); }
+.md-typeset .md-code__button:is(:hover, :focus-visible), .md-typeset .md-clipboard:is(:hover, :focus-visible) { color: var(--gp-accent); }
+/* The copy button stands in the corner on the block's own color: a long line ends under it. */
+.md-typeset .md-code__nav, .md-typeset :hover > .md-code__nav {
+  top: 0; right: 0; padding: 0.45rem; border-radius: 0 var(--gp-radius) 0 var(--gp-radius);
+  background-color: var(--md-code-bg-color);
+}
+.md-typeset kbd { font-size: var(--gp-text-sm); box-shadow: 0 0 0 1px var(--gp-line), 0 1px 0 1px var(--gp-line); border-radius: 0.25rem; }
+.md-typeset .highlight .gp, .md-typeset .highlight .go { color: var(--gp-muted); }
+
+/* ------------------------------------------------------------------ tabs
+ * Content tabs are a control: an underlined label, sentence case. */
+.md-typeset .tabbed-set { margin: 1.2em 0; }
+.md-typeset .tabbed-labels { box-shadow: inset 0 -1px 0 var(--gp-line-soft); }
+.md-typeset .tabbed-labels > label {
+  padding: 0.7em 0.9em 0.6em; font-size: var(--gp-text-sm); font-weight: 500; color: var(--gp-muted);
+}
 .md-typeset .tabbed-labels > label:hover { color: var(--gp-ink); }
-.md-typeset kbd { box-shadow: 0 0 0 1px var(--gp-line), 0 1px 0 1px var(--gp-line); border-radius: 0.25rem; }
-
-/* The repository widget of the header names the repository and nothing else: the release
- * GitHub reports is a tag of the earlier, unrelated code base (v0.56), and star and fork
- * counters say nothing a reader of the documentation came for. */
-.md-source__facts { display: none; }
-
-/* A measured combination that predicted no grasp on any probed frame
- * (tools/make_combination_docs.py, tools/make_method_pages.py). */
-.gp-nograsp { color: var(--md-default-fg-color--light); opacity: 0.75; }
-
-/* ------------------------------------------------------------------ hero */
-.gp-hero { background: var(--gp-hero-bg); border-bottom: 1px solid var(--gp-line); }
-.gp-hero__inner { padding: 3.2rem 0.8rem 2.6rem; }
-.gp-hero__text { max-width: 40rem; }
-.gp-hero h1 {
-  margin: 0 0 0.9rem; font-size: 2.3rem; line-height: 1.1; font-weight: 700;
-  letter-spacing: -0.03em; color: var(--gp-ink);
-}
-.gp-hero__lead { margin: 0 0 1.5rem; font-size: 1.05rem; line-height: 1.55; color: var(--gp-muted); }
-.gp-hero__badge {
-  display: inline-block; margin: 0 0 1.1rem; padding: 0.12rem 0.65rem; border-radius: 1rem;
-  font-size: 0.66rem; font-weight: 600; letter-spacing: 0.01em; color: var(--gp-ok);
-  background: var(--gp-ok-bg);
-}
-.gp-hero .md-button {
-  margin: 0 0.5rem 0.5rem 0; padding: 0.5em 1.4em; border-width: 1px; border-radius: var(--gp-radius);
-  font-size: 0.76rem; font-weight: 600; color: var(--gp-ink); border-color: var(--gp-line);
-  background: var(--md-default-bg-color); transition: background-color 0.15s, border-color 0.15s, color 0.15s;
-}
-.gp-hero .md-button--primary {
-  color: var(--md-default-bg-color); background: var(--gp-ink); border-color: var(--gp-ink);
-}
-.gp-hero .md-button:is(:hover, :focus-visible) { color: var(--gp-ink); background: var(--gp-surface); border-color: var(--gp-muted); }
-.gp-hero .md-button--primary:is(:hover, :focus-visible) { color: #ffffff; background: var(--md-accent-fg-color); border-color: var(--md-accent-fg-color); }
-
-/* ------------------------------------------------------------------ chips */
-.md-typeset .gp-chip {
-  display: inline-block; padding: 0.05rem 0.5rem; border-radius: 1rem; font-size: 0.68rem;
-  line-height: 1.5; font-weight: 600; white-space: nowrap; vertical-align: baseline;
-  color: var(--gp-chip-fg); background: var(--gp-chip-bg);
-}
-.md-typeset .gp-chip--ok { color: var(--gp-ok); background: var(--gp-ok-bg); }
-.md-typeset .gp-chip--warn { color: var(--gp-warn); background: var(--gp-warn-bg); }
-.md-typeset .gp-chip--no { color: var(--gp-no); background: var(--gp-no-bg); }
-.md-typeset .gp-chip--muted { color: var(--gp-muted); background: transparent; border: 1px solid var(--gp-line); }
-.md-typeset .gp-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: -0.4rem 0 1.2rem; }
-
-/* ------------------------------------------------------------------ cards */
-.md-typeset .grid.cards > ul > li,
-.md-typeset .grid > .card {
-  border: 1px solid var(--gp-line); border-radius: 0.5rem;
-  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
-}
-.md-typeset .grid.cards > ul > li:hover,
-.md-typeset .grid > .card:hover {
-  border-color: var(--gp-muted); box-shadow: 0 6px 20px -8px rgba(31, 35, 40, 0.18);
-}
-.md-typeset .grid.cards > ul > li > hr { margin: 0.5rem 0; }
-
-/* ------------------------------------------------------------------ method strip */
-.md-typeset .gp-strip { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: baseline; margin: 0.4rem 0 1rem; }
-.md-typeset .gp-strip__label { font-size: 0.7rem; font-weight: 600; color: var(--gp-muted); margin-right: 0.3rem; }
+.md-typeset .tabbed-labels::before { background-color: var(--gp-accent); height: 2px; }
+.md-typeset .tabbed-set > input:checked + label, .md-typeset .tabbed-labels > label.tabbed-labels--active { color: var(--gp-ink); }
+.js .md-typeset .tabbed-labels::before { transition: transform 200ms var(--gp-ease); }
 
 /* ------------------------------------------------------------------ tables
- * Hairlines and a quiet header. */
+ * Hairlines, a quiet header and tabular figures. */
+.md-typeset__scrollwrap { margin: 1.2em -0.8rem; }
 .md-typeset table:not([class]) {
-  font-size: 0.74rem; border: 1px solid var(--gp-line); border-radius: var(--gp-radius);
-  box-shadow: none;
+  font-size: var(--gp-text-sm); line-height: 1.5; border: 0; border-radius: 0; box-shadow: none;
 }
+/* Figures line up in their columns: the aligned columns, and the value columns of a table
+ * of figures (after its name columns). Only there: the tabular figures of Inter come with
+ * tabular hyphens, which would space out names such as GraspNet-1Billion or RA-L. */
+.md-typeset table:not([class]) :is(td, th):is([align="right"], [align="center"]),
+.md-typeset .gp-figures table:not([class]) td:nth-child(n+3) { font-variant-numeric: tabular-nums; }
 .md-typeset table:not([class]) th {
-  padding: 0.6em 0.9em; font-size: 0.68rem; font-weight: 600; color: var(--gp-muted);
-  background-color: var(--gp-surface); border-bottom: 1px solid var(--gp-line);
+  padding: 0.55em 0.9em; font-weight: 600; color: var(--gp-muted); text-transform: none;
+  background-color: transparent; border-bottom: 1px solid var(--gp-line);
 }
 .md-typeset table:not([class]) th code { color: var(--gp-ink); }
 .md-typeset table:not([class]) td { padding: 0.55em 0.9em; border-top: 1px solid var(--gp-line-soft); }
-.md-typeset table:not([class]) tbody tr { transition: background-color 0.12s; }
+.md-typeset table:not([class]) tbody tr:first-child td { border-top: 0; }
+.md-typeset table:not([class]) tbody tr:last-child td { border-bottom: 1px solid var(--gp-line-soft); }
 .md-typeset table:not([class]) tbody tr:hover { background-color: var(--gp-surface); box-shadow: none; }
-.md-typeset__table { margin-bottom: 1.2em; }
+.md-typeset table code { font-size: var(--gp-text-xs); }
+.md-typeset__table { margin-bottom: 1em; }
 /* Names that must not break inside (option names, extras). */
 .md-typeset .gp-nowrap { white-space: nowrap; }
-/* A slot x method matrix: columns narrow to fit, headers may wrap at hyphens. */
+/* Identifiers keep their shape: a column grows instead of breaking a name. */
+.md-typeset table:not([class]) :is(td, th) code { word-break: normal; overflow-wrap: normal; }
+
+/* A slot × method matrix: columns narrow to fit, headers may wrap at hyphens, and the name
+ * that leads a row stays on one line. */
+.md-typeset .gp-matrix table:not([class]) { font-size: var(--gp-text-xs); }
 .md-typeset .gp-matrix table:not([class]) th { min-width: 0; white-space: normal; }
-.md-typeset .gp-matrix table:not([class]) th,
-.md-typeset .gp-matrix table:not([class]) td { padding: 0.5em 0.6em; }
-/* ... and the name that leads a row stays on one line (Post-processing). */
+.md-typeset .gp-matrix table:not([class]) :is(th, td) { padding: 0.5em 0.6em; }
 .md-typeset .gp-matrix table:not([class]) td:first-child { white-space: nowrap; }
 
 /* Tables of figures (<div class="gp-figures" markdown>, the model zoo): tables of one
- * schema share one width, a row stays on one line and its figures line up. On a phone the
- * table scrolls sideways instead of folding every number onto three lines. */
+ * schema share one width and a row stays on one line. On a phone the table scrolls
+ * sideways. */
 .md-typeset .gp-figures .md-typeset__table { min-width: 100%; }
 .md-typeset .gp-figures table:not([class]) { display: table; }
 .md-typeset .gp-figures table:not([class]) td { white-space: nowrap; }
-.md-typeset .gp-figures table:not([class]) td:nth-child(n+2) { font-variant-numeric: tabular-nums; }
 
 /* Result tables with many columns (<div class="gp-results" markdown>, the GraspNet-1Billion
- * page): a smaller font and narrow cells fit the content column, and the tables of a page
- * share one width. The values of a cell stay on one line and line up. */
+ * page): the compact step and narrow cells fit the column; the tables of a page share one
+ * width and the values of a cell stay on one line. */
 .md-typeset .gp-results .md-typeset__table { min-width: 100%; }
-.md-typeset .gp-results table:not([class]) { display: table; font-size: 0.68rem; }
+.md-typeset .gp-results table:not([class]) { display: table; font-size: var(--gp-text-xs); }
 .md-typeset .gp-results table:not([class]) th { min-width: 0; }
-.md-typeset .gp-results table:not([class]) th,
-.md-typeset .gp-results table:not([class]) td { padding: 0.5em; }
-.md-typeset .gp-results table:not([class]) td { font-variant-numeric: tabular-nums; }
-/* A page with result tables uses a wider layout. */
-body:has(.md-typeset .gp-results) .md-grid { max-width: 72rem; }
+.md-typeset .gp-results table:not([class]) :is(th, td) { padding: 0.5em; }
 
-/* A table whose first column is a short label (<div class="gp-keys" markdown>): the label
- * stays on one line. */
+/* A table whose first column is a short label (<div class="gp-keys" markdown>). */
 .md-typeset .gp-keys table:not([class]) td:first-child { white-space: nowrap; }
 
-/* Identifiers in tables keep their shape: a column grows instead of breaking a name. */
-.md-typeset table:not([class]) td code { word-break: normal; overflow-wrap: normal; }
-
-/* Folds read as quiet "more" rows, not as a stack of coloured notes. */
-.md-typeset :is(.admonition, details) { border-width: 1px; border-radius: var(--gp-radius); box-shadow: none; font-size: 0.72rem; }
-.md-typeset details.note { border-color: var(--gp-line); box-shadow: none; }
-.md-typeset details.note > summary { background-color: transparent; }
-.md-typeset details.note > summary::before { background-color: var(--gp-muted); }
-.md-typeset details.note > summary::after { color: var(--gp-muted); }
-
-/* The probe caveat (docs/includes/caveat_probe.md), one look everywhere. */
-.md-typeset .gp-caveat { color: var(--gp-muted); font-size: 0.72rem; border-left: 2px solid var(--gp-line); padding-left: 0.7rem; }
-
-/* Option tables of the slot pages (<div class="gp-options" markdown>): on a phone the
- * description column gives way to the measured ones. */
-@media screen and (max-width: 44.9375em) {
-  .md-typeset .gp-options :is(th, td):nth-child(2) { display: none; }
-}
-
-/* Code in table headers keeps its shape too (stage names in the swap rules). */
-.md-typeset table:not([class]) th code { word-break: normal; overflow-wrap: normal; }
-/* Info and example folds read like the quiet notes. */
-.md-typeset details:is(.info, .example) { border-color: var(--gp-line); box-shadow: none; }
-.md-typeset details:is(.info, .example) > summary { background-color: transparent; }
-.md-typeset details:is(.info, .example) > summary::before { background-color: var(--gp-muted); }
-.md-typeset details:is(.info, .example) > summary::after { color: var(--gp-muted); }
-.md-typeset details > summary { font-weight: 600; }
-.md-typeset details[open] > summary { border-bottom: 1px solid var(--gp-line-soft); }
-/* A fold says what it is by its chevron; the note icon (a pencil) read as "edit". */
-.md-typeset details > summary::before { display: none; }
-[dir="ltr"] .md-typeset details > summary { padding-left: 0.6rem; }
-[dir="rtl"] .md-typeset details > summary { padding-right: 0.6rem; }
-/* Folds that follow each other are one list, not a ladder of boxes. */
-.md-typeset details { margin: 1.2em 0; }
-.md-typeset details + details { margin-top: calc(-1.2em - 1px); border-top-left-radius: 0; border-top-right-radius: 0; }
-.md-typeset details:has(+ details) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-/* The option tables give their description room; on a phone the chips may wrap. */
+/* Option tables of the slot pages (<div class="gp-options" markdown>): the description has
+ * room; on a phone it gives way to the measured columns. */
 .md-typeset .gp-options td:nth-child(2) { min-width: 15rem; }
 @media screen and (max-width: 44.9375em) {
-  .md-typeset .gp-options td:nth-child(2) { min-width: 0; }
+  .md-typeset .gp-options :is(th, td):nth-child(2) { display: none; }
   .md-typeset .gp-options :is(.gp-chip, .gp-nowrap) { white-space: normal; }
   .md-typeset .gp-slots :is(th, td):nth-child(3),
   .md-typeset .gp-slots :is(th, td):nth-child(4) { display: none; }
 }
-/* Screenshots of the app sit in a frame, so a light picture reads as a card in dark mode. */
+
+/* ------------------------------------------------------------------ status
+ * A result in a table: a probe or training-check outcome, `pending`, `unavailable`. Tinted
+ * text, no outline; the color states the outcome, the text states it too. */
+.md-typeset .gp-chip {
+  display: inline-block; padding: 0 0.35em; border-radius: 0.2rem; font-size: inherit;
+  line-height: 1.45; font-weight: 500; white-space: nowrap; vertical-align: baseline;
+  color: var(--gp-ink); background-color: transparent;
+}
+.md-typeset .gp-chip--ok { color: var(--gp-ok); background-color: var(--gp-ok-bg); }
+.md-typeset .gp-chip--warn { color: var(--gp-warn); background-color: var(--gp-warn-bg); }
+.md-typeset .gp-chip--no { color: var(--gp-no); background-color: var(--gp-no-bg); }
+.md-typeset .gp-chip--muted { color: var(--gp-muted); background-color: var(--gp-surface); }
+/* A measured combination that predicted no grasp on any probed frame. */
+.md-typeset .gp-nograsp { color: var(--gp-muted); }
+
+/* ------------------------------------------------------------------ folds
+ * Folds (??? note, info, example) are quiet rows on the page's ground; folds that follow
+ * each other form one list. The selectors outrank the theme's per-type colors. */
+.md-typeset details:is(.note, .info, .example) {
+  margin: 1.2em 0; padding: 0; font-size: var(--gp-text-sm); color: var(--gp-ink);
+  background-color: var(--gp-bg); border: 1px solid var(--gp-line); border-radius: var(--gp-radius);
+  box-shadow: none;
+}
+.md-typeset details:is(.note, .info, .example) > summary {
+  margin: 0; padding: 0.55rem 2.2rem 0.55rem 0.8rem; font-weight: 600; color: var(--gp-ink);
+  background-color: transparent; border: 0; border-radius: var(--gp-radius) var(--gp-radius) 0 0;
+}
+.md-typeset details:is(.note, .info, .example) > summary::before { display: none; }
+.md-typeset details:is(.note, .info, .example) > summary::after {
+  background-color: var(--gp-muted);
+}
+.md-typeset details:is(.note, .info, .example) > summary:hover { background-color: var(--gp-surface); }
+.md-typeset details:is(.note, .info, .example)[open] > summary { border-bottom: 1px solid var(--gp-line-soft); }
+.md-typeset details:is(.note, .info, .example) > :not(summary) { margin-left: 0.8rem; margin-right: 0.8rem; }
+.md-typeset details:is(.note, .info, .example) .md-typeset__scrollwrap { margin-left: -0.8rem; margin-right: -0.8rem; }
+.md-typeset details:is(.note, .info, .example) + details:is(.note, .info, .example):not(.gx-faq ~ *) {
+  margin-top: -1.2em; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0;
+}
+.md-typeset details:is(.note, .info, .example):has(+ details) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.md-typeset details:is(.note, .info, .example):has(+ details) > summary { border-radius: 0; }
+
+/* The probe caveat (docs/includes/caveat_probe.md), one look everywhere. */
+.md-typeset .gp-caveat {
+  max-width: var(--gp-measure); padding-left: 0.8rem; color: var(--gp-muted);
+  border-left: 2px solid var(--gp-line);
+}
+
+/* ------------------------------------------------------------------ buttons */
+.md-typeset .md-button {
+  padding: 0.55em 1.3em; font-size: var(--gp-text-sm); font-weight: 600; border-width: 1px;
+  border-radius: var(--gp-radius); color: var(--gp-ink); border-color: var(--gp-line);
+}
+.md-typeset .md-button--primary { color: var(--gp-on-accent); background-color: var(--gp-accent); border-color: var(--gp-accent); }
+.md-typeset .md-button:is(:hover, :focus-visible) { color: var(--gp-on-accent); background-color: var(--gp-accent-strong); border-color: var(--gp-accent-strong); }
+
+/* ------------------------------------------------------------------ indexes
+ * An entry list (<dl> in <div class="gp-index" markdown>): the page on the left, one line
+ * on what it holds on the right, hairlines between the rows. */
+.md-typeset .gp-index dl {
+  display: grid; grid-template-columns: fit-content(16rem) minmax(0, 1fr);
+  max-width: 48rem; margin: 1.2em 0; border-top: 1px solid var(--gp-line);
+}
+.md-typeset .gp-index :is(dt, dd) { margin: 0; padding: 0.7rem 0; border-bottom: 1px solid var(--gp-line-soft); }
+.md-typeset .gp-index dt { min-width: 9rem; padding-right: 2rem; font-weight: 600; }
+.md-typeset .gp-index dt a { color: var(--gp-ink); text-decoration: none; }
+.md-typeset .gp-index dt a:is(:hover, :focus-visible) { color: var(--gp-accent); }
+.md-typeset .gp-index dd { color: var(--gp-muted); }
+.md-typeset .gp-index dd > p { margin: 0; }
+.md-typeset .gp-index dd > p + p { margin-top: 0.25em; }
+.md-typeset .gp-index dd code { color: var(--gp-ink); white-space: nowrap; }
+@media screen and (max-width: 44.9375em) {
+  .md-typeset .gp-index dl { grid-template-columns: minmax(0, 1fr); }
+  .md-typeset .gp-index dt { padding-bottom: 0; border-bottom: 0; }
+  .md-typeset .gp-index dd { padding-top: 0.15rem; }
+}
+
+/* The settings line under the title of a component page: plain text, muted. */
+.md-typeset .gp-meta { margin-top: -0.4em; color: var(--gp-muted); }
+.md-typeset .gp-meta code { color: var(--gp-ink); }
+
+/* ------------------------------------------------------------------ home
+ * overrides/home.html: the tagline at display size, the introduction and one action, then
+ * the content of docs/index.md. */
+.gp-home .md-main__inner, .md-main__inner:has(> .gp-home) { margin-top: 0; }
+.gp-home .md-content__inner { margin-top: 0; padding-top: 0; }
+.gp-home .md-content__inner::before { display: none; }
+.md-typeset .gp-masthead { padding: 3.4rem 0 2.2rem; }
+.md-typeset .gp-masthead h1 {
+  max-width: 26ch; margin: 0 0 1.4rem; font-size: var(--gp-text-display); line-height: 1.02;
+  font-weight: 700; letter-spacing: -0.045em;
+}
+.md-typeset .gp-masthead p { max-width: 60ch; margin: 0 0 1.6rem; color: var(--gp-muted); }
+.md-typeset .gp-masthead .md-button { margin: 0; }
+.gp-home .md-content__inner > h2 { margin-top: 2.6em; }
+.gp-home .md-content__inner > :is(h2, h3) .headerlink { display: none; }
+.gp-home p:has(> .gp-figure) { max-width: none; margin: 0 0 1.6rem; }
+.gp-home .gp-figure { display: block; width: 100%; max-width: 46rem; height: auto; }
+.gp-home .gp-methods table:not([class]) { display: table; width: 100%; }
+.gp-home .gp-methods td:first-child { min-width: 11rem; font-weight: 600; }
+.gp-home .gp-methods td:first-child a { color: var(--gp-ink); }
+.gp-home .gp-methods td:nth-child(2) { min-width: 9rem; color: var(--gp-muted); }
+@media screen and (max-width: 59.9375em) {
+  .md-typeset .gp-masthead { padding: 2rem 0 1.4rem; }
+  .gp-home .gp-methods :is(th, td):nth-child(2) { display: none; }
+  .gp-home .gp-methods td:first-child { min-width: 8rem; }
+}
+
+/* ------------------------------------------------------------------ pictures
+ * Screenshots of the app sit in a hairline frame. */
 .md-typeset img.gp-shot, .md-typeset img[src$="explore-run.webp"] {
-  border: 1px solid var(--gp-line); border-radius: 0.5rem; box-shadow: var(--md-shadow-z1);
+  border: 1px solid var(--gp-line); border-radius: var(--gp-radius);
 }

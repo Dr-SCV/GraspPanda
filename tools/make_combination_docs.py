@@ -1533,31 +1533,28 @@ def option_count(slot: str) -> str:
 
 
 class Card(NamedTuple):
-    """One card of the slot index: a slot page and the slots it documents."""
+    """One entry of the slot index: a slot page and the slots it documents."""
 
     title: str
     page: str
     slots: tuple[str, ...]
-    icon: str
     task: str
     more: tuple[tuple[str, str], ...] = ()
 
 
-#: The cards of the slot index, in the order data flows, then the training recipe. The task
-#: of a card is its one sentence; everything else on the card is computed.
+#: The entries of the slot index, in the order data flows, then the training recipe. The task
+#: of an entry is its one sentence; everything else in the entry is computed.
 SLOTS: dict[str, Card] = {
     "image_encoder": Card(
         "Image encoder",
         "image_encoders.md",
         ("image_encoder",),
-        "image-outline",
         "Computes feature maps from the color image. HGGD predicts its grasp heatmap from them.",
     ),
     "backbone": Card(
         "Scene encoder",
         "scene_encoders.md",
         ("backbone",),
-        "cube-scan",
         "Computes one feature vector per point of the depth point cloud.",
         (
             ("point-based", "scene_encoders_point.md"),
@@ -1569,28 +1566,24 @@ SLOTS: dict[str, Card] = {
         "Seed proposal",
         "proposal.md",
         ("proposal",),
-        "target",
         "Selects the seed points at which grasps are predicted.",
     ),
     "view": Card(
         "View",
         "view.md",
         ("view",),
-        "compass-outline",
         "Chooses the approach direction of every seed.",
     ),
     "grouper": Card(
         "Grouper",
         "grouper.md",
         ("grouper",),
-        "select-group",
         "Pools the points around each seed into the input feature of the head.",
     ),
     "head": Card(
         "Heads and assigners",
         "head_loss.md",
         ("head", "assigner"),
-        "crosshairs-gps",
         "The head predicts the grasp parameters at each seed. The assigner matches seeds to "
         "grasp labels during training.",
     ),
@@ -1598,21 +1591,18 @@ SLOTS: dict[str, Card] = {
         "Losses",
         "losses.md",
         (LOSS_SLOT,),
-        "chart-bell-curve",
         "Replaces one loss term of a stage.",
     ),
     POST_SLOT: Card(
         "Post-processing",
         "post.md",
         (POST_SLOT,),
-        "filter-outline",
         "Filters, selects and corrects predicted grasps.",
     ),
     "recipe": Card(
         "Training recipe",
         "recipe.md",
         ("optimizer", "schedule", "hooks", "augment", "recipe"),
-        "tune-variant",
         "Optimizer, learning-rate schedule, training hooks and data augmentation.",
     ),
 }
@@ -1640,22 +1630,19 @@ def seeds_per_frame() -> str:
     return f"{' to '.join([counts[0], counts[-1]])} per frame in the seed-based methods"
 
 
-def _card(card: Card) -> list[str]:
+def _index_entry(card: Card) -> list[str]:
+    """One entry of the slot index as Markdown of a definition list: the page, its task, the
+    number of options, the methods its slots apply to and the keys of ``--set``."""
     chips = _chips()
-    scopes = list(dict.fromkeys(chips.scope_chip(slot) for slot in card.slots))
-    keys = " ".join(f"`--set {CLI_KEYS.get(slot, slot)}=`" for slot in card.slots[:2])
-    counts = " · ".join(option_count(slot) for slot in card.slots)
+    words = _join_words(list(dict.fromkeys(chips.scope_words(slot) for slot in card.slots)))
+    keys = _join_words([f"`--set {CLI_KEYS.get(slot, slot)}=`" for slot in card.slots])
+    counts = _join_words([option_count(slot) for slot in card.slots])
     more = " · ".join(f"[{label}]({page})" for label, page in card.more)
     return [
-        f"-   :material-{card.icon}:{{ .lg .middle }} **[{card.title}]({card.page})**",
+        f"[{card.title}]({card.page})",
+        f":   {card.task}" + (f" By family: {more}." if more else ""),
         "",
-        "    ---",
-        "",
-        f"    {card.task}" + (f" By family: {more}." if more else ""),
-        "",
-        f"    {' '.join(scopes)} {counts}",
-        "",
-        f"    {keys}" + (" …" if len(card.slots) > 2 else ""),
+        f"    {counts} for {words}, selected with {keys}.",
         "",
     ]
 
@@ -1699,9 +1686,9 @@ def slots_index(records: Records | None = None) -> str:
         "",
         "## Slots",
         "",
-        '<div class="grid cards" markdown>',
+        '<div class="gp-index" markdown>',
         "",
-        *[line for card in SLOTS.values() for line in _card(card)],
+        *[line for card in SLOTS.values() for line in _index_entry(card)],
         "</div>",
         "",
         "## Related pages",

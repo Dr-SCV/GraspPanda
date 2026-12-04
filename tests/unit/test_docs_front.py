@@ -49,8 +49,8 @@ TABS = (
     "Explorer",
     "Reference",
 )
-#: Tiles of the home page: title and target, in order.
-TILES = (
+#: Entries of the index of the home page: title and target, in order.
+ENTRIES = (
     ("Installation", "get_started/installation.md"),
     ("Quick start", "get_started/index.md"),
     ("Model zoo", "model_zoo.md"),
@@ -288,31 +288,21 @@ def test_the_heading_of_the_home_page_is_the_tagline_of_the_project():
     assert "<title>{{ config.site_name }} · {{ config.site_description }}</title>" in template
 
 
-def test_the_facts_of_the_home_page_are_those_of_the_package():
-    """License, operating system and the lowest versions of Python and PyTorch."""
-    (line,) = re.findall(r'<p class="gp-hero__facts">(.+)</p>', text("overrides/home.html"))
-    facts = re.findall(r"<span>([^<]+)</span>", line)
-    python = PROJECT["requires-python"].removeprefix(">=")
-    (torch,) = [item for item in PROJECT["dependencies"] if item.startswith("torch>=")]
-    assert facts == [
-        PROJECT["license"],
-        "Linux",
-        f"Python {python} or later",
-        f"PyTorch {torch.removeprefix('torch>=')} or later",
-    ]
-    assert "Operating System :: POSIX :: Linux" in PROJECT["classifiers"]
-
-
-def test_the_tiles_of_the_home_page_link_the_entry_pages():
+def test_the_index_of_the_home_page_links_the_entry_pages():
+    """The index under the masthead is a definition list: each entry page with one line on
+    what it holds. The masthead has one action, the installation."""
     page = text(HOME)
-    tiles = re.findall(r"^-   :[a-z-]+: \*\*\[([^\]]+)\]\(([^)]+)\)\*\*$", page, re.M)
-    assert tuple(tiles) == TILES
-    for _, target in tiles:
+    index = page.split('<div class="gp-index" markdown>')[1].split("</div>")[0]
+    entries = re.findall(r"^\[([^\]]+)\]\(([^)]+)\)\n:   \S", index, re.M)
+    assert tuple(entries) == ENTRIES
+    for _, target in entries:
         assert (DOCS / target).is_file(), target
     families = f"{NUMBER_WORDS[len(PAGES.FAMILIES)]} task families"
     assert families in page
-    links = re.findall(r'href="\{\{ \'([^\']+)\' \| url \}\}"', text("overrides/home.html"))
-    assert links == ["get_started/installation/", "get_started/"]
+    template = text("overrides/home.html")
+    links = re.findall(r'href="\{\{ \'([^\']+)\' \| url \}\}"', template)
+    assert links == ["get_started/installation/"]
+    assert template.count('class="md-button') == 1
     for link in links:
         assert (DOCS / link / "index.md").is_file() or (DOCS / f"{link[:-1]}.md").is_file(), link
 

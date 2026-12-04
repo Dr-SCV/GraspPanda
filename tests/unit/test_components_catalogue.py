@@ -281,7 +281,7 @@ def test_the_catalogue_page_holds_every_component_and_only_in_tree_ones():
     assert "## Head bundles" in page and "`Adam`" not in page and "`OneCycleLR`" not in page
     assert "`grasppanda components --slot optimizers` lists them" in page
     # Reference › Registered classes: one heading per registry, its tables folded, and the
-    # scope of the slot a registry fills, from the shared chips.
+    # scope of the slot a registry fills, from the shared vocabulary.
     tool, chips = docs_tool(), chips_tool()
     assert "\n# Registered classes\n" in page
     budgets = budgets_tool()
@@ -289,7 +289,8 @@ def test_the_catalogue_page_holds_every_component_and_only_in_tree_ones():
     for registry, slot in tool.REGISTRY_SLOTS.items():
         heading = f"## {tool.TITLES[registry]}\n\n"
         line = page.split(heading)[1].splitlines()[0]
-        assert chips.scope_chip(slot) in line and f"]({chips.SLOT_PAGES[slot]})" in line
+        assert f"Used by {chips.scope_words(slot)}." in line, registry
+        assert f"]({chips.SLOT_PAGES[slot]})" in line
 
 
 def test_the_swapping_page_states_what_the_matrix_test_proves():
@@ -363,7 +364,7 @@ def test_the_swapping_page_says_it_covers_the_seed_based_skeleton_and_names_its_
     tool, chips = docs_tool(), chips_tool()
     page = (REPO / "docs" / "advanced_guides" / "swapping.md").read_text(encoding="utf-8")
     opening = page.split("\n## ")[0]
-    assert chips.chip(chips.SCOPE_TEXT["seed-based"]) in opening
+    assert "seed-based detector" in opening
     seed = [info.name for info in chips.methods() if info.family == "seed-based"]
     for name in seed:
         assert name in opening, name

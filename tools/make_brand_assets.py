@@ -1,8 +1,8 @@
 """Generate the brand assets in ``resources/`` and the pictures of the documentation site.
 
 ``resources/logo.svg`` is the source of the logo. This tool derives the dark logo, the banners,
-the pipeline figure (light and dark), the figure of the documentation home page and the PNG
-exports.
+the pipeline figure (light and dark) and the PNG exports, and copies the logos and the pipeline
+figure to ``docs/assets/``. The colors are the tokens of ``docs/stylesheets/extra.css``.
 
 The lanes, methods and slots of the pipeline figure are read from :mod:`tools.docs_chips` (the
 method metafiles and the slots of each method).
@@ -29,9 +29,9 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 OUT = REPO / "resources"
 DOCS_ASSETS = REPO / "docs" / "assets"
-HERO = REPO / "overrides" / "partials" / "gp-hero-pipeline.html"
 
-INK, PAPER, GREEN, DEEP_GREEN = "#1f2328", "#ffffff", "#2da44e", "#1a7f37"
+#: Graphite, lab white, depth teal and its tone on marine ink (docs/stylesheets/extra.css).
+INK, PAPER, TEAL, TEAL_ON_DARK = "#0f1c1f", "#ffffff", "#0b7470", "#5bc2b5"
 SANS = "'Inter', 'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif"
 MONO = "'JetBrains Mono', 'DejaVu Sans Mono', 'SFMono-Regular', Consolas, monospace"
 TAGLINE = "An open-source toolbox and benchmark for robotic grasping"
@@ -48,9 +48,9 @@ def logo_body(dark: bool) -> str:
     body = source[source.index("</title>") + len("</title>") : source.rindex("</svg>")]
     if dark:  # the ears get a light rim, and the head has no outline
         body = body.replace(
-            'r="68" fill="#1f2328"', 'r="64" fill="#1f2328" stroke="#8b949e" stroke-width="8"'
+            f'r="68" fill="{INK}"', f'r="64" fill="{INK}" stroke="#97abad" stroke-width="8"'
         )
-        body = body.replace('stroke="#1f2328" stroke-width="16"/>', "/>", 1)
+        body = body.replace(f'stroke="{INK}" stroke-width="16"/>', "/>", 1)
     return body
 
 
@@ -67,11 +67,12 @@ def logo_svg(dark: bool) -> str:
 def banner_svg(dark: bool) -> str:
     """The logo and the wordmark. The tagline is the ``aria-label``. The README sets it as
     text below the picture."""
-    text = "#e6edf3" if dark else INK
+    text = "#e2ecec" if dark else INK
+    first = TEAL_ON_DARK if dark else TEAL
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 280" width="960" height="280" role="img" aria-label="GraspPanda: {TAGLINE}">
   <g transform="translate(16 12) scale(0.5)">{logo_body(dark)}</g>
   <text x="300" y="176" font-family="{SANS}" font-size="112" font-weight="700" letter-spacing="-4">
-    <tspan fill="{GREEN}">Grasp</tspan><tspan fill="{text}">Panda</tspan>
+    <tspan fill="{first}">Grasp</tspan><tspan fill="{text}">Panda</tspan>
   </text>
 </svg>
 """
@@ -152,38 +153,38 @@ def lanes() -> Lanes:
 # -------------------------------------------------------------------------- pipeline
 
 LIGHT = {
-    "card": "#ffffff",
-    "card_line": "#d0d7de",
-    "lane": "#f6f8fa",
-    "lane_line": "#d0d7de",
+    "card": PAPER,
+    "card_line": "#d3dcdc",
+    "lane": "#f1f5f5",
+    "lane_line": "#d3dcdc",
     "ink": INK,
-    "muted": "#57606a",
-    "box": "#ffffff",
+    "muted": "#586a6e",
+    "box": PAPER,
     "box_line": INK,
-    "key": DEEP_GREEN,
-    "shared": "#dafbe1",
-    "shared_line": GREEN,
-    "fixed": "#f6f8fa",
-    "fixed_line": "#8c959f",
-    "arrow": "#57606a",
-    "pill": "#ffffff",
+    "key": TEAL,
+    "shared": "#e1f0ee",
+    "shared_line": TEAL,
+    "fixed": "#f1f5f5",
+    "fixed_line": "#8a9a9d",
+    "arrow": "#586a6e",
+    "pill": PAPER,
 }
 DARK = {
-    "card": "#0d1117",
-    "card_line": "#3d444d",
-    "lane": "#151b23",
-    "lane_line": "#3d444d",
-    "ink": "#e6edf3",
-    "muted": "#9198a1",
-    "box": "#0d1117",
-    "box_line": "#c9d1d9",
-    "key": "#3fb950",
-    "shared": "#12261e",
-    "shared_line": "#3fb950",
-    "fixed": "#151b23",
-    "fixed_line": "#656c76",
-    "arrow": "#9198a1",
-    "pill": "#0d1117",
+    "card": "#0b1416",
+    "card_line": "#27393d",
+    "lane": "#121e21",
+    "lane_line": "#27393d",
+    "ink": "#e2ecec",
+    "muted": "#97abad",
+    "box": "#0b1416",
+    "box_line": "#c3d0d1",
+    "key": TEAL_ON_DARK,
+    "shared": "#12302f",
+    "shared_line": TEAL_ON_DARK,
+    "fixed": "#121e21",
+    "fixed_line": "#5f7376",
+    "arrow": "#97abad",
+    "pill": "#0b1416",
 }
 
 
@@ -221,8 +222,8 @@ def pipeline_svg(dark: bool = False) -> str:
     seed-based skeleton with its losses, HGGD), a rail from both lanes into the
     post-processing shared by all methods, and the training recipe beside it.
 
-    The figure has the content of :func:`hero_html` and the key of each slot. The canvas is
-    680 units wide, so that the keys are 11 px or larger at the width of a page.
+    Each slot box carries the key of the slot. The canvas is 680 units wide, so that the keys
+    are 11 px or larger at the width of a page.
     """
     c = DARK if dark else LIGHT
     found = lanes()
@@ -458,195 +459,6 @@ def alt_text(found: Lanes | None = None) -> str:
     )
 
 
-# ------------------------------------------------------------------------ home hero
-
-
-#: Option that replaces a component in each lane of the hero, as a cross-fade: slot → label.
-HERO_SWAPS = {"backbone": "ptv3", "image_encoder": "dinov2"}
-
-
-def hero_html() -> str:
-    """The pipeline figure of the documentation home page, in the colors of the theme (CSS
-    variables of ``docs/stylesheets/extra.css``): the datasets on a rail into both lanes (the
-    seed-based skeleton with its losses, HGGD) and a rail from both lanes into the band
-    shared by all methods. In each lane one component is replaced by another option as a
-    cross-fade. The cross-fade is off under ``prefers-reduced-motion``."""
-    found = lanes()
-    width, height = 560, 400
-    box_w, box_h, gap = 76, 52, 9
-    rail_left, rail_right = 12, 548  # the rails run outside the lanes
-    lane_x, lane_w = 22, 516
-    inner = lane_x + 6  # the first box of a lane
-    seed_y, seed_h = 56, 130
-    own_y, own_h = 198, 90
-    shared_y, shared_h = 300, 88
-    seed_top, own_top = seed_y + 28, own_y + 28
-    seed_mid, own_mid = seed_top + box_h / 2, own_top + box_h / 2
-    parts = [
-        "{#- Generated by tools/make_brand_assets.py (hero_html). Do not edit by hand. -#}",
-        f'<svg class="gp-hero-figure" viewBox="0 0 {width} {height}" role="img" '
-        f'aria-label="{html.escape(alt_text(found), quote=True)}">',
-        "<style>",
-        ".gp-hf-card{fill:var(--md-default-bg-color);stroke:var(--gp-line)}",
-        ".gp-hf-lane{fill:var(--gp-surface);stroke:var(--gp-line)}",
-        ".gp-hf-box{fill:var(--md-default-bg-color);stroke:var(--gp-ink);stroke-width:1.6}",
-        ".gp-hf-fixed{fill:var(--gp-surface);stroke:var(--gp-muted);stroke-width:1.4}",
-        ".gp-hf-shared{fill:var(--gp-ok-bg);stroke:var(--gp-ok);stroke-width:1.6}",
-        ".gp-hf-swapped{fill:var(--md-default-bg-color);stroke:var(--md-typeset-a-color);"
-        "stroke-width:2}",
-        ".gp-hf-pill{fill:var(--md-default-bg-color);stroke:var(--gp-line);stroke-width:1.4}",
-        ".gp-hf-t{fill:var(--gp-ink);font:600 12px var(--md-text-font-family,sans-serif)}",
-        ".gp-hf-m{fill:var(--gp-muted);font:400 11.5px var(--md-text-font-family,sans-serif)}",
-        ".gp-hf-h{fill:var(--gp-ink);font:700 13px var(--md-text-font-family,sans-serif)}",
-        ".gp-hf-k{fill:var(--gp-ok);font:600 11.5px var(--md-code-font-family,monospace)}",
-        ".gp-hf-s{fill:var(--md-typeset-a-color);font:600 12px var(--md-code-font-family,monospace)}",
-        ".gp-hf-a{stroke:var(--gp-muted);stroke-width:1.4;fill:none}",
-        ".gp-hf-swap{opacity:0;animation:gp-hf-swap 7s ease-in-out infinite both}",
-        ".gp-hf-orig{animation:gp-hf-orig 7s ease-in-out infinite both}",
-        ".gp-hf-late{animation-delay:3.5s}",
-        "@keyframes gp-hf-swap{0%,35%{opacity:0}45%,85%{opacity:1}95%,100%{opacity:0}}",
-        "@keyframes gp-hf-orig{0%,35%{opacity:1}45%,85%{opacity:0}95%,100%{opacity:1}}",
-        "@media (prefers-reduced-motion:reduce){.gp-hf-swap{animation:none;opacity:0}"
-        ".gp-hf-orig{animation:none;opacity:1}}",
-        "</style>",
-        f'<rect class="gp-hf-card" x="1" y="1" width="{width - 2}" height="{height - 2}" rx="14"/>',
-    ]
-
-    # the datasets, joined on a rail that runs down the left into both lanes
-    pills = []
-    x = inner
-    for name in DATASETS:
-        pill_w = 22 + 7 * len(name)
-        parts.append(
-            f'<rect class="gp-hf-pill" x="{x}" y="12" width="{pill_w}" height="24" rx="12"/>'
-        )
-        parts.append(
-            f'<text class="gp-hf-t" x="{x + pill_w / 2:g}" y="28" text-anchor="middle">{name}</text>'
-        )
-        pills.append(x + pill_w / 2)
-        x += pill_w + 10
-    for center in pills:
-        parts.append(f'<path class="gp-hf-a" d="M{center:g} 36 V44"/>')
-    parts.append(
-        f'<path class="gp-hf-a" d="M{pills[-1]:g} 44 H{rail_left} V{own_mid:g}"/>'
-        f'<path class="gp-hf-a" d="M{rail_left} {seed_mid:g} H{inner}"/>'
-        f'<path class="gp-hf-a" d="M{rail_left} {own_mid:g} H{inner}"/>'
-    )
-
-    # the legend, top right
-    legend_x = 330
-    for index, (kind, words) in enumerate(
-        (
-            ("gp-hf-box", "slot"),
-            ("gp-hf-fixed", "fixed part of a method"),
-            ("gp-hf-swapped", "replaced option"),
-        )
-    ):
-        y = 10 + index * 14
-        dashes = ' stroke-dasharray="4 3"' if kind == "gp-hf-fixed" else ""
-        parts.append(
-            f'<rect class="{kind}" x="{legend_x}" y="{y}" width="18" height="10" rx="3"{dashes}/>'
-        )
-        parts.append(f'<text class="gp-hf-m" x="{legend_x + 26}" y="{y + 9}">{words}</text>')
-
-    def lane(y: float, h: float, title: str) -> None:
-        parts.append(
-            f'<rect class="gp-hf-lane" x="{lane_x}" y="{y}" width="{lane_w}" height="{h}" rx="11"/>'
-        )
-        parts.append(
-            f'<text class="gp-hf-h" x="{inner + 2}" y="{y + 19}">{html.escape(title)}</text>'
-        )
-
-    def box(item: Box, x: float, top: float, h: float, late: bool = False) -> None:
-        kind = "gp-hf-box" if item.key else "gp-hf-fixed"
-        dashes = "" if item.key else " " + centered_dashes(box_w, h, 8)
-        parts.append(
-            f'<rect class="{kind}" x="{x}" y="{top}" width="{box_w}" height="{h}" rx="8"{dashes}/>'
-        )
-        center = x + box_w / 2
-        label = "".join(
-            f'<tspan x="{center:g}" dy="{0 if i == 0 else 14}">{html.escape(words)}</tspan>'
-            for i, words in enumerate(item.lines)
-        )
-        first = top + h / 2 + 4 - (len(item.lines) - 1) * 7
-        text = (
-            f'<text class="{"gp-hf-t" if item.key else "gp-hf-m"}" x="{center:g}" '
-            f'y="{first:g}" text-anchor="middle">{label}</text>'
-        )
-        swap = HERO_SWAPS.get(item.key)
-        if swap is None:
-            parts.append(text)
-            return
-        delay = " gp-hf-late" if late else ""
-        parts.append(f'<g class="gp-hf-orig{delay}">{text}</g>')
-        parts.append(
-            f'<g class="gp-hf-swap{delay}"><rect class="gp-hf-swapped" x="{x}" y="{top}" '
-            f'width="{box_w}" height="{h}" rx="8"/><text class="gp-hf-s" x="{center:g}" '
-            f'y="{top + h / 2 + 4:g}" text-anchor="middle">{html.escape(swap)}</text></g>'
-        )
-
-    def row(items: tuple[Box, ...], top: float, late: bool = False) -> float:
-        """Boxes from left to right with a connector between two. Returns the right edge."""
-        for index, item in enumerate(items):
-            x = inner + index * (box_w + gap)
-            box(item, x, top, box_h, late)
-            if index:
-                parts.append(f'<path class="gp-hf-a" d="M{x - gap} {top + box_h / 2:g} H{x}"/>')
-        return inner + len(items) * (box_w + gap) - gap
-
-    # lane 1: the seed-based skeleton, its losses under the head bundle
-    lane(seed_y, seed_h, "Seed-based skeleton")
-    seed_end = row(found.seed_boxes, seed_top)
-    if found.losses is not None:
-        x = seed_end - box_w
-        parts.append(
-            f'<path class="gp-hf-a" d="M{x + box_w / 2:g} {seed_top + box_h} V{seed_top + box_h + 10}"/>'
-        )
-        box(found.losses, x, seed_top + box_h + 10, 26)
-    # methods of the lane, beside the losses
-    names = list(found.seed_methods)
-    for index, words in enumerate((" · ".join(names[:3]), " · ".join(names[3:]))):
-        parts.append(
-            f'<text class="gp-hf-m" x="{inner + 2}" y="{seed_top + box_h + 20 + index * 14}">'
-            f"{html.escape(words)}</text>"
-        )
-
-    # lane 2: HGGD
-    lane(own_y, own_h, " · ".join(found.own_methods))
-    own_end = row(found.own_boxes, own_top, late=True)
-
-    # shared by all methods: both lanes run into the post-processing down the right rail
-    lane(shared_y, shared_h, SHARED)
-    recipe = " · ".join(slot for slot in RECIPE if slot in found.shared)
-    recipe_w = 300  # room for the keys of the recipe
-    post_w = lane_w - 12 - gap - recipe_w
-    top = shared_y + 28
-    post_x = inner + recipe_w + gap
-    for x, w, title, keys in (
-        (inner, recipe_w, "Training recipe", recipe),
-        (post_x, post_w, "Post-processing", "post"),
-    ):
-        parts.append(
-            f'<rect class="gp-hf-shared" x="{x:g}" y="{top}" width="{w:g}" height="48" rx="9"/>'
-        )
-        parts.append(
-            f'<text class="gp-hf-t" x="{x + w / 2:g}" y="{top + 20}" text-anchor="middle">'
-            f"{title}</text>"
-        )
-        parts.append(
-            f'<text class="gp-hf-k" x="{x + w / 2:g}" y="{top + 37}" text-anchor="middle">'
-            f"{html.escape(keys)}</text>"
-        )
-    post_mid = top + 24
-    parts.append(
-        f'<path class="gp-hf-a" d="M{seed_end} {seed_mid:g} H{rail_right} V{post_mid} '
-        f'H{post_x + post_w:g}"/>'
-        f'<path class="gp-hf-a" d="M{own_end} {own_mid:g} H{rail_right}"/>'
-    )
-    parts.append("</svg>")
-    return "\n".join(parts) + "\n"
-
-
 # ----------------------------------------------------------------------------- main
 
 
@@ -674,7 +486,6 @@ def svgs() -> dict[Path, str]:
         OUT / "banner-dark.svg": banner_svg(dark=True),
         OUT / "pipeline.svg": pipeline_svg(dark=False),
         OUT / "pipeline-dark.svg": pipeline_svg(dark=True),
-        HERO: hero_html(),
     }
 
 
@@ -728,7 +539,7 @@ def main(argv: list[str] | None = None) -> int:
         target = OUT / name.replace(".svg", ".png")
         cairosvg.svg2png(url=str(OUT / name), write_to=str(target), output_width=width)
         print(f"wrote {target.relative_to(REPO)}")
-    for name in ("logo.svg", "pipeline.png", "pipeline-dark.png"):  # used by the docs site
+    for name in ("logo.svg", "logo-dark.svg", "pipeline.png", "pipeline-dark.png"):  # docs site
         shutil.copyfile(OUT / name, DOCS_ASSETS / name)
     return 0
 

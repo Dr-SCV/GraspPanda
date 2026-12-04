@@ -4,31 +4,25 @@ title: GraspPanda
 hide: [navigation, toc]
 ---
 
-<div class="grid cards" markdown>
+<div class="gp-index" markdown>
 
--   :material-download-outline: **[Installation](get_started/installation.md)**
+[Installation](get_started/installation.md)
+:   Requirements, installation from source and optional extras.
 
-    Requirements, installation from source and optional extras.
+[Quick start](get_started/index.md)
+:   Commands for inference, training, evaluation, reproduction and component replacement.
 
--   :material-console-line: **[Quick start](get_started/index.md)**
+[Model zoo](model_zoo.md)
+:   AP of the library methods on GraspNet-1Billion and GraspClutter6D.
 
-    Commands for inference, training, evaluation, reproduction and component replacement.
+[Reproductions](reproductions/index.md)
+:   Scripts and result tables of published methods in seven task families.
 
--   :material-chart-box-outline: **[Model zoo](model_zoo.md)**
+[Components](slots/index.md)
+:   Options of each slot of a detector, from scene encoders to post-processing.
 
-    AP of the library methods on GraspNet-1Billion and GraspClutter6D.
-
--   :material-flask-outline: **[Reproductions](reproductions/index.md)**
-
-    Scripts and result tables of published methods in seven task families.
-
--   :material-puzzle-outline: **[Components](slots/index.md)**
-
-    Options of each slot of a detector, from scene encoders to post-processing.
-
--   :material-book-open-variant: **[Reference](components.md)**
-
-    Registered classes, data contracts, operators and the Python API.
+[Reference](components.md)
+:   Registered classes, data contracts, operators and the Python API.
 
 </div>
 

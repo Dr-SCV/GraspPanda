@@ -30,8 +30,9 @@ fontTools into a temporary folder, so the output is independent of the fonts ins
 machine. The command exits with 1, after writing, if two texts overlap, a mark covers a text or
 a text leaves the card.
 
-Each picture stores the SHA-256 of its rows and texts in the PNG text chunk ``Data-SHA256``.
-``--check`` compares that value with the results files and requires Pillow only.
+Each picture stores the SHA-256 of its rows, texts and colors in the PNG text chunk
+``Data-SHA256``. ``--check`` compares that value with the results files and requires Pillow
+only.
 """
 
 from __future__ import annotations
@@ -314,9 +315,10 @@ def rows_of(entries: list[Entry]) -> dict[str, list[Row]]:
 
 
 def digest(entries: list[Entry], kind: str = "full") -> str:
-    """SHA-256 of the content of a figure: its texts and, in order, the rows it draws. The full
-    figure has the family, label, weights and difference of each row. The compact figure has
-    the title of each family with the weights and difference of each of its entries."""
+    """SHA-256 of the content of a figure: its texts, its colors and, in order, the rows it
+    draws. The full figure has the family, label, weights and difference of each row. The
+    compact figure has the title of each family with the weights and difference of each of its
+    entries."""
     if kind == "full":
         rows: list[Any] = [
             [family, row.label, row.entry.weights, row.entry.difference]
@@ -328,7 +330,7 @@ def digest(entries: list[Entry], kind: str = "full") -> str:
             [title, sorted([e.weights, e.difference] for e in entries if e.family == family)]
             for family, title in FAMILIES
         ]
-    content = json.dumps([kind, TEXTS[kind], rows], ensure_ascii=True)
+    content = json.dumps([kind, TEXTS[kind], rows, palette()], ensure_ascii=True)
     return hashlib.sha256(content.encode("utf-8")).hexdigest()
 
 
@@ -409,7 +411,8 @@ def wrap(words: str, room: float, width: Any, lines: int = 2) -> list[str]:
 
 @dataclass(frozen=True)
 class Theme:
-    """Colors of one variant: the palette of the logo on the grays of the documentation site."""
+    """Colors of one variant: the tokens of the documentation site (docs/stylesheets/extra.css),
+    lab white or marine ink with graphite text and the depth teal of the logo."""
 
     name: str
     card: str  # ground of the figure
@@ -420,7 +423,7 @@ class Theme:
     band: str  # ground of every other row, and of a box
     zero: str
     mark: str  # marks: the ink, so that the color of a mark states no result
-    accent: str  # text set as code: the green of the logo
+    accent: str  # text set as code: the teal of the logo
 
     def stem(self, ground: str) -> str:
         """Color of a stem on ``ground``: the color of the marks at 55 %, made opaque."""
@@ -441,28 +444,34 @@ def _rgb(color: str) -> tuple[int, int, int]:
 LIGHT = Theme(
     name="light",
     card="#ffffff",
-    card_line="#d0d7de",
-    ink="#1f2328",
-    muted="#59636e",
-    grid="#e6eaef",
-    band="#f6f8fa",
-    zero="#59636e",
-    mark="#1f2328",
-    accent="#1a7f37",
+    card_line="#d3dcdc",
+    ink="#0f1c1f",
+    muted="#586a6e",
+    grid="#e3e9e9",
+    band="#f1f5f5",
+    zero="#586a6e",
+    mark="#0f1c1f",
+    accent="#0b7470",
 )
 DARK = Theme(
     name="dark",
-    card="#0d1117",
-    card_line="#3d444d",
-    ink="#e6edf3",
-    muted="#9198a1",
-    grid="#262c36",
-    band="#151b23",
-    zero="#9198a1",
-    mark="#e6edf3",
-    accent="#3fb950",
+    card="#0b1416",
+    card_line="#27393d",
+    ink="#e2ecec",
+    muted="#97abad",
+    grid="#1b2b2f",
+    band="#121e21",
+    zero="#97abad",
+    mark="#e2ecec",
+    accent="#5bc2b5",
 )
 THEMES = (LIGHT, DARK)
+
+
+def palette() -> list[list[str]]:
+    """The colors of every variant, part of the digest of each picture."""
+    return [theme.colors() for theme in THEMES]
+
 
 #: Design units are the CSS pixels of the README, where a picture is 820 px wide. The PNG has
 #: two pixels for each. 128 dots per inch keep every size exact in binary.

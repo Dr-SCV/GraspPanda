@@ -1010,16 +1010,13 @@ def index_page() -> str:
         "",
         "## Task families",
         "",
-        '<div class="grid cards" markdown>',
+        '<div class="gp-index" markdown>',
         "",
     ]
     for family, (title, _) in FAMILIES.items():
         lines += [
-            f"-   **[{title}]({family}.md)**",
-            "",
-            "    ---",
-            "",
-            f"    Benchmarks: {text(', '.join(BENCHMARKS[family]))}",
+            f"[{title}]({family}.md)",
+            f":   Benchmarks: {text(', '.join(BENCHMARKS[family]))}",
             "",
             f"    Methods: {family_names(family)}",
             "",

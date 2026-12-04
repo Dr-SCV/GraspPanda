@@ -1,5 +1,7 @@
-{#- Base template of all pages. It adds the Open Graph and Twitter card metadata.
-    tools/make_social_card.py draws the card image. -#}
+{#- Base template of all pages. It adds the Open Graph and Twitter card metadata
+    (tools/make_social_card.py draws the card image), draws no bar of tabs (the header holds
+    the sections, overrides/partials/header.html) and marks the header once the page
+    scrolls. -#}
 {% extends "base.html" %}
 
 {% block extrahead %}
@@ -28,4 +30,19 @@
   <meta name="twitter:title" content="{{ title }}">
   <meta name="twitter:description" content="{{ description }}">
   <meta name="twitter:image" content="{{ card }}">
+{% endblock %}
+
+{% block tabs %}{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script>
+    (function () {
+      var header = document.querySelector(".md-header");
+      if (!header) return;
+      var mark = function () { header.classList.toggle("gp-scrolled", window.scrollY > 4); };
+      mark();
+      window.addEventListener("scroll", mark, { passive: true });
+    })();
+  </script>
 {% endblock %}

@@ -37,97 +37,52 @@ The seed-based methods share one skeleton and its slots. HGGD reads images and h
 
 ## Slots
 
-<div class="grid cards" markdown>
+<div class="gp-index" markdown>
 
--   :material-image-outline:{ .lg .middle } **[Image encoder](image_encoders.md)**
+[Image encoder](image_encoders.md)
+:   Computes feature maps from the color image. HGGD predicts its grasp heatmap from them.
 
-    ---
+    38 options for HGGD, selected with `--set image_encoder=`.
 
-    Computes feature maps from the color image. HGGD predicts its grasp heatmap from them.
+[Scene encoder](scene_encoders.md)
+:   Computes one feature vector per point of the depth point cloud. By family: [point-based](scene_encoders_point.md) · [sparse-voxel](scene_encoders_sparse.md) · [transformers](scene_encoders_transformer.md).
 
-    <span class="gp-chip">HGGD only</span> 38 options
+    47 options for the seed-based methods, selected with `--set backbone=`.
 
-    `--set image_encoder=`
+[Seed proposal](proposal.md)
+:   Selects the seed points at which grasps are predicted.
 
--   :material-cube-scan:{ .lg .middle } **[Scene encoder](scene_encoders.md)**
+    24 options for the seed-based methods, selected with `--set proposal=`.
 
-    ---
+[View](view.md)
+:   Chooses the approach direction of every seed.
 
-    Computes one feature vector per point of the depth point cloud. By family: [point-based](scene_encoders_point.md) · [sparse-voxel](scene_encoders_sparse.md) · [transformers](scene_encoders_transformer.md).
+    21 options for the seed-based methods, selected with `--set view=`.
 
-    <span class="gp-chip">Seed-based methods</span> 47 options
+[Grouper](grouper.md)
+:   Pools the points around each seed into the input feature of the head.
 
-    `--set backbone=`
+    28 options for the seed-based methods, selected with `--set grouper=`.
 
--   :material-target:{ .lg .middle } **[Seed proposal](proposal.md)**
+[Heads and assigners](head_loss.md)
+:   The head predicts the grasp parameters at each seed. The assigner matches seeds to grasp labels during training.
 
-    ---
+    10 head bundles and 4 assigners for the seed-based methods, selected with `--set head=` and `--set assigner=`.
 
-    Selects the seed points at which grasps are predicted.
+[Losses](losses.md)
+:   Replaces one loss term of a stage.
 
-    <span class="gp-chip">Seed-based methods</span> 24 options
+    20 options for the seed-based methods, selected with `--set <stage>.<term>_loss=`.
 
-    `--set proposal=`
+[Post-processing](post.md)
+:   Filters, selects and corrects predicted grasps.
 
--   :material-compass-outline:{ .lg .middle } **[View](view.md)**
+    15 options for all methods, selected with `--set post=`.
 
-    ---
+[Training recipe](recipe.md)
+:   Optimizer, learning-rate schedule, training hooks and data augmentation.
 
-    Chooses the approach direction of every seed.
-
-    <span class="gp-chip">Seed-based methods</span> 21 options
-
-    `--set view=`
-
--   :material-select-group:{ .lg .middle } **[Grouper](grouper.md)**
-
-    ---
-
-    Pools the points around each seed into the input feature of the head.
-
-    <span class="gp-chip">Seed-based methods</span> 28 options
-
-    `--set grouper=`
-
--   :material-crosshairs-gps:{ .lg .middle } **[Heads and assigners](head_loss.md)**
-
-    ---
-
-    The head predicts the grasp parameters at each seed. The assigner matches seeds to grasp labels during training.
-
-    <span class="gp-chip">Seed-based methods</span> 10 head bundles · 4 assigners
-
-    `--set head=` `--set assigner=`
-
--   :material-chart-bell-curve:{ .lg .middle } **[Losses](losses.md)**
-
-    ---
-
-    Replaces one loss term of a stage.
-
-    <span class="gp-chip">Seed-based methods</span> 20 options
-
-    `--set <stage>.<term>_loss=`
-
--   :material-filter-outline:{ .lg .middle } **[Post-processing](post.md)**
-
-    ---
-
-    Filters, selects and corrects predicted grasps.
-
-    <span class="gp-chip">All methods</span> 15 options
-
-    `--set post=`
-
--   :material-tune-variant:{ .lg .middle } **[Training recipe](recipe.md)**
-
-    ---
-
-    Optimizer, learning-rate schedule, training hooks and data augmentation.
-
-    <span class="gp-chip">All methods</span> 17 optimizers · 7 schedules · 7 hooks · 3 augmentations · 3 whole recipes
-
-    `--set optimizer=` `--set schedule=` …
+    17 optimizers, 7 schedules, 7 hooks, 3 augmentations and 3 whole recipes for all methods, selected with `--set optimizer=`, `--set schedule=`, `--set hooks=`, `--set augment=` and `--set recipe=`.
 
 </div>
 

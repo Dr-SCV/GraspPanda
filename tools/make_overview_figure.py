@@ -25,7 +25,8 @@ matplotlib 3.11 or later applies the kerning of the fonts. Fonts, colors and the
 those of ``tools/render_reproduction_figure.py``. The command exits with 1, after writing, if
 two texts overlap or a text leaves its tile.
 
-Each picture stores the SHA-256 of its content in the PNG text chunk ``Data-SHA256``.
+Each picture stores the SHA-256 of its content and colors in the PNG text chunk
+``Data-SHA256``.
 ``--check`` compares that value with the repository and requires Pillow only.
 """
 
@@ -141,8 +142,8 @@ def content() -> Content:
 
 
 def digest(found: Content) -> str:
-    """SHA-256 of the texts and the content of the figure."""
-    data = json.dumps([TEXTS, asdict(found)], ensure_ascii=True)
+    """SHA-256 of the texts, the content and the colors of the figure."""
+    data = json.dumps([TEXTS, asdict(found), figure.palette()], ensure_ascii=True)
     return hashlib.sha256(data.encode("utf-8")).hexdigest()
 
 

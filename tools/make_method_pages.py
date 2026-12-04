@@ -1520,8 +1520,8 @@ def page(method: str, records: option_lists.Measured) -> str:
 #
 # A component page (docs/slots/<stem>.md) holds generated blocks between HTML comment markers:
 #
-# * HEAD_BEGIN … HEAD_END, under the title: the methods that have the slot, the key of
-#   ``--set`` and the number of options;
+# * HEAD_BEGIN … HEAD_END, under the title: the number of options, the methods that have
+#   the slot and the key of ``--set``, in one sentence;
 # * BEGIN … END: the compose commands of the slot, one content tab per method that has it,
 #   and the links to the option tables of the method pages;
 # * OPTIONS_BEGIN … OPTIONS_END: one table row per option with its probe and training-check
@@ -2265,17 +2265,15 @@ def reach_block(stem: str) -> list[str]:
 
 
 def head_block(stem: str) -> list[str]:
-    """The chips under the title of a component page: the methods that have its slots, the
-    keys of ``--set`` and the number of options. The page of a slot counts every option of
-    the slot (``docs_chips.option_count``); the page of an encoder family counts the options
-    it lists."""
+    """The line under the title of a component page: the number of options, the methods
+    that have its slots and the keys of ``--set``, as one muted sentence. The page of a slot
+    counts every option of the slot (``docs_chips.option_count``); the page of an encoder
+    family counts the options it lists."""
     chips = _chips()
     docs = _docs_tool()
     slots = SLOT_PAGE_SLOTS[stem]
-    scopes = list(dict.fromkeys(chips.scope_chip(slot) for slot in slots))
-    keys = [docs.CLI_KEYS.get(slot, slot) for slot in slots]
-    # One chip per key, so that the row wraps on a narrow screen.
-    command = [f"--set {key}=" for key in keys]
+    (words,) = dict.fromkeys(chips.scope_words(slot) for slot in slots)
+    keys = [f"`--set {docs.CLI_KEYS.get(slot, slot)}=`" for slot in slots]
     if stem == SLOT_PAGE[slots[0]]:
         count = sum(chips.option_count(slot) for slot in slots)
     else:
@@ -2284,9 +2282,9 @@ def head_block(stem: str) -> list[str]:
             sum(option.name in counted[slot] for option in _page_options(stem, slot))
             for slot in slots
         )
-    codes = [f'<code class="gp-chip">{html.escape(text)}</code>' for text in command]
-    found = [*scopes, *codes, chips.chip(f"{count} options")]
-    return [HEAD_BEGIN, f'<div class="gp-chips">{"".join(found)}</div>', HEAD_END]
+    keyed = keys[0] if len(keys) == 1 else ", ".join(keys[:-1]) + f" and {keys[-1]}"
+    line = f"{count} options for {words}, selected with {keyed}."
+    return [HEAD_BEGIN, "", line, "{ .gp-meta }", "", HEAD_END]
 
 
 def _example(stem: str, method: str, slot: str) -> option_lists.Option | None:

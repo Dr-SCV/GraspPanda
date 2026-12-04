@@ -1176,16 +1176,18 @@ def test_the_slot_index_maps_the_slots_from_the_code_and_claims_nothing_measured
         assert path.name == "index.md" or f"]({path.name})" in page, path.name
     for card in generator.SLOTS.values():
         assert (slots / card.page).is_file(), card.page
-    # Every slot a method has stands on exactly one card, with its scope and its options.
+    # Every slot a method has stands in exactly one entry of the index (a definition list),
+    # with its scope, its options and its key.
     carded = [slot for card in generator.SLOTS.values() for slot in card.slots]
     assert sorted(carded) == sorted(s for s in chips.SLOT_ORDER if chips.slot_methods(s))
     assert len(carded) == len(set(carded))
     for card in generator.SLOTS.values():
-        text = page.split(f"**[{card.title}]({card.page})**")[1].split("\n-   ")[0]
+        text = page.split(f"\n[{card.title}]({card.page})\n:   ")[1].split("\n\n[")[0]
         for slot in card.slots:
-            assert chips.scope_chip(slot) in text, slot
+            assert chips.scope_words(slot) in text, slot
             assert generator.option_count(slot) in text, slot
             assert generator.option_count(slot).startswith(f"{chips.option_count(slot)} ")
+            assert f"`--set {generator.CLI_KEYS.get(slot, slot)}=`" in text, slot
     # One count everywhere: what a user can --set (docs_chips), the losses included.
     assert chips.option_count("loss") == 20 and chips.option_count() == 244
     assert f"The slots hold {chips.option_count()} options." in page
@@ -1322,11 +1324,11 @@ def test_every_options_table_stands_in_its_wrapper_with_the_columns_in_order():
         text = (REPO / "docs" / "slots" / f"{stem}.md").read_text(encoding="utf-8")
         assert "Learns like the reference" not in text and "learns like the reference" not in text
         head = text.split(pages.HEAD_BEGIN)[1].split(pages.HEAD_END)[0]
-        assert '<code class="gp-chip">--set ' in head, stem
+        assert "`--set " in head and "{ .gp-meta }" in head and "gp-chip" not in head, stem
         slots = pages.SLOT_PAGE_SLOTS[stem]
         if stem == pages.SLOT_PAGE[slots[0]]:
             count = sum(chips.option_count(slot) for slot in slots)
-            assert f">{count} options</span>" in head, stem
+            assert f"\n{count} options for {chips.scope_words(slots[0])}," in head, stem
     # A tab whose rows share one source says it in its label instead of on every row.
     image = _slot_page_regions()["image_encoders"][1]
     assert '=== "PyTorch Image Models (extra timm) · 24"' in image

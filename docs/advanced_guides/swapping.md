@@ -1,7 +1,5 @@
 # Composition rules
 
-<span class="gp-chip">Seed-based methods</span>
-
 The contract rules state which stages of a seed-based detector can be combined.
 GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp and FineGrasp share the stages
 scene encoder, seed proposal, view, assigner, grouper and head bundle. HGGD has stages of its

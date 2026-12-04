@@ -15,20 +15,18 @@ theme:
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: white
+      primary: custom
       accent: custom
       toggle: {icon: material/weather-night, name: Switch to dark mode}
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: black
+      primary: custom
       accent: custom
       toggle: {icon: material/weather-sunny, name: Switch to light mode}
   features:
-    - navigation.tabs
-    - navigation.tabs.sticky
+    - navigation.tabs    # sections in the header (overrides/partials/header.html)
     - navigation.sections
     - navigation.indexes
-    - navigation.path
     - navigation.footer
     - navigation.top
     - navigation.tracking

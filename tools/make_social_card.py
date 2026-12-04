@@ -9,8 +9,8 @@ Settings → Social preview) and the same file as ``docs/assets/social-card.png`
 ``resources/hero.webp`` (``tools/make_hero.py``) and the fonts of ``docs/assets/fonts``. The
 tagline is :data:`tools.make_brand_assets.TAGLINE`.
 
-Each picture stores the SHA-256 of its texts and inputs in the PNG text chunk ``Data-SHA256``.
-``--check`` compares that value with the repository and requires Pillow only.
+Each picture stores the SHA-256 of its texts, colors and inputs in the PNG text chunk
+``Data-SHA256``. ``--check`` compares that value with the repository and requires Pillow only.
 """
 
 from __future__ import annotations
@@ -37,7 +37,8 @@ LOGO = REPO / "resources" / "logo.svg"
 HERO = REPO / "resources" / "hero.webp"
 FONTS = REPO / "docs" / "assets" / "fonts"
 SIZE = (1280, 640)
-INK, MUTED, GREEN, PAPER = (31, 35, 40), (89, 99, 110), (45, 164, 78), (255, 255, 255)
+#: The tokens of the documentation site: graphite, its muted tone, depth teal, lab white.
+INK, MUTED, TEAL, PAPER = (15, 28, 31), (88, 106, 110), (11, 116, 112), (255, 255, 255)
 WORDMARK = ("Grasp", "Panda")
 HEADLINE = TAGLINE
 DESCRIPTION = (
@@ -63,11 +64,12 @@ CUTS = {
 
 
 def digest() -> str:
-    """SHA-256 of the texts, the layout and the input files of the card."""
+    """SHA-256 of the texts, the layout, the colors and the input files of the card."""
     files = [hashlib.sha256(path.read_bytes()).hexdigest() for path in (LOGO, HERO)]
     layout = [SIZE, LEFT, COLUMN, LOCKUP, HEAD, HEAD_LEAD, BODY, BODY_LEAD]
     texts = [WORDMARK, HEADLINE, DESCRIPTION, ADDRESS]
-    return hashlib.sha256(json.dumps([texts, layout, files]).encode("utf-8")).hexdigest()
+    colors = [INK, MUTED, TEAL, PAPER]
+    return hashlib.sha256(json.dumps([texts, layout, colors, files]).encode("utf-8")).hexdigest()
 
 
 def stale() -> list[Path]:
@@ -131,7 +133,7 @@ def card(paths: dict[str, Path]) -> Image.Image:
     wordmark = ImageFont.truetype(str(paths["wordmark"]), round(size * 112 / 256))
     at = x + size * 284 / 256
     baseline = y + size * 164 / 256
-    for part, color in zip(WORDMARK, (GREEN, INK)):
+    for part, color in zip(WORDMARK, (TEAL, INK)):
         for letter in part:
             draw.text((at, baseline), letter, font=wordmark, fill=color, anchor="ls")
             at += draw.textlength(letter, font=wordmark) - size * 4 / 256
@@ -151,7 +153,7 @@ def card(paths: dict[str, Path]) -> Image.Image:
     # address and the bar in the green of the logo
     mono = ImageFont.truetype(str(paths["mono"]), 19)
     draw.text((LEFT, SIZE[1] - 56), ADDRESS, font=mono, fill=MUTED, anchor="ls")
-    draw.rectangle([0, SIZE[1] - 8, SIZE[0], SIZE[1]], fill=GREEN)
+    draw.rectangle([0, SIZE[1] - 8, SIZE[0], SIZE[1]], fill=TEAL)
     if y - BODY_LEAD > SIZE[1] - 56 - 34:
         raise SystemExit("the description reaches the address; shorten it")
     return canvas.convert("RGB")

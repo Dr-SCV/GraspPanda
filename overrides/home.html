@@ -1,82 +1,23 @@
 {#- Template of the home page (`template: home.html` in the front matter of docs/index.md).
-    The heading, the lead and the buttons are set in the block `tabs`. The tiles, the tables and
-    the pictures are the Markdown content of docs/index.md. -#}
+    The masthead holds the tagline, the introduction and one action. The index of the
+    documentation, the tables and the pictures are the Markdown content of docs/index.md. -#}
 {% extends "main.html" %}
 
 {% block htmltitle %}
   <title>{{ config.site_name }} · {{ config.site_description }}</title>
 {% endblock %}
 
-{% block extrahead %}
-  {{ super() }}
-  <style>
-    /* heading, lead and buttons */
-    .gp-hero__inner { padding-top: 3.2rem; padding-bottom: 2.6rem; }
-    .gp-hero__text { max-width: 38rem; margin: 0 auto; text-align: center; }
-    .gp-hero h1 { max-width: 30rem; margin-left: auto; margin-right: auto; font-size: 2.1rem; }
-    .gp-hero h1, .gp-hero__lead { text-wrap: balance; }
-    .gp-hero__lead { margin-bottom: 1.4rem; font-size: 0.9rem; }
-    .gp-hero .md-button { margin: 0 0.2rem 0.5rem; }
-    .gp-hero__facts { margin: 0.8rem 0 0; font-size: 0.66rem; color: var(--gp-muted); }
-    .gp-hero__facts span + span::before { content: "·"; margin: 0 0.5em; }
-
-    /* Markdown content */
-    .md-main__inner { margin-top: 0; }
-    .gp-home .md-content__inner { margin-top: 0; padding-top: 1.6rem; }
-    .gp-home .md-content__inner::before { display: none; }
-    .gp-home .md-content__inner > h2 { margin: 2.4rem 0 0.6rem; font-size: 1.15rem; }
-    .gp-home .md-content__inner > h3 { margin: 1.6rem 0 0.5rem; font-size: 0.85rem; }
-    .gp-home .md-content__inner > :is(h2, h3) .headerlink { display: none; }
-    .gp-home .md-content__inner > p { max-width: 44rem; }
-    .gp-home p:has(> .gp-figure) { max-width: none; margin: 0 0 1.6rem; }
-    .gp-home .gp-figure { display: block; width: 100%; max-width: 46rem; height: auto; margin: 0 auto; }
-
-    /* tiles */
-    .gp-home .grid.cards { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-gap: 0.6rem; margin: 0; }
-    @media screen and (max-width: 59.9375em) { .gp-home .grid.cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media screen and (max-width: 37.4375em) { .gp-home .grid.cards { grid-template-columns: 1fr; } }
-    .gp-home .grid.cards > ul > li { position: relative; padding: 0.8rem 0.9rem; }
-    .gp-home .grid.cards > ul > li > p { margin: 0.3em 0 0; font-size: 0.7rem; color: var(--gp-muted); }
-    .gp-home .grid.cards > ul > li > p:first-child { margin: 0; font-size: 0.8rem; }
-    .gp-home .grid.cards .twemoji { margin-right: 0.2rem; color: var(--md-accent-fg-color); }
-    .gp-home .grid.cards a { color: var(--gp-ink); }
-    .gp-home .grid.cards a::after { content: ""; position: absolute; inset: 0; }
-
-    /* supported methods */
-    .gp-home .gp-methods table:not([class]) { display: table; width: 100%; }
-    .gp-home .gp-methods td { line-height: 1.7; }
-    .gp-home .gp-methods td:first-child { min-width: 11rem; font-weight: 600; }
-    .gp-home .gp-methods td:nth-child(2) { min-width: 9rem; color: var(--gp-muted); }
-    .gp-home .gp-methods td:first-child a { color: var(--gp-ink); }
-    @media screen and (max-width: 59.9375em) {
-      .gp-home .gp-methods :is(th, td):nth-child(2) { display: none; }
-      .gp-home .gp-methods td:first-child { min-width: 8rem; }
-    }
-  </style>
-{% endblock %}
-
-{% block tabs %}
-  {{ super() }}
-  <section class="gp-hero">
-    <div class="md-grid md-typeset gp-hero__inner">
-      <div class="gp-hero__text">
-        <h1>{{ config.site_description }}</h1>
-        <p class="gp-hero__lead">GraspPanda is a PyTorch toolbox for learning-based robotic grasping.
-          It consists of a library for 6-DoF grasp detection in clutter and of reproduction scripts
-          that run the official implementations of published methods and record the measured
-          results next to the reported ones.</p>
-        <a href="{{ 'get_started/installation/' | url }}" class="md-button md-button--primary">Installation</a>
-        <a href="{{ 'get_started/' | url }}" class="md-button">Quick start</a>
-        <a href="{{ config.repo_url }}" class="md-button">GitHub</a>
-        <p class="gp-hero__facts"><span>Apache-2.0</span><span>Linux</span><span>Python 3.10 or later</span><span>PyTorch 2.1 or later</span></p>
-      </div>
-    </div>
-  </section>
-{% endblock %}
-
 {% block container %}
   <div class="md-content gp-home" data-md-component="content">
     <article class="md-content__inner md-typeset">
+      <header class="gp-masthead">
+        <h1>{{ config.site_description }}</h1>
+        <p>GraspPanda is a PyTorch toolbox for learning-based robotic grasping. It consists of a
+          library for 6-DoF grasp detection in clutter and of reproduction scripts that run the
+          official implementations of published methods and record the measured results next to
+          the reported ones.</p>
+        <a href="{{ 'get_started/installation/' | url }}" class="md-button md-button--primary">Installation</a>
+      </header>
       {{ page.content }}
     </article>
   </div>

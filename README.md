@@ -7,11 +7,11 @@
 
 ### An open-source toolbox and benchmark for robotic grasping
 
-[![tests](https://img.shields.io/github/actions/workflow/status/Dr-SCV/GraspPanda/test.yml?branch=main&label=tests)](https://github.com/Dr-SCV/GraspPanda/actions/workflows/test.yml)
-[![docs](https://img.shields.io/badge/docs-online-0969da)](https://dr-scv.github.io/GraspPanda)
-[![license](https://img.shields.io/badge/license-Apache--2.0-0969da)](LICENSE)
-[![python](https://img.shields.io/badge/python-%E2%89%A53.10-0969da)](pyproject.toml)
-[![pytorch](https://img.shields.io/badge/pytorch-%E2%89%A52.1-0969da)](https://pytorch.org/get-started/locally/)
+[![tests](https://img.shields.io/github/actions/workflow/status/Dr-SCV/GraspPanda/test.yml?branch=main&label=tests&style=flat-square)](https://github.com/Dr-SCV/GraspPanda/actions/workflows/test.yml)
+[![docs](https://img.shields.io/badge/docs-online-0b7470?style=flat-square)](https://dr-scv.github.io/GraspPanda)
+[![license](https://img.shields.io/badge/license-Apache--2.0-0b7470?style=flat-square)](LICENSE)
+[![python](https://img.shields.io/badge/python-%E2%89%A53.10-0b7470?style=flat-square)](pyproject.toml)
+[![pytorch](https://img.shields.io/badge/pytorch-%E2%89%A52.1-0b7470?style=flat-square)](https://pytorch.org/get-started/locally/)
 
 [Documentation](https://dr-scv.github.io/GraspPanda) · [Installation](#installation) ·
 [Quick start](#quick-start) · [Model zoo](https://dr-scv.github.io/GraspPanda/model_zoo/) ·

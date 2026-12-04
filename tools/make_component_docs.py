@@ -249,9 +249,8 @@ def _registry_head(registry: str) -> str:
     if slot is None:
         return text
     chips = _chips()
-    # the chip and the link stay together when the sentence fills the line
-    scope = f"{chips.scope_chip(slot)} [Options]({chips.SLOT_PAGES[slot]})"
-    return f'{text} <span class="gp-nowrap">{scope}</span>'
+    page = chips.SLOT_PAGES[slot]
+    return f"{text} Used by {chips.scope_words(slot)}. [List of options]({page})."
 
 
 def components_page() -> str:

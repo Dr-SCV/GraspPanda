@@ -1,15 +1,15 @@
 """Shared vocabulary of the documentation generators.
 
-The generators take method lists, slot scopes, chips and the names of the verification
-columns from this module, so that the pages, the explorer and ``grasppanda compose --list``
+The generators take method lists, slot scopes, status cells and the names of the
+verification columns from this module, so that the pages, the explorer and ``grasppanda compose --list``
 (which reads :mod:`grasppanda.combine.reach`) use the same terms.
 
 * methods: :func:`methods` (page order: the seed-based methods by year, then HGGD; venue
   and title from ``configs/<method>/metafile.yaml``);
-* scope of a slot: :func:`scope` / :func:`scope_chip` (``All methods``,
-  ``Seed-based methods``, ``HGGD only``) and :func:`scope_matrix` (slot × method);
+* scope of a slot: :func:`scope` (``All methods``, ``Seed-based methods``, ``HGGD only``),
+  :func:`scope_words` (the same inside a sentence) and :func:`scope_matrix` (slot × method);
 * results of an option: :func:`reach_chip` (probe) and :func:`level2_chip` (training
-  check), with the detail text as tooltip;
+  check), a status cell of a table with the detail text as tooltip;
 * pages and titles: :data:`SLOT_TITLES`, :data:`SLOT_PAGES`;
 * protocol of the records: :func:`measured_on`.
 """
@@ -32,11 +32,17 @@ LEVEL2 = ROOT / "docs" / "advanced_guides" / "learns_like_reference.json"
 
 #: Family → its name on the pages.
 FAMILY_NAMES = {"seed-based": "Seed-based skeleton", "own": "Own family"}
-#: Scope key → chip text.
+#: Scope key → its label in a table or a list.
 SCOPE_TEXT = {
     "all": "All methods",
     "seed-based": "Seed-based methods",
     "hggd": "HGGD only",
+}
+#: Scope key → the methods it names inside a sentence ("used by ...").
+SCOPE_WORDS = {
+    "all": "all methods",
+    "seed-based": "the seed-based methods",
+    "hggd": "HGGD",
 }
 #: Slot → its title on the pages.
 SLOT_TITLES = {
@@ -159,15 +165,17 @@ def scope(slot: str) -> str:
 
 
 def chip(text: str, tone: str = "", title: str = "") -> str:
-    """A chip: ``<span class="gp-chip gp-chip--ok">5/5</span>`` (tone ``ok``, ``warn``,
-    ``no``, ``muted`` or none); ``title`` becomes its tooltip."""
+    """A status cell of a table: ``<span class="gp-chip gp-chip--ok">5/5</span>`` (tone
+    ``ok``, ``warn``, ``no``, ``muted`` or none); ``title`` becomes its tooltip. The
+    stylesheet tints the text by its tone."""
     kind = f"gp-chip gp-chip--{tone}" if tone else "gp-chip"
     tip = f' title="{html.escape(title, quote=True)}"' if title else ""
     return f'<span class="{kind}"{tip}>{html.escape(text)}</span>'
 
 
-def scope_chip(slot: str) -> str:
-    return chip(SCOPE_TEXT[scope(slot)])
+def scope_words(slot: str) -> str:
+    """The methods that have ``slot``, inside a sentence: ``the seed-based methods``."""
+    return SCOPE_WORDS[scope(slot)]
 
 
 def reach(slot: str, name: str, level: str = "runs") -> reaching.Reach:
@@ -177,8 +185,8 @@ def reach(slot: str, name: str, level: str = "runs") -> reaching.Reach:
 
 
 def reach_chip(slot: str, name: str, level: str = "runs") -> str:
-    """The fraction of methods as a chip, with the excluded methods and their reasons as
-    tooltip."""
+    """The fraction of methods as a status cell, with the excluded methods and their reasons
+    as tooltip."""
     found = reach(slot, name, level)
     return chip(found.fraction, found.tone, found.tail)
 

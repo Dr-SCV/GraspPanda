@@ -13,61 +13,40 @@ Each method has a folder under [`reproductions/`](https://github.com/Dr-SCV/Gras
 
 ## Task families
 
-<div class="grid cards" markdown>
+<div class="gp-index" markdown>
 
--   **[Parallel-jaw grasp detection in clutter](parallel_jaw.md)**
-
-    ---
-
-    Benchmarks: GraspNet-1Billion, GraspClutter6D
+[Parallel-jaw grasp detection in clutter](parallel_jaw.md)
+:   Benchmarks: GraspNet-1Billion, GraspClutter6D
 
     Methods: Contact-GraspNet, DexGraspNet 2.0, EconomicGrasp, FGC-GraspNet, FineGrasp, GraNet, GraRe, GraspNet-baseline, GSNet, HGGD, M2T2, PCR, PointNetGPD, REGNet, RGB Matters, RNGNet, Scale-Balanced-Grasp, ZeroGrasp
 
--   **[Clutter removal in simulation](clutter_removal.md)**
-
-    ---
-
-    Benchmarks: VGN, GIGA, EdgeGrasp, OrbitGrasp, TARGO
+[Clutter removal in simulation](clutter_removal.md)
+:   Benchmarks: VGN, GIGA, EdgeGrasp, OrbitGrasp, TARGO
 
     Methods: EdgeGraspNet, EquiGIGA, EquiIGD, GIGA, GIGA-Aff, ICGNet, IGD, OrbitGrasp, TARGO-Net, VGN, VN-EdgeGraspNet
 
--   **[Object-level grasp generation](grasp_generation.md)**
-
-    ---
-
-    Benchmarks: ACRONYM, DA2
+[Object-level grasp generation](grasp_generation.md)
+:   Benchmarks: ACRONYM, DA2
 
     Methods: 6-DoF GraspNet, CGDF, EquiGraspFlow, GraspGen, GraspGen-X, GraspLDM, NGDF, SE(3)-DiffusionFields
 
--   **[Suction grasping](suction.md)**
-
-    ---
-
-    Benchmarks: SuctionNet-1Billion
+[Suction grasping](suction.md)
+:   Benchmarks: SuctionNet-1Billion
 
     Methods: Diffusion-Suction, Normal-STD, SuctionNet-1Billion baseline, UISN
 
--   **[Dexterous grasping](dexterous.md)**
-
-    ---
-
-    Benchmarks: DexGraspNet 2.0, T(R,O) Grasp++
+[Dexterous grasping](dexterous.md)
+:   Benchmarks: DexGraspNet 2.0, T(R,O) Grasp++
 
     Methods: CADGrasp, DexGraspNet 2.0, DGS-Net, T(R,O) Grasp++
 
--   **[Planar and language-conditioned grasping](planar_language.md)**
-
-    ---
-
-    Benchmarks: Cornell, Jacquard, OCID-Grasp, OCID-VLG, Grasp-Anything, Grasp-Anything++, Grasp-Anything-6D, VCoT-GraspSet, PRISM
+[Planar and language-conditioned grasping](planar_language.md)
+:   Benchmarks: Cornell, Jacquard, OCID-Grasp, OCID-VLG, Grasp-Anything, Grasp-Anything++, Grasp-Anything-6D, VCoT-GraspSet, PRISM
 
     Methods: CROG, Det-Seg-Refine, GR-ConvNet, GraspMamba, GraspMolmo, GraspSAM, LGD, LGrasp6D, MapleGrasp, SSG, VCoT-Grasp
 
--   **[Depth restoration for transparent objects](depth_restoration.md)**
-
-    ---
-
-    Benchmarks: ClearGrasp, TransCG, STD, DREDS, HISS, HAMMER
+[Depth restoration for transparent objects](depth_restoration.md)
+:   Benchmarks: ClearGrasp, TransCG, STD, DREDS, HISS, HAMMER
 
     Methods: CDM, ClearGrasp, D3RoMa, DFNet, SwinDRNet
 
