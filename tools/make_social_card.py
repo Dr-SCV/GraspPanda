@@ -37,8 +37,10 @@ LOGO = REPO / "resources" / "logo.svg"
 HERO = REPO / "resources" / "hero.webp"
 FONTS = REPO / "docs" / "assets" / "fonts"
 SIZE = (1280, 640)
-#: The tokens of the documentation site: graphite, its muted tone, depth teal, lab white.
-INK, MUTED, TEAL, PAPER = (15, 28, 31), (88, 106, 110), (11, 116, 112), (255, 255, 255)
+#: The tokens of the documentation site: graphite, its muted tone, the link blue, the light
+#: blue of the accent and white.
+INK, MUTED, PAPER = (28, 34, 40), (90, 100, 112), (255, 255, 255)
+BLUE, LIGHT_BLUE = (24, 103, 169), (124, 196, 245)
 WORDMARK = ("Grasp", "Panda")
 HEADLINE = TAGLINE
 DESCRIPTION = (
@@ -68,7 +70,7 @@ def digest() -> str:
     files = [hashlib.sha256(path.read_bytes()).hexdigest() for path in (LOGO, HERO)]
     layout = [SIZE, LEFT, COLUMN, LOCKUP, HEAD, HEAD_LEAD, BODY, BODY_LEAD]
     texts = [WORDMARK, HEADLINE, DESCRIPTION, ADDRESS]
-    colors = [INK, MUTED, TEAL, PAPER]
+    colors = [INK, MUTED, BLUE, LIGHT_BLUE, PAPER]
     return hashlib.sha256(json.dumps([texts, layout, colors, files]).encode("utf-8")).hexdigest()
 
 
@@ -133,7 +135,7 @@ def card(paths: dict[str, Path]) -> Image.Image:
     wordmark = ImageFont.truetype(str(paths["wordmark"]), round(size * 112 / 256))
     at = x + size * 284 / 256
     baseline = y + size * 164 / 256
-    for part, color in zip(WORDMARK, (TEAL, INK)):
+    for part, color in zip(WORDMARK, (BLUE, INK)):
         for letter in part:
             draw.text((at, baseline), letter, font=wordmark, fill=color, anchor="ls")
             at += draw.textlength(letter, font=wordmark) - size * 4 / 256
@@ -153,7 +155,7 @@ def card(paths: dict[str, Path]) -> Image.Image:
     # address and the bar in the green of the logo
     mono = ImageFont.truetype(str(paths["mono"]), 19)
     draw.text((LEFT, SIZE[1] - 56), ADDRESS, font=mono, fill=MUTED, anchor="ls")
-    draw.rectangle([0, SIZE[1] - 8, SIZE[0], SIZE[1]], fill=TEAL)
+    draw.rectangle([0, SIZE[1] - 8, SIZE[0], SIZE[1]], fill=LIGHT_BLUE)
     if y - BODY_LEAD > SIZE[1] - 56 - 34:
         raise SystemExit("the description reaches the address; shorten it")
     return canvas.convert("RGB")

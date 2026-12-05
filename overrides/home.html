@@ -1,6 +1,9 @@
 {#- Template of the home page (`template: home.html` in the front matter of docs/index.md).
-    The masthead holds the tagline, the introduction and one action. The index of the
-    documentation, the tables and the pictures are the Markdown content of docs/index.md. -#}
+    The masthead holds the tagline, the introduction and one action. Under it the opening
+    screen sets the overview figure and the index of the documentation; the stylesheet puts
+    the figure first on a wide screen and the index first on a narrow one. The index, the
+    figure and the rest of the page are the Markdown content of docs/index.md: the comments
+    `home:figure` and `home:end` mark where the index ends and where the figure ends. -#}
 {% extends "main.html" %}
 
 {% block htmltitle %}
@@ -8,6 +11,8 @@
 {% endblock %}
 
 {% block container %}
+  {%- set content = page.content -%}
+  {%- set marks = "<!-- home:figure -->" in content and "<!-- home:end -->" in content -%}
   <div class="md-content gp-home" data-md-component="content">
     <article class="md-content__inner md-typeset">
       <header class="gp-masthead">
@@ -18,7 +23,15 @@
           the reported ones.</p>
         <a href="{{ 'get_started/installation/' | url }}" class="md-button md-button--primary">Installation</a>
       </header>
-      {{ page.content }}
+      {%- if marks %}
+      <div class="gp-opening">
+        <div class="gp-opening__index">{{ content.split("<!-- home:figure -->")[0] }}</div>
+        <div class="gp-opening__figure">{{ content.split("<!-- home:figure -->")[1].split("<!-- home:end -->")[0] }}</div>
+      </div>
+      {{ content.split("<!-- home:end -->")[1] }}
+      {%- else %}
+      {{ content }}
+      {%- endif %}
     </article>
   </div>
 {% endblock %}

@@ -412,7 +412,7 @@ def wrap(words: str, room: float, width: Any, lines: int = 2) -> list[str]:
 @dataclass(frozen=True)
 class Theme:
     """Colors of one variant: the tokens of the documentation site (docs/stylesheets/extra.css),
-    lab white or marine ink with graphite text and the depth teal of the logo."""
+    white or deep graphite with graphite text, and the light blue of the logo."""
 
     name: str
     card: str  # ground of the figure
@@ -423,7 +423,8 @@ class Theme:
     band: str  # ground of every other row, and of a box
     zero: str
     mark: str  # marks: the ink, so that the color of a mark states no result
-    accent: str  # text set as code: the teal of the logo
+    accent: str  # text set as code: the blue of the links of the site
+    signal: str  # rules that open a column: the light blue of the logo
 
     def stem(self, ground: str) -> str:
         """Color of a stem on ``ground``: the color of the marks at 55 %, made opaque."""
@@ -434,7 +435,7 @@ class Theme:
         """Each color the figures fill a region or draw a line with, the card first."""
         flat = [self.card, self.card_line, self.ink, self.muted, self.grid]
         flat += [self.band, self.zero, self.mark, self.stem(self.card), self.stem(self.band)]
-        return list(dict.fromkeys([*flat, self.accent]))
+        return list(dict.fromkeys([*flat, self.accent, self.signal]))
 
 
 def _rgb(color: str) -> tuple[int, int, int]:
@@ -444,26 +445,28 @@ def _rgb(color: str) -> tuple[int, int, int]:
 LIGHT = Theme(
     name="light",
     card="#ffffff",
-    card_line="#d3dcdc",
-    ink="#0f1c1f",
-    muted="#586a6e",
-    grid="#e3e9e9",
-    band="#f1f5f5",
-    zero="#586a6e",
-    mark="#0f1c1f",
-    accent="#0b7470",
+    card_line="#d5dae1",
+    ink="#1c2228",
+    muted="#5a6470",
+    grid="#e4e8ed",
+    band="#f0f2f5",
+    zero="#5a6470",
+    mark="#1c2228",
+    accent="#1867a9",
+    signal="#7cc4f5",
 )
 DARK = Theme(
     name="dark",
-    card="#0b1416",
-    card_line="#27393d",
-    ink="#e2ecec",
-    muted="#97abad",
-    grid="#1b2b2f",
-    band="#121e21",
-    zero="#97abad",
-    mark="#e2ecec",
-    accent="#5bc2b5",
+    card="#16191d",
+    card_line="#353b43",
+    ink="#e6e9ec",
+    muted="#9ba4ae",
+    grid="#272c32",
+    band="#1e2227",
+    zero="#9ba4ae",
+    mark="#e6e9ec",
+    accent="#7cc4f5",
+    signal="#7cc4f5",
 )
 THEMES = (LIGHT, DARK)
 

@@ -53,8 +53,8 @@ TRANSCRIPT = OUT / "showcase_transcript.json"
 
 SANS = "'Inter', 'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif"
 MONO = "'JetBrains Mono', 'DejaVu Sans Mono', 'SFMono-Regular', Consolas, Menlo, monospace"
-#: Depth teal, and the status colors of the documentation site (docs/stylesheets/extra.css).
-TEAL, OK, RED = "#0b7470", "#17643a", "#a1242c"
+#: The link blue, and the status colors of the documentation site (docs/stylesheets/extra.css).
+BLUE, OK, RED = "#1867a9", "#1d6b3a", "#a3262e"
 
 #: The method of the picture: a seed-based method (its stages are the boxes drawn).
 METHOD = "FineGrasp"
@@ -367,20 +367,20 @@ def svg(dark: bool) -> str:
     frames = Frames(total)
     width = 1280
     page = {
-        "bg": "#0b1416" if dark else "#ffffff",
-        "card": "#121e21" if dark else "#ffffff",
-        "line": "#27393d" if dark else "#d3dcdc",
-        "ink": "#e2ecec" if dark else "#0f1c1f",
-        "muted": "#97abad" if dark else "#586a6e",
-        "ok": "#7bd69b" if dark else OK,
-        "ok_bg": "#0f2a1c" if dark else "#e2f3e8",
-        "no": "#f59a94" if dark else RED,
-        "no_bg": "#321719" if dark else "#fce8e8",
-        "term": "#071012" if dark else "#0b1416",
-        "bar": "#121e21",
-        "brand": "#5bc2b5" if dark else TEAL,
+        "bg": "#16191d" if dark else "#ffffff",
+        "card": "#1e2227" if dark else "#ffffff",
+        "line": "#353b43" if dark else "#d5dae1",
+        "ink": "#e6e9ec" if dark else "#1c2228",
+        "muted": "#9ba4ae" if dark else "#5a6470",
+        "ok": "#7dd3a0" if dark else OK,
+        "ok_bg": "#15281d" if dark else "#e3f2e8",
+        "no": "#f2958f" if dark else RED,
+        "no_bg": "#31191b" if dark else "#fbe8e8",
+        "term": "#0f1215" if dark else "#16191d",
+        "bar": "#1e2227",
+        "brand": "#7cc4f5" if dark else BLUE,
     }
-    term = {"text": "#e2ecec", "ok": "#7bd69b", "no": "#f59a94", "muted": "#97abad"}
+    term = {"text": "#e6e9ec", "ok": "#7dd3a0", "no": "#f2958f", "muted": "#9ba4ae"}
     drawn = {
         name: (_typed(record[name]["command"]), [wrap(p) for p in paragraphs(name, record[name])])
         for name in SCENES
@@ -487,7 +487,7 @@ def svg(dark: bool) -> str:
         f'<circle cx="{t_left + 42}" cy="{t_top + 18}" r="6" fill="#febc2e"/>'
         f'<circle cx="{t_left + 62}" cy="{t_top + 18}" r="6" fill="#28c840"/>',
         f'<text x="{width / 2}" y="{t_top + 24}" text-anchor="middle" font-family="{SANS}" font-size="17" '
-        f'fill="#97abad">{html.escape(CAPTION)}</text>',
+        f'fill="#9ba4ae">{html.escape(CAPTION)}</text>',
         f'<g font-family="{MONO}" font-size="{size}" xml:space="preserve">',
     ]
     for name, scene in SCENES.items():

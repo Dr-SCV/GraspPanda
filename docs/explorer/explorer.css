@@ -1,10 +1,11 @@
 /* The explorer. Every color is a token on .gpx (light, the dark scheme of the
    documentation site, and the dark mode of the live page); the rest of this file uses the
-   tokens only. The values are those of docs/stylesheets/extra.css: lab white or marine ink,
-   graphite text, depth teal as the one accent, and status colors for results only. Sizes
-   are pixels, because the documentation site and the live page have different root font
-   sizes. The type scale is that of the site: 16 px body, 14 px small, 13 px compact (this
-   tool is a dense data view) and 24 px for the heading of the notes. */
+   tokens only. The values are those of docs/stylesheets/extra.css: casing white or deep
+   graphite, graphite text, the light blue of a robot arm's status light as the one accent
+   (a deeper blue of the same hue for text in light mode), and status colors for results
+   only. Sizes are pixels, because the documentation site and the live page have different
+   root font sizes. The type scale is that of the site: 16 px body, 14 px small, 13 px
+   compact (this tool is a dense data view) and 24 px for the heading of the notes. */
 
 /* ------------------------------------------------------------------------- tokens */
 
@@ -12,137 +13,138 @@
 .gx-standalone {
   --gx-bg: #ffffff;
   --gx-pop-bg: #ffffff;
-  --gx-surface: #f1f5f5;
-  --gx-surface-2: #e6eded;
-  --gx-border: #e3e9e9;
-  --gx-border-strong: #d3dcdc;
-  --gx-text: #0f1c1f;
-  --gx-text-2: #586a6e;
-  --gx-text-3: #66777b;
-  --gx-accent: #0b7470;
-  --gx-accent-hover: #085956;
-  --gx-accent-weak: #e1f0ee;
-  --gx-accent-tint: #f0f7f6;
-  --gx-accent-text: #085956;
-  --gx-on-accent: #ffffff;
-  --gx-btn: #0b7470;
-  --gx-btn-hover: #085956;
-  --gx-on-btn: #ffffff;
-  --gx-focus: #0b7470;
-  --gx-code-bg: #eaf0f0;
-  --gx-ok: #17643a;
-  --gx-ok-bg: #e2f3e8;
-  --gx-empty: #586a6e;
-  --gx-empty-bg: #e6eded;
+  --gx-surface: #f0f2f5;
+  --gx-surface-2: #e6e9ee;
+  --gx-border: #e4e8ed;
+  --gx-border-strong: #d5dae1;
+  --gx-text: #1c2228;
+  --gx-text-2: #5a6470;
+  --gx-text-3: #66717d;
+  --gx-accent: #7cc4f5;
+  --gx-accent-hover: #62b4ee;
+  --gx-accent-weak: #dcecfa;
+  --gx-accent-tint: #eef6fd;
+  --gx-accent-text: #1867a9;
+  --gx-on-accent: #1c2228;
+  --gx-btn: #7cc4f5;
+  --gx-btn-hover: #62b4ee;
+  --gx-on-btn: #1c2228;
+  --gx-focus: #3d94d6;
+  --gx-code-bg: #eceff3;
+  --gx-ok: #1d6b3a;
+  --gx-ok-bg: #e3f2e8;
+  --gx-empty: #5a6470;
+  --gx-empty-bg: #e6e9ee;
   --gx-unstable: #7a4e00;
-  --gx-unstable-bg: #fcf1d8;
-  --gx-refused: #a1242c;
-  --gx-refused-bg: #fce8e8;
+  --gx-unstable-bg: #fbf0d9;
+  --gx-refused: #a3262e;
+  --gx-refused-bg: #fbe8e8;
   --gx-fails: #6a3f9e;
   --gx-fails-bg: #f2ecfa;
-  --gx-none: #66777b;
+  --gx-none: #66717d;
   --gx-none-bg: transparent;
-  --gx-term-bg: #0b1416;
-  --gx-term-text: #e2ecec;
-  --gx-term-muted: #97abad;
-  --gx-term-hover: rgba(226, 236, 236, 0.1);
-  --gx-term-ok: #7bd69b;
-  --gx-tip-bg: #0f1c1f;
-  --gx-tip-text: #f1f5f5;
-  --gx-tip-muted: #b4c3c4;
+  --gx-term-bg: #16191d;
+  --gx-term-text: #e6e9ec;
+  --gx-term-muted: #9ba4ae;
+  --gx-term-hover: rgba(230, 233, 236, 0.1);
+  --gx-term-ok: #7dd3a0;
+  --gx-tip-bg: #1c2228;
+  --gx-tip-text: #f0f2f5;
+  --gx-tip-muted: #b8c0c9;
   --gx-tip-code: rgba(255, 255, 255, 0.14);
-  --gx-shadow-pop: 0 12px 32px -8px rgba(5, 20, 22, 0.22), 0 2px 6px rgba(5, 20, 22, 0.06);
-  --gx-shadow-thumb: 0 1px 2px rgba(5, 20, 22, 0.1), 0 0 0 1px rgba(5, 20, 22, 0.06);
-  --gx-scrim: rgba(5, 20, 22, 0.36);
+  --gx-shadow-pop: 0 12px 32px -8px rgba(16, 20, 24, 0.22), 0 2px 6px rgba(16, 20, 24, 0.06);
+  --gx-shadow-thumb: 0 1px 2px rgba(16, 20, 24, 0.1), 0 0 0 1px rgba(16, 20, 24, 0.06);
+  --gx-scrim: rgba(16, 20, 24, 0.36);
   --gx-font: var(--md-text-font-family, "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
   --gx-mono: var(--md-code-font-family, "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
   --gx-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 [data-md-color-scheme="slate"] .gpx {
-  --gx-bg: var(--md-default-bg-color, #0b1416);
-  --gx-pop-bg: #121e21;
-  --gx-surface: rgba(226, 236, 236, 0.04);
-  --gx-surface-2: rgba(226, 236, 236, 0.07);
-  --gx-border: rgba(226, 236, 236, 0.1);
-  --gx-border-strong: rgba(226, 236, 236, 0.16);
-  --gx-text: #e2ecec;
-  --gx-text-2: #97abad;
-  --gx-text-3: #7d9193;
-  --gx-accent: #5bc2b5;
-  --gx-accent-hover: #84d6cb;
-  --gx-accent-weak: rgba(91, 194, 181, 0.16);
-  --gx-accent-tint: rgba(91, 194, 181, 0.08);
-  --gx-accent-text: #84d6cb;
-  --gx-on-accent: #0b1416;
-  --gx-btn: #5bc2b5;
-  --gx-btn-hover: #84d6cb;
-  --gx-on-btn: #0b1416;
-  --gx-focus: #5bc2b5;
-  --gx-code-bg: rgba(151, 171, 173, 0.18);
-  --gx-ok: #7bd69b;
-  --gx-ok-bg: rgba(123, 214, 155, 0.14);
-  --gx-empty: #97abad;
-  --gx-empty-bg: rgba(151, 171, 173, 0.15);
+  --gx-bg: var(--md-default-bg-color, #16191d);
+  --gx-pop-bg: #1e2227;
+  --gx-surface: rgba(230, 233, 236, 0.04);
+  --gx-surface-2: rgba(230, 233, 236, 0.07);
+  --gx-border: rgba(230, 233, 236, 0.1);
+  --gx-border-strong: rgba(230, 233, 236, 0.16);
+  --gx-text: #e6e9ec;
+  --gx-text-2: #9ba4ae;
+  --gx-text-3: #848e99;
+  --gx-accent: #7cc4f5;
+  --gx-accent-hover: #a8d8fa;
+  --gx-accent-weak: rgba(124, 196, 245, 0.16);
+  --gx-accent-tint: rgba(124, 196, 245, 0.08);
+  --gx-accent-text: #a8d8fa;
+  --gx-on-accent: #16191d;
+  --gx-btn: #7cc4f5;
+  --gx-btn-hover: #a8d8fa;
+  --gx-on-btn: #16191d;
+  --gx-focus: #7cc4f5;
+  --gx-code-bg: rgba(155, 164, 174, 0.18);
+  --gx-ok: #7dd3a0;
+  --gx-ok-bg: rgba(125, 211, 160, 0.14);
+  --gx-empty: #9ba4ae;
+  --gx-empty-bg: rgba(155, 164, 174, 0.15);
   --gx-unstable: #e7b85a;
   --gx-unstable-bg: rgba(231, 184, 90, 0.14);
-  --gx-refused: #f59a94;
-  --gx-refused-bg: rgba(245, 154, 148, 0.14);
+  --gx-refused: #f2958f;
+  --gx-refused-bg: rgba(242, 149, 143, 0.14);
   --gx-fails: #c3a6f0;
   --gx-fails-bg: rgba(195, 166, 240, 0.14);
-  --gx-none: #7d9193;
-  --gx-term-bg: #121e21;  /* a step above the card, which is the page color */
-  --gx-term-hover: rgba(226, 236, 236, 0.1);
-  --gx-tip-bg: #27393d;
-  --gx-tip-text: #f1f5f5;
-  --gx-tip-muted: #b4c3c4;
-  --gx-shadow-pop: 0 16px 36px -8px rgba(0, 6, 8, 0.7), 0 0 0 1px rgba(226, 236, 236, 0.06);
-  --gx-shadow-thumb: 0 1px 2px rgba(0, 6, 8, 0.5), 0 0 0 1px rgba(226, 236, 236, 0.1);
-  --gx-scrim: rgba(0, 6, 8, 0.6);
+  --gx-none: #848e99;
+  --gx-term-bg: #1e2227;  /* a step above the card, which is the page color */
+  --gx-term-hover: rgba(230, 233, 236, 0.1);
+  --gx-tip-bg: #353b43;
+  --gx-tip-text: #f0f2f5;
+  --gx-tip-muted: #b8c0c9;
+  --gx-shadow-pop: 0 16px 36px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(230, 233, 236, 0.06);
+  --gx-shadow-thumb: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(230, 233, 236, 0.1);
+  --gx-scrim: rgba(0, 0, 0, 0.55);
 }
 
 @media (prefers-color-scheme: dark) {
   .gx-appbar .gx-ear { stroke: var(--gx-text-2); stroke-width: 10px; }
   .gx-standalone,
   .gx-standalone .gpx {
-    --gx-term-bg: #121e21;
-    --gx-bg: #0b1416;
-    --gx-pop-bg: #121e21;
-    --gx-surface: rgba(226, 236, 236, 0.04);
-    --gx-surface-2: rgba(226, 236, 236, 0.07);
-    --gx-border: rgba(226, 236, 236, 0.1);
-    --gx-border-strong: rgba(226, 236, 236, 0.16);
-    --gx-text: #e2ecec;
-    --gx-text-2: #97abad;
-    --gx-text-3: #7d9193;
-    --gx-accent: #5bc2b5;
-    --gx-accent-hover: #84d6cb;
-    --gx-accent-weak: rgba(91, 194, 181, 0.16);
-    --gx-accent-tint: rgba(91, 194, 181, 0.08);
-    --gx-accent-text: #84d6cb;
-    --gx-on-accent: #0b1416;
-    --gx-btn: #5bc2b5;
-    --gx-btn-hover: #84d6cb;
-    --gx-on-btn: #0b1416;
-    --gx-focus: #5bc2b5;
-    --gx-code-bg: rgba(151, 171, 173, 0.18);
-    --gx-ok: #7bd69b;
-    --gx-ok-bg: rgba(123, 214, 155, 0.14);
-    --gx-empty: #97abad;
-    --gx-empty-bg: rgba(151, 171, 173, 0.15);
+    --gx-bg: #16191d;
+    --gx-pop-bg: #1e2227;
+    --gx-surface: rgba(230, 233, 236, 0.04);
+    --gx-surface-2: rgba(230, 233, 236, 0.07);
+    --gx-border: rgba(230, 233, 236, 0.1);
+    --gx-border-strong: rgba(230, 233, 236, 0.16);
+    --gx-text: #e6e9ec;
+    --gx-text-2: #9ba4ae;
+    --gx-text-3: #848e99;
+    --gx-accent: #7cc4f5;
+    --gx-accent-hover: #a8d8fa;
+    --gx-accent-weak: rgba(124, 196, 245, 0.16);
+    --gx-accent-tint: rgba(124, 196, 245, 0.08);
+    --gx-accent-text: #a8d8fa;
+    --gx-on-accent: #16191d;
+    --gx-btn: #7cc4f5;
+    --gx-btn-hover: #a8d8fa;
+    --gx-on-btn: #16191d;
+    --gx-focus: #7cc4f5;
+    --gx-code-bg: rgba(155, 164, 174, 0.18);
+    --gx-ok: #7dd3a0;
+    --gx-ok-bg: rgba(125, 211, 160, 0.14);
+    --gx-empty: #9ba4ae;
+    --gx-empty-bg: rgba(155, 164, 174, 0.15);
     --gx-unstable: #e7b85a;
     --gx-unstable-bg: rgba(231, 184, 90, 0.14);
-    --gx-refused: #f59a94;
-    --gx-refused-bg: rgba(245, 154, 148, 0.14);
+    --gx-refused: #f2958f;
+    --gx-refused-bg: rgba(242, 149, 143, 0.14);
     --gx-fails: #c3a6f0;
     --gx-fails-bg: rgba(195, 166, 240, 0.14);
-    --gx-none: #7d9193;
-    --gx-tip-bg: #27393d;
-    --gx-tip-text: #f1f5f5;
-    --gx-tip-muted: #b4c3c4;
-    --gx-shadow-pop: 0 16px 36px -8px rgba(0, 6, 8, 0.7), 0 0 0 1px rgba(226, 236, 236, 0.06);
-    --gx-shadow-thumb: 0 1px 2px rgba(0, 6, 8, 0.5), 0 0 0 1px rgba(226, 236, 236, 0.1);
-    --gx-scrim: rgba(0, 6, 8, 0.6);
+    --gx-none: #848e99;
+    --gx-term-bg: #1e2227;  /* a step above the card, which is the page color */
+    --gx-term-hover: rgba(230, 233, 236, 0.1);
+    --gx-tip-bg: #353b43;
+    --gx-tip-text: #f0f2f5;
+    --gx-tip-muted: #b8c0c9;
+    --gx-shadow-pop: 0 16px 36px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(230, 233, 236, 0.06);
+    --gx-shadow-thumb: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(230, 233, 236, 0.1);
+    --gx-scrim: rgba(0, 0, 0, 0.55);
   }
 }
 
@@ -911,10 +913,10 @@
 .gpx .gx-gcard:hover {
   border-color: var(--gx-border-strong);
   background: var(--gx-surface);
-  box-shadow: 0 6px 16px -10px rgba(5, 20, 22, 0.35);
+  box-shadow: 0 6px 16px -10px rgba(16, 20, 24, 0.35);
   transform: translateY(-1px);
 }
-[data-md-color-scheme="slate"] .gpx .gx-gcard:hover { box-shadow: 0 6px 18px -10px rgba(0, 6, 8, 0.9); }
+[data-md-color-scheme="slate"] .gpx .gx-gcard:hover { box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.6); }
 .gpx .gx-gcard:active { transform: none; }
 .gx-gcard-head { display: flex; flex-direction: column; gap: 1px; }
 .gx-gcard-name { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--gx-text); overflow-wrap: anywhere; }

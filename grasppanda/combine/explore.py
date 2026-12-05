@@ -66,17 +66,17 @@ _FACES = """<style>
 #: The logo of resources/logo.svg, inline (the page loads nothing from elsewhere).
 _LOGO = (
     '<svg viewBox="0 0 512 512" aria-hidden="true" focusable="false">'
-    '<circle class="gx-ear" cx="128" cy="146" r="68" fill="#0f1c1f"/>'
-    '<circle class="gx-ear" cx="384" cy="146" r="68" fill="#0f1c1f"/>'
-    '<circle cx="256" cy="290" r="192" fill="#ffffff" stroke="#0f1c1f" stroke-width="16"/>'
-    '<rect x="234" y="40" width="44" height="176" rx="12" fill="#14918b"/>'
-    '<rect x="218" y="176" width="76" height="34" rx="10" fill="#0b7470"/>'
-    '<rect x="124" y="204" width="264" height="46" rx="23" fill="#0f1c1f"/>'
-    '<g fill="#0f1c1f"><rect x="140" y="212" width="76" height="150" rx="38" transform="rotate(10 178 228)"/>'
+    '<circle class="gx-ear" cx="128" cy="146" r="68" fill="#1c2228"/>'
+    '<circle class="gx-ear" cx="384" cy="146" r="68" fill="#1c2228"/>'
+    '<circle cx="256" cy="290" r="192" fill="#ffffff" stroke="#1c2228" stroke-width="16"/>'
+    '<rect x="234" y="40" width="44" height="176" rx="12" fill="#7cc4f5"/>'
+    '<rect x="218" y="176" width="76" height="34" rx="10" fill="#3d94d6"/>'
+    '<rect x="124" y="204" width="264" height="46" rx="23" fill="#1c2228"/>'
+    '<g fill="#1c2228"><rect x="140" y="212" width="76" height="150" rx="38" transform="rotate(10 178 228)"/>'
     '<rect x="296" y="212" width="76" height="150" rx="38" transform="rotate(-10 334 228)"/></g>'
     '<circle cx="170" cy="314" r="17" fill="#ffffff"/><circle cx="342" cy="314" r="17" fill="#ffffff"/>'
-    '<ellipse cx="256" cy="374" rx="24" ry="16" fill="#0f1c1f"/>'
-    '<path d="M232 408 q24 22 48 0" fill="none" stroke="#0f1c1f" stroke-width="10" stroke-linecap="round"/>'
+    '<ellipse cx="256" cy="374" rx="24" ry="16" fill="#1c2228"/>'
+    '<path d="M232 408 q24 22 48 0" fill="none" stroke="#1c2228" stroke-width="10" stroke-linecap="round"/>'
     "</svg>"
 )
 _NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+@-]{0,120}\.yaml$")

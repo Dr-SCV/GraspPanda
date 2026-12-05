@@ -30,8 +30,9 @@ REPO = Path(__file__).resolve().parents[1]
 OUT = REPO / "resources"
 DOCS_ASSETS = REPO / "docs" / "assets"
 
-#: Graphite, lab white, depth teal and its tone on marine ink (docs/stylesheets/extra.css).
-INK, PAPER, TEAL, TEAL_ON_DARK = "#0f1c1f", "#ffffff", "#0b7470", "#5bc2b5"
+#: Graphite, white, the link blue of the site and the light blue of the status light of a
+#: robot arm, which is the accent on graphite (docs/stylesheets/extra.css).
+INK, PAPER, BLUE, LIGHT_BLUE = "#1c2228", "#ffffff", "#1867a9", "#7cc4f5"
 SANS = "'Inter', 'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif"
 MONO = "'JetBrains Mono', 'DejaVu Sans Mono', 'SFMono-Regular', Consolas, monospace"
 TAGLINE = "An open-source toolbox and benchmark for robotic grasping"
@@ -48,7 +49,7 @@ def logo_body(dark: bool) -> str:
     body = source[source.index("</title>") + len("</title>") : source.rindex("</svg>")]
     if dark:  # the ears get a light rim, and the head has no outline
         body = body.replace(
-            f'r="68" fill="{INK}"', f'r="64" fill="{INK}" stroke="#97abad" stroke-width="8"'
+            f'r="68" fill="{INK}"', f'r="64" fill="{INK}" stroke="#9ba4ae" stroke-width="8"'
         )
         body = body.replace(f'stroke="{INK}" stroke-width="16"/>', "/>", 1)
     return body
@@ -67,8 +68,8 @@ def logo_svg(dark: bool) -> str:
 def banner_svg(dark: bool) -> str:
     """The logo and the wordmark. The tagline is the ``aria-label``. The README sets it as
     text below the picture."""
-    text = "#e2ecec" if dark else INK
-    first = TEAL_ON_DARK if dark else TEAL
+    text = "#e6e9ec" if dark else INK
+    first = LIGHT_BLUE if dark else BLUE
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 280" width="960" height="280" role="img" aria-label="GraspPanda: {TAGLINE}">
   <g transform="translate(16 12) scale(0.5)">{logo_body(dark)}</g>
   <text x="300" y="176" font-family="{SANS}" font-size="112" font-weight="700" letter-spacing="-4">
@@ -154,37 +155,37 @@ def lanes() -> Lanes:
 
 LIGHT = {
     "card": PAPER,
-    "card_line": "#d3dcdc",
-    "lane": "#f1f5f5",
-    "lane_line": "#d3dcdc",
+    "card_line": "#d5dae1",
+    "lane": "#f0f2f5",
+    "lane_line": "#d5dae1",
     "ink": INK,
-    "muted": "#586a6e",
+    "muted": "#5a6470",
     "box": PAPER,
     "box_line": INK,
-    "key": TEAL,
-    "shared": "#e1f0ee",
-    "shared_line": TEAL,
-    "fixed": "#f1f5f5",
-    "fixed_line": "#8a9a9d",
-    "arrow": "#586a6e",
+    "key": BLUE,
+    "shared": "#e6f2fc",
+    "shared_line": "#62b4ee",
+    "fixed": "#f0f2f5",
+    "fixed_line": "#8a939e",
+    "arrow": "#5a6470",
     "pill": PAPER,
 }
 DARK = {
-    "card": "#0b1416",
-    "card_line": "#27393d",
-    "lane": "#121e21",
-    "lane_line": "#27393d",
-    "ink": "#e2ecec",
-    "muted": "#97abad",
-    "box": "#0b1416",
-    "box_line": "#c3d0d1",
-    "key": TEAL_ON_DARK,
-    "shared": "#12302f",
-    "shared_line": TEAL_ON_DARK,
-    "fixed": "#121e21",
-    "fixed_line": "#5f7376",
-    "arrow": "#97abad",
-    "pill": "#0b1416",
+    "card": "#16191d",
+    "card_line": "#353b43",
+    "lane": "#1e2227",
+    "lane_line": "#353b43",
+    "ink": "#e6e9ec",
+    "muted": "#9ba4ae",
+    "box": "#16191d",
+    "box_line": "#c5ccd3",
+    "key": LIGHT_BLUE,
+    "shared": "#1c2c39",
+    "shared_line": LIGHT_BLUE,
+    "fixed": "#1e2227",
+    "fixed_line": "#5f6873",
+    "arrow": "#9ba4ae",
+    "pill": "#16191d",
 }
 
 

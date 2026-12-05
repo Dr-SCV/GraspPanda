@@ -1,13 +1,13 @@
 /* GraspPanda documentation theme.
  *
- * Light pages: lab white (#ffffff), a cool mineral surface (#f1f5f5), graphite text (#0f1c1f).
- * Dark pages: marine ink (#0b1416), the dark ground of point-cloud viewers.
- * One accent, depth teal (#0b7470 light, #5bc2b5 dark): the middle tone of the colormaps that
- * show depth images, and the color of the table in the scene of the social card.
+ * The colors of a collaborative robot arm, such as the Franka Panda the name refers to.
+ * Light pages: casing white (#fafbfc), joint gray surfaces (#f0f2f5), graphite text (#1c2228).
+ * Dark pages: deep graphite (#16191d) with gray surfaces (#1e2227).
+ * One accent, the light blue of the arm's status light (#7cc4f5): fills, the active section,
+ * tabs, focus rings and figures. Links and text in light mode take a deeper blue of the same
+ * hue (#1867a9, 5.7:1); dark mode uses the light blue itself (9.3:1).
  * Green, amber and red mark status only: probe results, and pending or unavailable cells.
- * Muted text keeps 4.5:1 or more on the page and on the surface, in both schemes.
- * The explorer (docs/explorer/explorer.css) and the figures (tools/render_reproduction_figure.py,
- * tools/make_brand_assets.py, tools/make_social_card.py) use the same values. */
+ * The explorer (docs/explorer/explorer.css) and the figures use the same values. */
 
 /* ------------------------------------------------------------------ fonts
  * Inter and JetBrains Mono, served from this site (docs/assets/fonts, subsets of the
@@ -46,41 +46,47 @@
 }
 
 [data-md-color-scheme="default"] {
-  --gp-bg: #ffffff;           /* lab white */
-  --gp-surface: #f1f5f5;      /* mineral */
-  --gp-surface-2: #e6eded;
-  --gp-line: #d3dcdc;
-  --gp-line-soft: #e3e9e9;
-  --gp-ink: #0f1c1f;          /* graphite */
-  --gp-muted: #586a6e;        /* 5.6:1 on lab white, 5.1:1 on mineral */
-  --gp-accent: #0b7470;       /* depth teal, 5.6:1 on lab white */
-  --gp-accent-strong: #085956;
-  --gp-accent-tint: #e1f0ee;
-  --gp-on-accent: #ffffff;
-  --gp-ok: #17643a;    --gp-ok-bg: #e2f3e8;
-  --gp-warn: #7a4e00;  --gp-warn-bg: #fcf1d8;
-  --gp-no: #a1242c;    --gp-no-bg: #fce8e8;
-  --gp-code-key: #0b7470;
-  --gp-code-string: #2f5e86;
+  --gp-bg: #fafbfc;           /* casing white */
+  --gp-surface: #f0f2f5;      /* joint gray */
+  --gp-surface-2: #e6e9ee;
+  --gp-line: #d5dae1;
+  --gp-line-soft: #e4e8ed;
+  --gp-ink: #1c2228;          /* graphite, 15.5:1 on casing white */
+  --gp-muted: #5a6470;        /* 5.8:1 on casing white, 5.4:1 on joint gray */
+  --gp-accent: #7cc4f5;       /* status-light blue: fills and indicators */
+  --gp-accent-hover: #62b4ee;
+  --gp-accent-line: #3d94d6;  /* the same hue for thin lines on white: 3.2:1 */
+  --gp-accent-tint: #e6f2fc;
+  --gp-on-accent: #1c2228;    /* graphite on the light blue: 8.5:1 */
+  --gp-link: #1867a9;         /* deeper blue of the same hue: 5.7:1 */
+  --gp-link-strong: #11507f;
+  --gp-ok: #1d6b3a;    --gp-ok-bg: #e3f2e8;
+  --gp-warn: #7a4e00;  --gp-warn-bg: #fbf0d9;
+  --gp-no: #a3262e;    --gp-no-bg: #fbe8e8;
+  --gp-code-key: #1867a9;
+  --gp-code-string: #85506f;
 }
 
 [data-md-color-scheme="slate"] {
-  --gp-bg: #0b1416;           /* marine ink */
-  --gp-surface: #121e21;
-  --gp-surface-2: #18272b;
-  --gp-line: #27393d;
-  --gp-line-soft: #1b2b2f;
-  --gp-ink: #e2ecec;
-  --gp-muted: #97abad;        /* 7.8:1 on marine ink, 7.1:1 on its surface */
-  --gp-accent: #5bc2b5;       /* depth teal, 8.7:1 on marine ink */
-  --gp-accent-strong: #84d6cb;
-  --gp-accent-tint: #12302f;
-  --gp-on-accent: #0b1416;
-  --gp-ok: #7bd69b;    --gp-ok-bg: #0f2a1c;
-  --gp-warn: #e7b85a;  --gp-warn-bg: #2b2210;
-  --gp-no: #f59a94;    --gp-no-bg: #321719;
-  --gp-code-key: #5bc2b5;
-  --gp-code-string: #8eb8da;
+  --gp-bg: #16191d;           /* deep graphite */
+  --gp-surface: #1e2227;
+  --gp-surface-2: #262b31;
+  --gp-line: #353b43;
+  --gp-line-soft: #272c32;
+  --gp-ink: #e6e9ec;          /* 14.5:1 on deep graphite */
+  --gp-muted: #9ba4ae;        /* 7.0:1 on deep graphite, 6.3:1 on its surface */
+  --gp-accent: #7cc4f5;       /* status-light blue, 9.3:1 on deep graphite */
+  --gp-accent-hover: #a8d8fa;
+  --gp-accent-line: #7cc4f5;
+  --gp-accent-tint: #1c2c39;
+  --gp-on-accent: #16191d;
+  --gp-link: #7cc4f5;
+  --gp-link-strong: #a8d8fa;
+  --gp-ok: #7dd3a0;    --gp-ok-bg: #15281d;
+  --gp-warn: #e7b85a;  --gp-warn-bg: #2a2416;
+  --gp-no: #f2958f;    --gp-no-bg: #31191b;
+  --gp-code-key: #7cc4f5;
+  --gp-code-string: #d7a8c6;
 }
 
 /* The theme's own variables, taken from the tokens. */
@@ -96,16 +102,16 @@
   --md-primary-fg-color--dark: var(--gp-line);
   --md-primary-bg-color: var(--gp-ink);
   --md-primary-bg-color--light: var(--gp-muted);
-  --md-accent-fg-color: var(--gp-accent-strong);
+  --md-accent-fg-color: var(--gp-link-strong);
   --md-accent-fg-color--transparent: var(--gp-accent-tint);
   --md-accent-bg-color: var(--gp-on-accent);
   --md-typeset-color: var(--gp-ink);
-  --md-typeset-a-color: var(--gp-accent);
+  --md-typeset-a-color: var(--gp-link);
   --md-typeset-table-color: var(--gp-line-soft);
   --md-typeset-table-color--light: var(--gp-surface);
   --md-code-bg-color: var(--gp-surface);
   --md-code-fg-color: var(--gp-ink);
-  --md-code-hl-color: var(--gp-accent);
+  --md-code-hl-color: var(--gp-accent-line);
   --md-code-hl-color--light: var(--gp-accent-tint);
   --md-code-hl-keyword-color: var(--gp-code-key);
   --md-code-hl-string-color: var(--gp-code-string);
@@ -124,15 +130,17 @@
   --md-footer-fg-color--lighter: var(--gp-muted);
   --md-footer-bg-color: var(--gp-bg);
   --md-footer-bg-color--dark: var(--gp-bg);
-  --md-shadow-z1: 0 1px 2px rgba(5, 20, 22, 0.08);
-  --md-shadow-z2: 0 4px 14px -6px rgba(5, 20, 22, 0.22);
-  --md-shadow-z3: 0 12px 28px -10px rgba(5, 20, 22, 0.32);
+  --md-shadow-z1: 0 1px 2px rgba(16, 20, 24, 0.08);
+  --md-shadow-z2: 0 4px 14px -6px rgba(16, 20, 24, 0.22);
+  --md-shadow-z3: 0 12px 28px -10px rgba(16, 20, 24, 0.32);
   color-scheme: light;
 }
 [data-md-color-scheme="slate"] { color-scheme: dark; }
 
 body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
 ::selection { background-color: var(--gp-accent-tint); }
+/* Focus rings: the accent hue, at 3:1 or more against the page. */
+:focus-visible, .md-typeset a.focus-visible { outline: 2px solid var(--gp-accent-line); outline-offset: 2px; }
 
 /* The pages and the header share one grid, wide enough for the result tables. */
 .md-grid { max-width: 68rem; }
@@ -196,7 +204,7 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
   .gp-sections__link:is(:hover, :focus-visible) { color: var(--gp-ink); }
   .gp-sections__link[aria-current] { color: var(--gp-ink); }
   .gp-sections__link[aria-current]::after {
-    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
     background-color: var(--gp-accent);
   }
   [data-md-toggle="search"]:checked ~ .md-header .gp-sections { visibility: hidden; }
@@ -242,14 +250,14 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .md-search-result__article { font-size: var(--gp-text-sm); }
 .md-search-result__teaser { font-size: var(--gp-text-sm); color: var(--gp-muted); }
 .md-typeset .footnote { font-size: var(--gp-text-sm); color: var(--gp-muted); }
-.md-search-result mark { color: var(--gp-accent); }
+.md-search-result mark { color: var(--gp-link); }
 
 /* ------------------------------------------------------------------ navigation */
 .md-nav { font-size: var(--gp-text-sm); }
 .md-nav__title { color: var(--gp-ink); }
 .md-nav__link { color: var(--gp-muted); }
 .md-nav__link:is(:hover, :focus-visible) { color: var(--gp-ink); }
-.md-nav__item .md-nav__link--active, .md-nav__link--active code { color: var(--gp-accent); font-weight: 600; }
+.md-nav__item .md-nav__link--active, .md-nav__link--active code { color: var(--gp-link); font-weight: 600; }
 .md-nav--secondary .md-nav__title { font-weight: 600; color: var(--gp-ink); }
 @media screen and (min-width: 76.25em) {
   .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__link {
@@ -260,14 +268,14 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 }
 @media screen and (max-width: 76.234375em) {
   .md-nav--primary .md-nav__title[for="__drawer"] { color: var(--gp-ink); background-color: var(--gp-surface); }
-  .md-nav--primary .md-nav__item--active > .md-nav__link { color: var(--gp-accent); }
+  .md-nav--primary .md-nav__item--active > .md-nav__link { color: var(--gp-link); }
   .md-nav__source { color: var(--gp-ink); background-color: var(--gp-surface); }
 }
 
 /* ------------------------------------------------------------------ footer */
 .md-footer { border-top: 1px solid var(--gp-line-soft); }
 .md-footer__link { opacity: 1; padding-top: 1.1rem; padding-bottom: 0.9rem; }
-.md-footer__link:is(:hover, :focus-visible) { opacity: 1; color: var(--gp-accent); }
+.md-footer__link:is(:hover, :focus-visible) { opacity: 1; color: var(--gp-link); }
 .md-footer__title { font-size: var(--gp-text-body); font-weight: 600; }
 .md-footer__direction { font-size: var(--gp-text-sm); opacity: 1; color: var(--gp-muted); }
 .md-footer-meta { border-top: 1px solid var(--gp-line-soft); background-color: var(--gp-bg); }
@@ -303,11 +311,11 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .md-typeset :is(strong, b) { font-weight: 600; color: var(--gp-ink); }
 .md-typeset small { font-size: var(--gp-text-sm); color: var(--gp-muted); }
 .md-typeset a { text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
-.md-typeset a:is(:hover, :focus-visible) { color: var(--gp-accent-strong); text-decoration: underline; }
+.md-typeset a:is(:hover, :focus-visible) { color: var(--gp-link-strong); text-decoration: underline; }
 .md-typeset :is(a.md-button, a.headerlink, .md-content__button):is(:hover, :focus-visible) { text-decoration: none; }
 .md-typeset hr { border-bottom-color: var(--gp-line-soft); }
 .md-typeset .headerlink { color: var(--gp-line); }
-.md-typeset :target > .headerlink, .md-typeset .headerlink:is(:hover, :focus-visible) { color: var(--gp-accent); }
+.md-typeset :target > .headerlink, .md-typeset .headerlink:is(:hover, :focus-visible) { color: var(--gp-link); }
 .md-content__button { color: var(--gp-muted); }
 
 /* Prose keeps a reading measure; tables, code, figures and tabs use the column. */
@@ -331,7 +339,7 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
   border-bottom: 1px solid var(--gp-line-soft); background-color: var(--gp-surface);
 }
 .md-typeset .md-code__button, .md-typeset .md-clipboard { color: var(--gp-muted); }
-.md-typeset .md-code__button:is(:hover, :focus-visible), .md-typeset .md-clipboard:is(:hover, :focus-visible) { color: var(--gp-accent); }
+.md-typeset .md-code__button:is(:hover, :focus-visible), .md-typeset .md-clipboard:is(:hover, :focus-visible) { color: var(--gp-link); }
 /* The copy button stands in the corner on the block's own color: a long line ends under it. */
 .md-typeset .md-code__nav, .md-typeset :hover > .md-code__nav {
   top: 0; right: 0; padding: 0.45rem; border-radius: 0 var(--gp-radius) 0 var(--gp-radius);
@@ -348,7 +356,7 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
   padding: 0.7em 0.9em 0.6em; font-size: var(--gp-text-sm); font-weight: 500; color: var(--gp-muted);
 }
 .md-typeset .tabbed-labels > label:hover { color: var(--gp-ink); }
-.md-typeset .tabbed-labels::before { background-color: var(--gp-accent); height: 2px; }
+.md-typeset .tabbed-labels::before { background-color: var(--gp-accent); height: 3px; }
 .md-typeset .tabbed-set > input:checked + label, .md-typeset .tabbed-labels > label.tabbed-labels--active { color: var(--gp-ink); }
 .js .md-typeset .tabbed-labels::before { transition: transform 200ms var(--gp-ease); }
 
@@ -467,7 +475,7 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
   border-radius: var(--gp-radius); color: var(--gp-ink); border-color: var(--gp-line);
 }
 .md-typeset .md-button--primary { color: var(--gp-on-accent); background-color: var(--gp-accent); border-color: var(--gp-accent); }
-.md-typeset .md-button:is(:hover, :focus-visible) { color: var(--gp-on-accent); background-color: var(--gp-accent-strong); border-color: var(--gp-accent-strong); }
+.md-typeset .md-button:is(:hover, :focus-visible) { color: var(--gp-on-accent); background-color: var(--gp-accent-hover); border-color: var(--gp-accent-hover); }
 
 /* ------------------------------------------------------------------ indexes
  * An entry list (<dl> in <div class="gp-index" markdown>): the page on the left, one line
@@ -479,7 +487,7 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .md-typeset .gp-index :is(dt, dd) { margin: 0; padding: 0.7rem 0; border-bottom: 1px solid var(--gp-line-soft); }
 .md-typeset .gp-index dt { min-width: 9rem; padding-right: 2rem; font-weight: 600; }
 .md-typeset .gp-index dt a { color: var(--gp-ink); text-decoration: none; }
-.md-typeset .gp-index dt a:is(:hover, :focus-visible) { color: var(--gp-accent); }
+.md-typeset .gp-index dt a:is(:hover, :focus-visible) { color: var(--gp-link); }
 .md-typeset .gp-index dd { color: var(--gp-muted); }
 .md-typeset .gp-index dd > p { margin: 0; }
 .md-typeset .gp-index dd > p + p { margin-top: 0.25em; }
@@ -495,28 +503,39 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .md-typeset .gp-meta code { color: var(--gp-ink); }
 
 /* ------------------------------------------------------------------ home
- * overrides/home.html: the tagline at display size, the introduction and one action, then
- * the content of docs/index.md. */
+ * overrides/home.html: the tagline at display size, the introduction and one action; under
+ * them the overview figure over the full width of the column (its smallest text at 13 px or
+ * more), then the index of the documentation and the rest of docs/index.md. On a narrow
+ * screen the index comes before the figure. */
 .gp-home .md-main__inner, .md-main__inner:has(> .gp-home) { margin-top: 0; }
 .gp-home .md-content__inner { margin-top: 0; padding-top: 0; }
 .gp-home .md-content__inner::before { display: none; }
-.md-typeset .gp-masthead { padding: 3.4rem 0 2.2rem; }
+.md-typeset .gp-masthead { padding: 1.8rem 0 1.6rem; }
 .md-typeset .gp-masthead h1 {
-  max-width: 26ch; margin: 0 0 1.4rem; font-size: var(--gp-text-display); line-height: 1.02;
+  max-width: 26ch; margin: 0 0 1.1rem; font-size: var(--gp-text-display); line-height: 1.02;
   font-weight: 700; letter-spacing: -0.045em;
 }
-.md-typeset .gp-masthead p { max-width: 60ch; margin: 0 0 1.6rem; color: var(--gp-muted); }
+.md-typeset .gp-masthead p { max-width: 62ch; margin: 0 0 1.2rem; color: var(--gp-muted); }
 .md-typeset .gp-masthead .md-button { margin: 0; }
+.md-typeset .gp-opening { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 1.6rem; }
+.gp-home .gp-opening .gp-opening__figure p { max-width: none; margin: 0; }
+.gp-home .gp-figure { display: block; width: 100%; height: auto; }
+@media screen and (min-width: 60em) {
+  .md-typeset .gp-opening__figure { order: -1; }
+  .md-typeset .gp-opening .gp-index dl {
+    grid-template-columns: repeat(2, fit-content(14rem) minmax(0, 1fr)); max-width: none;
+  }
+  .md-typeset .gp-opening .gp-index dd { padding-right: 2.4rem; }
+}
 .gp-home .md-content__inner > h2 { margin-top: 2.6em; }
 .gp-home .md-content__inner > :is(h2, h3) .headerlink { display: none; }
 .gp-home p:has(> .gp-figure) { max-width: none; margin: 0 0 1.6rem; }
-.gp-home .gp-figure { display: block; width: 100%; max-width: 46rem; height: auto; }
 .gp-home .gp-methods table:not([class]) { display: table; width: 100%; }
 .gp-home .gp-methods td:first-child { min-width: 11rem; font-weight: 600; }
 .gp-home .gp-methods td:first-child a { color: var(--gp-ink); }
 .gp-home .gp-methods td:nth-child(2) { min-width: 9rem; color: var(--gp-muted); }
 @media screen and (max-width: 59.9375em) {
-  .md-typeset .gp-masthead { padding: 2rem 0 1.4rem; }
+  .md-typeset .gp-masthead { padding: 1.6rem 0 1.2rem; }
   .gp-home .gp-methods :is(th, td):nth-child(2) { display: none; }
   .gp-home .gp-methods td:first-child { min-width: 8rem; }
 }

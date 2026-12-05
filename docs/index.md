@@ -26,9 +26,11 @@ hide: [navigation, toc]
 
 </div>
 
-## Overview
+<!-- home:figure -->
 
 --8<-- "docs/includes/home_overview.md"
+
+<!-- home:end -->
 
 ## Supported methods
 

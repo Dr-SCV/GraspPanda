@@ -2,8 +2,9 @@
 
 The left column shows the library: the datasets, the stages of a detector, the commands for
 training, evaluation and inference, and the methods of the model zoo. The right column shows
-the reproductions: one tile per task family with its benchmarks. Both columns share one grid
-of rows.
+the reproductions: one group per task family with its benchmarks. The columns stand apart by
+whitespace and share one grid of rows; a light-blue rule opens each column and a 1 px rule
+separates two groups. The stages of a detector form a row with an arrow between two stages.
 
     python -m tools.make_overview_figure            # requires matplotlib and brotli
     python -m tools.make_overview_figure --list     # print the content and write nothing
@@ -23,7 +24,7 @@ from the repository:
 Dependencies: ``pip install matplotlib brotli``, in addition to Pillow, NumPy and fontTools.
 matplotlib 3.11 or later applies the kerning of the fonts. Fonts, colors and the PNG writer are
 those of ``tools/render_reproduction_figure.py``. The command exits with 1, after writing, if
-two texts overlap or a text leaves its tile.
+two texts overlap or a text leaves its group.
 
 Each picture stores the SHA-256 of its content and colors in the PNG text chunk
 ``Data-SHA256``.
@@ -185,16 +186,15 @@ def alt_text(found: Content | None = None) -> str:
 # ---------------------------------------------------------------------------- layout
 
 WIDTH, PAD = figure.WIDTH, figure.PAD
-GUTTER = 28  # between the two columns
+GUTTER = 44  # whitespace between the two columns
 COLUMN = (WIDTH - 2 * PAD - GUTTER) // 2
-HEAD = 52  # from the top margin to the first tile of a column
-RADIUS = 8
-GAP = 6  # between two tiles
-INSET = 14  # from the edge of a tile to its content
-TITLE, LINE = 17, 15  # from the title of a tile to its first line, and between two lines
-EDGE = 7  # least distance from the text of a tile to its top and bottom
-STAGES_ROWS = 2  # rows of the grid that the tile of the stages takes
+HEAD = 52  # from the top margin to the rule that opens a column
+EDGE = 11  # from a rule to the text of a group, and from the text to the next rule
+TITLE, LINE = 17, 15  # from the title of a group to its first line, and between two lines
+CAP, DESCENT = 9, 3  # height of a capital and depth of a descender of the title, in px
+STAGES_ROWS = 2  # rows of the grid that the group of the stages takes
 STAGE = 52  # widest line of the name of a stage
+STAGE_GAP = 12  # from the line above the stages to their row
 
 
 def spread(items: list[str], room: float, width: Callable[[str], float]) -> list[str]:
@@ -225,13 +225,14 @@ def spread(items: list[str], room: float, width: Callable[[str], float]) -> list
 
 
 @dataclass(frozen=True)
-class Tile:
-    """One tile: its title, the lines under it and the rows of the grid it takes."""
+class Group:
+    """One group of a column: its title, the lines under it and the rows of the grid it
+    takes."""
 
     title: str
     lines: tuple[str, ...] = ()
     code: bool = False  # the lines are a command
-    cells: tuple[str, ...] = ()  # a row of components under the title
+    cells: tuple[str, ...] = ()  # a row of components under the lines
     rows: int = 1
 
 
@@ -247,93 +248,112 @@ def draw(found: Content, theme: figure.Theme, faces: figure.Faces) -> tuple[byte
 def _draw(found: Content, theme: figure.Theme, faces: figure.Faces) -> figure.Canvas:
     t = theme
     probe = figure.Canvas(100, theme, faces)  # measures text before the height is known
-    room = COLUMN - 2 * INSET
 
     def lines(items: tuple[str, ...]) -> tuple[str, ...]:
-        return tuple(spread(list(items), room, lambda words: probe.width(words, "regular", 11)))
+        return tuple(spread(list(items), COLUMN, lambda words: probe.width(words, "regular", 11)))
 
-    # the two columns share one grid of rows: a tile takes one row, the stages take the rows
-    # that the other tiles of the library leave, and at least two
-    families = [Tile(title, lines(benchmarks)) for title, benchmarks in found.families]
-    library = [
-        Tile(DATASETS, lines(found.datasets)),
-        *(Tile(title, (command,), code=True) for title, command in found.commands),
-        Tile(ZOO, lines(found.methods)),
-    ]
-    spare = max(STAGES_ROWS, len(families) - len(library))
-    library.insert(1, Tile(STAGES, (found.skeleton,), cells=found.stages, rows=spare))
-    columns = (library, families)
-    rows = sum(tile.rows for tile in library)
-    tallest = max(len(tile.lines) for column in columns for tile in column)
-    row = 9 + TITLE + LINE * (tallest - 1) + 3 + 2 * EDGE  # cap height, lines, descender
-    inner = rows * row + (rows - 1) * GAP
-    top = PAD + HEAD
-    canvas = figure.Canvas(math.ceil(top + inner + PAD), theme, faces)
-    canvas.card()
+    def measure(part: str) -> float:
+        return probe.width(part, "medium", 11)
 
-    def head(x: float, title: str, words: str, path: str) -> None:
-        canvas.text(x, PAD + 15, title, "semibold", 17, t.ink)
-        canvas.text(x + COLUMN, PAD + 15, path, "mono", 11, t.muted, "right")
-        canvas.text(x, PAD + 35, words, "regular", 12, t.muted)
+    def text_height(group: Group) -> float:
+        """From the first line of a group to the bottom of its text."""
+        height = CAP + TITLE + LINE * (len(group.lines) - 1) + DESCENT
+        if group.cells:
+            height += STAGE_GAP + stage_height(group.cells) - DESCENT
+        return height
 
-    def stages(x: float, y: float, w: float, h: float, cells: tuple[str, ...]) -> None:
-        """A bar with the stages in the order of the data, an arrow between two stages. The
-        distance between two stages is the same along the bar."""
-
-        def measure(part: str) -> float:
-            return probe.width(part, "medium", 11)
-
-        canvas.rect(x, y, w, h, t.card, RADIUS - 2, t.card_line, z=2)
-        parts = [
+    def stage_names(cells: tuple[str, ...]) -> list[list[str]]:
+        return [
             figure.wrap(words, max(STAGE, *map(measure, words.split())), measure) for words in cells
         ]
-        widths = [max(measure(part) for part in lines) for lines in parts]
-        between = (w - 2 * INSET - sum(widths)) / (len(cells) - 1)
+
+    def stage_height(cells: tuple[str, ...]) -> float:
+        return CAP + LINE * (max(len(names) for names in stage_names(cells)) - 1) + DESCENT
+
+    # the two columns share one grid of rows: a group takes one row, the stages take the rows
+    # that the other groups of the library leave, and at least two
+    families = [Group(title, lines(benchmarks)) for title, benchmarks in found.families]
+    library = [
+        Group(DATASETS, lines(found.datasets)),
+        *(Group(title, (command,), code=True) for title, command in found.commands),
+        Group(ZOO, lines(found.methods)),
+    ]
+    spare = max(STAGES_ROWS, len(families) - len(library))
+    library.insert(1, Group(STAGES, (found.skeleton,), cells=found.stages, rows=spare))
+    columns = (library, families)
+    count = sum(group.rows for group in library)
+    if count != sum(group.rows for group in families):
+        raise SystemExit("the two columns of the overview need the same number of rows")
+
+    # a row is as tall as the tallest group that starts in it; a group over several rows
+    # widens them evenly when it needs more room
+    heights = [0.0] * count
+    for column in columns:
+        at = 0
+        for group in column:
+            if group.rows == 1:
+                heights[at] = max(heights[at], text_height(group) + 2 * EDGE)
+            at += group.rows
+    for column in columns:
+        at = 0
+        for group in column:
+            span = range(at, at + group.rows)
+            need = text_height(group) + 2 * EDGE - sum(heights[r] for r in span)
+            if group.rows > 1 and need > 0:
+                for r in span:
+                    heights[r] += need / group.rows
+            at += group.rows
+
+    top = PAD + HEAD
+    canvas = figure.Canvas(math.ceil(top + sum(heights) + PAD - EDGE), theme, faces)
+    canvas.card()
+
+    def stages(x: float, y: float, cells: tuple[str, ...]) -> None:
+        """The stages in the order of the data on one row, an arrow between two stages. The
+        distance between two stages is the same along the row."""
+        parts = stage_names(cells)
+        widths = [max(measure(part) for part in names) for names in parts]
+        between = (COLUMN - sum(widths)) / (len(cells) - 1)
         if between < 14:
             raise SystemExit(f"the stages leave {between:.0f} px between two of them")
-        middle = y + h / 2
-        at = x + INSET
-        for i, (lines, wide) in enumerate(zip(parts, widths)):
+        middle = y + stage_height(cells) / 2
+        at = x
+        for i, (names, wide) in enumerate(zip(parts, widths)):
             if i:
                 tip = at - between / 2 + 2
                 canvas.line(
                     (tip - 4, tip, tip - 4), (middle - 4, middle, middle + 4), t.muted, 1.2, 4
                 )
-            first = middle + 4 - (len(lines) - 1) * 7.5
-            for j, part in enumerate(lines):
-                canvas.text(at + wide / 2, first + j * 15, part, "medium", 11, t.ink, "center")
+            first = middle + 4 - (len(names) - 1) * 7.5
+            for j, part in enumerate(names):
+                canvas.text(at + wide / 2, first + j * LINE, part, "medium", 11, t.ink, "center")
             at += wide + between
 
-    for x, heading, column in zip((PAD, PAD + COLUMN + GUTTER), (LIBRARY, REPRODUCTIONS), columns):
-        head(x, *heading)
-        y = float(top)
-        used = sum(tile.rows for tile in column)
-        for index, tile in enumerate(column):
-            h = tile.rows * row + (tile.rows - 1) * GAP
-            if used < rows:  # fewer tiles than rows: the tiles share the height of the column
-                bottom = top + round((inner + GAP) * (index + 1) / len(column)) - GAP
-                h = bottom - y
-            canvas.rect(x, y, COLUMN, h, t.band, RADIUS, t.card_line, z=1)
-            frame = (x + INSET - 2, y + 2, x + COLUMN - INSET + 2, y + h - 2)
-            if tile.cells:
-                first = y + INSET + 9
-                canvas.text(x + INSET, first, tile.title, "semibold", 12.5, t.ink, inside=frame)
-                for i, words in enumerate(tile.lines):
-                    at = first + TITLE + i * LINE
-                    canvas.text(x + INSET, at, words, "regular", 11, t.muted, inside=frame)
-                bar = first + TITLE + LINE * (len(tile.lines) - 1) + 3 + 10
-                stages(x + INSET, bar, room, y + h - INSET - bar, tile.cells)
-            else:
-                block = 9 + TITLE + LINE * (len(tile.lines) - 1) + 3
-                first = y + (h - block) / 2 + 9
-                canvas.text(x + INSET, first, tile.title, "semibold", 12.5, t.ink, inside=frame)
-                for i, words in enumerate(tile.lines):
-                    at = first + TITLE + i * LINE
-                    cut, size, color = (
-                        ("mono", 10.5, t.accent) if tile.code else ("regular", 11, t.muted)
-                    )
-                    canvas.text(x + INSET, at, words, cut, size, color, inside=frame)
-            y += h + GAP
+    for x, (title, words, path), column in zip(
+        (PAD, PAD + COLUMN + GUTTER), (LIBRARY, REPRODUCTIONS), columns
+    ):
+        canvas.text(x, PAD + 15, title, "semibold", 17, t.ink)
+        canvas.text(x + COLUMN, PAD + 15, path, "mono", 11, t.muted, "right")
+        canvas.text(x, PAD + 35, words, "regular", 12, t.muted)
+        canvas.line((x, x + COLUMN), (top - 1, top - 1), t.signal, 2, 3)
+        y, row = float(top), 0
+        for index, group in enumerate(column):
+            h = sum(heights[row : row + group.rows])
+            if index:
+                canvas.line((x, x + COLUMN), (y, y), t.grid, 1, 2)
+            frame = (x - 2, y + 2, x + COLUMN + 2, y + h - 2)
+            first = y + EDGE + CAP
+            canvas.text(x, first, group.title, "semibold", 12.5, t.ink, inside=frame)
+            for i, words in enumerate(group.lines):
+                cut, size, color = (
+                    ("mono", 10.5, t.accent) if group.code else ("regular", 11, t.muted)
+                )
+                canvas.text(x, first + TITLE + i * LINE, words, cut, size, color, inside=frame)
+            if group.cells:
+                below = first + TITLE + LINE * (len(group.lines) - 1) + STAGE_GAP
+                stages(x, below, group.cells)
+            y += h
+            row += group.rows
     return canvas
 
 
