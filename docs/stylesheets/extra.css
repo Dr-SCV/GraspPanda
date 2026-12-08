@@ -506,7 +506,7 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
  * overrides/home.html: the tagline at display size, the introduction and one action; under
  * them the overview figure over the full width of the column (its smallest text at 13 px or
  * more), then the index of the documentation and the rest of docs/index.md. On a narrow
- * screen the index comes before the figure. */
+ * screen the index comes before the figure, which is then its portrait variant. */
 .gp-home .md-main__inner, .md-main__inner:has(> .gp-home) { margin-top: 0; }
 .gp-home .md-content__inner { margin-top: 0; padding-top: 0; }
 .gp-home .md-content__inner::before { display: none; }
@@ -529,11 +529,16 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 }
 .gp-home .md-content__inner > h2 { margin-top: 2.6em; }
 .gp-home .md-content__inner > :is(h2, h3) .headerlink { display: none; }
-.gp-home p:has(> .gp-figure) { max-width: none; margin: 0 0 1.6rem; }
+.gp-home p:has(.gp-figure) { max-width: none; margin: 0 0 1.6rem; }
 .gp-home .gp-methods table:not([class]) { display: table; width: 100%; }
 .gp-home .gp-methods td:first-child { min-width: 11rem; font-weight: 600; }
 .gp-home .gp-methods td:first-child a { color: var(--gp-ink); }
 .gp-home .gp-methods td:nth-child(2) { min-width: 9rem; color: var(--gp-muted); }
+/* On a phone the overview is its portrait variant (tools/make_home_page.py), at most this
+ * wide so that it is not enlarged past its pixels. */
+@media screen and (max-width: 44.9375em) {
+  .gp-home .gp-figure { max-width: 26rem; }
+}
 @media screen and (max-width: 59.9375em) {
   .md-typeset .gp-masthead { padding: 1.6rem 0 1.2rem; }
   .gp-home .gp-methods :is(th, td):nth-child(2) { display: none; }

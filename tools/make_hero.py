@@ -13,6 +13,17 @@ splatted into a depth buffer, the table behind them as a plane (it fills the hol
 sensor leaves beside objects), and each gripper as four shaded boxes in the proportions of
 ``graspnetAPI``'s drawing, fingers a little thicker so they read at README size. The
 background is transparent, for light and dark pages alike.
+
+The board is drawn in a neutral gray (:data:`BOARD`, ``--board``), the casing gray of the
+documentation's palette, in place of the color the camera recorded: a point belongs to the
+board when it lies within :data:`BOARD_HEIGHT` of the table plane and its chromaticity is
+within :data:`BOARD_CHROMA` of the median of the flat points, or it is darker than
+:data:`BOARD_SHADE` of their median luminance (the dim rim at the foot of an object, where
+chromaticity says little). A point at any height whose chromaticity is within
+:data:`BOARD_RIM` of the board's, or a dim one within :data:`BOARD_CHROMA`, is a pixel of the
+board seen at the silhouette of an object, and is part of the board too. Each such point takes the gray
+scaled by its luminance over the median luminance of the board, so shadows and texture stay.
+``--board scene`` keeps the recorded colors.
 """
 
 from __future__ import annotations
@@ -26,8 +37,15 @@ from PIL import Image
 
 # graspnetAPI's gripper drawing (plot_gripper_pro_max), metres; the fingers are drawn thicker
 FINGER, HEIGHT, DEPTH_BASE, TAIL = 0.006, 0.006, 0.02, 0.04
-#: Best grasp first: amber to coral, readable on the green table and on the objects.
+#: Best grasp first: amber to coral, readable on the gray board and on the objects.
 RAMP = np.array([[255, 204, 51], [255, 140, 66], [240, 84, 79]], dtype=np.float64)
+#: The board: the casing gray of the documentation's palette (docs/stylesheets/extra.css).
+BOARD = "#c3c9d1"
+#: Height above the table plane, in metres, within which a point of the board's chromaticity
+#: (r, g, b over their sum, within BOARD_CHROMA of the board's median) or a dim point (below
+#: BOARD_SHADE of the board's median luminance) is part of the board, and the closer
+#: chromaticity (BOARD_RIM) that makes a point of any height part of it.
+BOARD_HEIGHT, BOARD_CHROMA, BOARD_SHADE, BOARD_RIM = 0.012, 0.09, 0.45, 0.06
 LIGHT = np.array([-0.35, -0.55, 0.76])
 
 
@@ -80,6 +98,25 @@ def table_plane(points: np.ndarray, rounds: int = 300, tolerance: float = 0.004)
     centre = inliers.mean(0)
     normal = np.linalg.svd(inliers - centre, full_matrices=False)[2][-1]
     return normal, -normal @ centre
+
+
+def neutral_board(points: np.ndarray, colours: np.ndarray, board: str) -> np.ndarray:
+    """``colours`` with the points of the board in the gray ``board`` (``#rrggbb``), each
+    scaled by its luminance over the board's median luminance."""
+    grey = np.array([int(board[i : i + 2], 16) for i in (1, 3, 5)], dtype=np.float64)
+    weights = np.array([0.2126, 0.7152, 0.0722])
+    chroma = colours / np.maximum(colours.sum(1, keepdims=True), 1.0)
+    flat = np.abs(points[:, 2]) < 0.003
+    reference = np.median(chroma[flat], axis=0)
+    luminance = colours @ weights
+    dim = luminance < BOARD_SHADE * np.median(luminance[flat])
+    distance = np.linalg.norm(chroma - reference, axis=1)
+    on_board = (points[:, 2] < BOARD_HEIGHT) & ((distance < BOARD_CHROMA) | dim)
+    on_board |= flat | (distance < BOARD_RIM) | (dim & (distance < BOARD_CHROMA))
+    scale = np.clip(luminance / np.median(luminance[on_board]), 0.55, 1.12)
+    recoloured = colours.copy()
+    recoloured[on_board] = np.clip(grey[None, :] * scale[on_board, None], 0, 255)
+    return recoloured
 
 
 def gripper_boxes(width: float, depth: float) -> list[tuple[np.ndarray, np.ndarray]]:
@@ -271,8 +308,17 @@ class Stage:
     """One frame of a scene, cropped around its objects, and a camera that frames it: every
     picture drawn from one stage lines up with the others."""
 
-    def __init__(self, root: Path, scene: int, frame: int = 0, margin: float = 0.07):
+    def __init__(
+        self,
+        root: Path,
+        scene: int,
+        frame: int = 0,
+        margin: float = 0.07,
+        board: str | None = BOARD,
+    ):
         points, colours, self.table_from_camera = load_scene(root, scene, frame)
+        if board is not None:
+            colours = neutral_board(points, colours, board)
         board = np.abs(points[:, 2]) < 0.004
         keep_box = np.percentile(points[board][:, :2], [3.0, 97.0], axis=0)
         above = points[
@@ -367,12 +413,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--fill", type=float, default=0.94, help="share of the width the board spans"
     )
+    parser.add_argument(
+        "--board",
+        default=BOARD,
+        help="color of the board, #rrggbb, or 'scene' for the colors the camera recorded",
+    )
     parser.add_argument("--frames", type=int, default=0, help="an animated swing of N frames")
     parser.add_argument("--swing", type=float, default=18.0, help="degrees either way")
     args = parser.parse_args(argv)
 
     root = args.root or Path(os.environ["GRASPPANDA_GRASPNET1B_ROOT"])
-    stage = Stage(root, args.scene, args.frame, args.margin)
+    board = None if args.board == "scene" else args.board
+    stage = Stage(root, args.scene, args.frame, args.margin, board)
     grasps = stage.grasps(args.grasps, args.top_k, args.apart)
     supersample = 3
     size = (args.size[0] * supersample, args.size[1] * supersample)

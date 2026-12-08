@@ -3,7 +3,8 @@
 ``docs/index.md`` includes four generated files of ``docs/includes/``:
 
 * ``home_overview.md``: the overview figure of the README with its description
-  (``tools/make_overview_figure.py``).
+  (``tools/make_overview_figure.py``), one ``<picture>`` per color scheme whose source on a
+  screen narrower than :data:`NARROW` is the portrait variant of the figure.
 * ``home_methods.md``: one row per task family with its benchmarks and its methods. A method
   name links its section of the family page. A method of the library is in bold. A method and
   its venue stay on one line.
@@ -11,7 +12,7 @@
   table and the notes of the README (``tools/make_readme.py``).
 * ``home_reproductions.md``: the benchmark figure of the README.
 
-The pictures are copies of ``resources/{overview,benchmark}-{light,dark}.png`` in
+The pictures are copies of ``resources/{overview,overview-portrait,benchmark}-{light,dark}.png`` in
 ``docs/assets/``, because MkDocs serves files of ``docs/`` only. Links are relative to
 ``docs/``, the folder of the page that includes the files.
 
@@ -24,6 +25,7 @@ The pictures are copies of ``resources/{overview,benchmark}-{light,dark}.png`` i
 from __future__ import annotations
 
 import argparse
+import html
 import importlib.util
 import sys
 from pathlib import Path
@@ -36,8 +38,11 @@ if str(REPO) not in sys.path:
 INCLUDES = REPO / "docs" / "includes"
 ASSETS = REPO / "docs" / "assets"
 RESOURCES = REPO / "resources"
-#: Pictures of the README that the home page shows, each in a light and a dark variant.
-PICTURES = ("overview", "benchmark")
+#: Pictures that the home page shows, each in a light and a dark variant: those of the README
+#: and the portrait variant of the overview figure.
+PICTURES = ("overview", "overview-portrait", "benchmark")
+#: Media query of the screens that get the portrait overview: the phone width of the theme.
+NARROW = "(max-width: 44.9375em)"
 VARIANTS = ("light", "dark")
 #: Description of the benchmark figure, as in the README.
 BENCHMARK_ALT = (
@@ -69,8 +74,16 @@ def picture(stem: str, alt: str) -> list[str]:
 
 
 def overview() -> list[str]:
-    """The overview figure with the description of its tool."""
-    return picture("overview", tool("make_overview_figure").alt_text())
+    """The overview figure with the description of its tool: the landscape picture, and the
+    portrait one on a narrow screen. The ``#only-<scheme>`` suffix of the ``img`` shows the
+    picture of the page's color scheme only."""
+    alt = html.escape(tool("make_overview_figure").alt_text(columns=False), quote=True)
+    return [
+        f'<picture><source media="{NARROW}" srcset="assets/overview-portrait-{variant}.png">'
+        f'<img src="assets/overview-{variant}.png#only-{variant}" alt="{alt}" class="gp-figure">'
+        "</picture>"
+        for variant in VARIANTS
+    ]
 
 
 def methods() -> list[str]:

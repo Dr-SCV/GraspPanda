@@ -6,11 +6,16 @@ the reproductions: one group per task family with its benchmarks. The columns st
 whitespace and share one grid of rows; a light-blue rule opens each column and a 1 px rule
 separates two groups. The stages of a detector form a row with an arrow between two stages.
 
+A portrait variant sets the same content in one column, the library above the reproductions,
+the stages on two rows, for narrow screens: 356 px wide, its smallest text 13 px, so that it
+keeps 13 px or more at the 358 px of a 390 px phone.
+
     python -m tools.make_overview_figure            # requires matplotlib and brotli
     python -m tools.make_overview_figure --list     # print the content and write nothing
     python -m tools.make_overview_figure --check    # exit 1 if a picture is stale
 
-writes ``resources/overview-{light,dark}.png``, 820 px wide at 2x (1640 px). The content is read
+writes ``resources/overview-{light,dark}.png``, 820 px wide at 2x (1640 px), and
+``resources/overview-portrait-{light,dark}.png``, 356 px wide at 2x. The content is read
 from the repository:
 
 * datasets: the titles of the dataset classes of the package (``grasppanda.registry.DATASETS``);
@@ -52,6 +57,9 @@ if str(REPO) not in sys.path:
 from tools import render_reproduction_figure as figure  # noqa: E402
 
 TARGETS = {variant: REPO / "resources" / f"overview-{variant}.png" for variant in figure.VARIANTS}
+PORTRAIT_TARGETS = {
+    variant: REPO / "resources" / f"overview-portrait-{variant}.png" for variant in figure.VARIANTS
+}
 
 LIBRARY = ("Library", "6-DoF grasp detection in clutter", "grasppanda/")
 REPRODUCTIONS = (
@@ -154,7 +162,7 @@ def stale(found: Content | None = None) -> list[Path]:
 
     want = digest(found or content())
     old = []
-    for path in TARGETS.values():
+    for path in [*TARGETS.values(), *PORTRAIT_TARGETS.values()]:
         if not path.is_file():
             old.append(path)
             continue
@@ -169,16 +177,26 @@ def _series(items: list[str]) -> str:
     return items[0] if len(items) == 1 else f"{', '.join(items[:-1])} and {items[-1]}"
 
 
-def alt_text(found: Content | None = None) -> str:
-    """The figure in words, for the ``alt`` attribute of the pages that show it."""
+def alt_text(found: Content | None = None, columns: bool = True) -> str:
+    """The figure in words, for the ``alt`` attribute of the pages that show it. Without
+    ``columns`` the words fit both layouts (the documentation shows the portrait variant on
+    narrow screens)."""
     found = found or content()
     stages = _series([stage.lower() for stage in found.stages])
     commands = _series([title.lower() for title, _ in found.commands])
     families = ", ".join(title[0].lower() + title[1:] for title, _ in found.families)
+    head, part = (
+        ("Structure of GraspPanda in two columns.", "column")
+        if columns
+        else (
+            "Structure of GraspPanda.",
+            "part",
+        )
+    )
     return (
-        f"Structure of GraspPanda in two columns. The library column lists the datasets "
+        f"{head} The library {part} lists the datasets "
         f"{_series(list(found.datasets))}, the detector stages {stages}, the commands for "
-        f"{commands}, and the model zoo. The reproductions column lists the task families "
+        f"{commands}, and the model zoo. The reproductions {part} lists the task families "
         f"with their benchmarks: {families}."
     )
 
@@ -236,12 +254,14 @@ class Group:
     rows: int = 1
 
 
-def draw(found: Content, theme: figure.Theme, faces: figure.Faces) -> tuple[bytes, list[str]]:
+def draw(
+    found: Content, theme: figure.Theme, faces: figure.Faces, portrait: bool = False
+) -> tuple[bytes, list[str]]:
     """The figure of ``found`` in ``theme`` as PNG bytes, and the problems of its layout."""
     import matplotlib
 
     with matplotlib.rc_context({"text.hinting": "no_hinting", "text.antialiased": True}):
-        canvas = _draw(found, theme, faces)
+        canvas = (_draw_portrait if portrait else _draw)(found, theme, faces)
         return canvas.png({figure.DIGEST: digest(found)}), canvas.overlaps()
 
 
@@ -357,6 +377,84 @@ def _draw(found: Content, theme: figure.Theme, faces: figure.Faces) -> figure.Ca
     return canvas
 
 
+# -------------------------------------------------------------------------- portrait
+
+#: The portrait variant: width, margin, and the sizes of its texts (none under 13 px).
+P_WIDTH, P_PAD = 356, 20
+P_HEAD, P_TITLE, P_TEXT, P_GROUP = 18, 13, 13, 14  # sizes of column title, lines, group title
+P_EDGE, P_CAP, P_GAP, P_LINE, P_DESCENT = 10, 10, 19, 18, 3
+P_PART = 34  # whitespace between the library and the reproductions
+
+
+def _draw_portrait(found: Content, theme: figure.Theme, faces: figure.Faces) -> figure.Canvas:
+    t = theme
+    probe = figure.Canvas(100, theme, faces, P_WIDTH)
+    room = P_WIDTH - 2 * P_PAD
+
+    def lines(items: tuple[str, ...]) -> tuple[str, ...]:
+        return tuple(spread(list(items), room, lambda words: probe.width(words, "regular", P_TEXT)))
+
+    half = math.ceil(len(found.stages) / 2)
+    rows = (found.stages[:half], found.stages[half:])
+    library = [
+        Group(DATASETS, lines(found.datasets)),
+        Group(STAGES, (found.skeleton,), cells=found.stages),
+        *(Group(title, (command,), code=True) for title, command in found.commands),
+        Group(ZOO, lines(found.methods)),
+    ]
+    families = [Group(title, lines(benchmarks)) for title, benchmarks in found.families]
+
+    def height(group: Group) -> float:
+        extra = len(rows) * P_LINE + 6 if group.cells else 0
+        return P_CAP + P_GAP + P_LINE * (len(group.lines) - 1) + P_DESCENT + extra + 2 * P_EDGE
+
+    head = 52
+    total = 2 * (head + 2) + sum(map(height, library)) + sum(map(height, families)) + P_PART
+    canvas = figure.Canvas(math.ceil(2 * P_PAD + total - P_EDGE), theme, faces, P_WIDTH)
+    canvas.card()
+    x, y = P_PAD, float(P_PAD)
+    for index, ((title, words, path), column) in enumerate(
+        zip((LIBRARY, REPRODUCTIONS), (library, families))
+    ):
+        if index:
+            y += P_PART - P_EDGE
+        canvas.text(x, y + 16, title, "semibold", P_HEAD, t.ink)
+        canvas.text(x + room, y + 16, path, "mono", P_TITLE, t.muted, "right")
+        canvas.text(x, y + 38, words, "regular", P_TEXT, t.muted)
+        y += head
+        canvas.line((x, x + room), (y - 1, y - 1), t.signal, 2, 3)
+        y += 2
+        for number, group in enumerate(column):
+            h = height(group)
+            if number:
+                canvas.line((x, x + room), (y, y), t.grid, 1, 2)
+            frame = (x - 2, y + 2, x + room + 2, y + h - 2)
+            first = y + P_EDGE + P_CAP
+            canvas.text(x, first, group.title, "semibold", P_GROUP, t.ink, inside=frame)
+            for i, text in enumerate(group.lines):
+                cut, color = ("mono", t.accent) if group.code else ("regular", t.muted)
+                canvas.text(x, first + P_GAP + i * P_LINE, text, cut, P_TEXT, color, inside=frame)
+            if group.cells:
+                base = first + P_GAP + P_LINE * (len(group.lines) - 1) + P_LINE + 6
+                for r, cells in enumerate(rows):
+                    at, line = x, base + r * P_LINE
+                    for i, cell in enumerate(cells):
+                        at = canvas.text(at, line, cell, "medium", P_TEXT, t.ink, inside=frame)
+                        if i < len(cells) - 1 or r < len(rows) - 1:
+                            tip = at + 10
+                            middle = line - 4.5
+                            canvas.line(
+                                (tip - 3.5, tip, tip - 3.5),
+                                (middle - 3.5, middle, middle + 3.5),
+                                t.muted,
+                                1.2,
+                                4,
+                            )
+                            at += 18
+            y += h
+    return canvas
+
+
 # ------------------------------------------------------------------------------ main
 
 
@@ -390,10 +488,11 @@ def main(argv: list[str] | None = None) -> int:
     with tempfile.TemporaryDirectory() as folder:
         faces = figure.Faces(Path(folder))
         for theme in figure.THEMES:
-            png, issues = draw(found, theme, faces)
-            problems += [f"{theme.name}: {issue}" for issue in issues]
-            TARGETS[theme.name].write_bytes(png)
-            print(f"wrote {TARGETS[theme.name].relative_to(REPO)} ({len(png) // 1024} KB)")
+            for portrait, targets in ((False, TARGETS), (True, PORTRAIT_TARGETS)):
+                png, issues = draw(found, theme, faces, portrait)
+                problems += [f"{theme.name}: {issue}" for issue in issues]
+                targets[theme.name].write_bytes(png)
+                print(f"wrote {targets[theme.name].relative_to(REPO)} ({len(png) // 1024} KB)")
     for problem in problems:
         print(problem, file=sys.stderr)
     return 1 if problems else 0

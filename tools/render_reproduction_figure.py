@@ -533,16 +533,16 @@ class Canvas:
     """A figure whose data coordinates are design pixels, y downwards. It keeps the box of
     each text and mark, so that :meth:`overlaps` can check the layout."""
 
-    def __init__(self, height: int, theme: Theme, faces: Faces) -> None:
+    def __init__(self, height: int, theme: Theme, faces: Faces, width: int = WIDTH) -> None:
         from matplotlib.backends.backend_agg import FigureCanvasAgg
         from matplotlib.figure import Figure
 
-        self.theme, self.faces, self.height = theme, faces, height
-        size = (WIDTH * SCALE / DPI, height * SCALE / DPI)
+        self.theme, self.faces, self.height, self.across = theme, faces, height, width
+        size = (width * SCALE / DPI, height * SCALE / DPI)
         self.figure = Figure(figsize=size, dpi=DPI, facecolor="none")
         self.agg = FigureCanvasAgg(self.figure)
         self.axes = self.figure.add_axes((0, 0, 1, 1))
-        self.axes.set_xlim(0, WIDTH)
+        self.axes.set_xlim(0, width)
         self.axes.set_ylim(height, 0)
         self.axes.set_axis_off()
         self.renderer = self.agg.get_renderer()
@@ -659,7 +659,7 @@ class Canvas:
         self.marks.append((x - radius, y - radius, x + radius, y + radius))
 
     def card(self) -> None:
-        self.rect(0, 0, WIDTH, self.height, self.theme.card, 12, self.theme.card_line, z=0)
+        self.rect(0, 0, self.across, self.height, self.theme.card, 12, self.theme.card_line, z=0)
 
     def overlaps(self) -> list[str]:
         """Each pair of texts whose boxes overlap, each mark on a text, each text off the card
@@ -672,7 +672,8 @@ class Canvas:
         frames = {id(artist): frame for artist, frame in self.frames}
         found = []
         for i, (words, x0, y0, x1, y1) in enumerate(boxes):
-            if x0 < PAD / 2 or x1 > WIDTH - PAD / 2 or y0 < PAD / 2 or y1 > self.height - PAD / 2:
+            right, bottom = self.across - PAD / 2, self.height - PAD / 2
+            if x0 < PAD / 2 or x1 > right or y0 < PAD / 2 or y1 > bottom:
                 found.append(f"off the card: {words!r}")
             frame = frames.get(id(self.texts[i]))
             if frame and (x0 < frame[0] or y0 < frame[1] or x1 > frame[2] or y1 > frame[3]):

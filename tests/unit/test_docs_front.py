@@ -265,13 +265,22 @@ def test_the_graspnet1b_table_of_the_home_page_has_the_rows_of_the_readme():
 
 
 def test_the_pictures_of_the_home_page_are_those_of_the_readme():
+    """The home page shows the pictures of the README and, on a narrow screen, the portrait
+    variant of the overview figure; each is a copy of its file in resources/."""
     home = tool_of_the_home_page()
     assert f'alt="{home.BENCHMARK_ALT}"' in text("README.md")
     for stem in home.PICTURES:
         for variant in home.VARIANTS:
             name = f"{stem}-{variant}.png"
-            assert f"resources/{name}" in text("README.md"), name
+            if stem != "overview-portrait":
+                assert f"resources/{name}" in text("README.md"), name
             assert (DOCS / "assets" / name).read_bytes() == (REPO / "resources" / name).read_bytes()
+    include = text("docs/includes/home_overview.md")
+    for variant in home.VARIANTS:
+        source = f'<source media="{home.NARROW}" srcset="assets/overview-portrait-{variant}.png">'
+        assert (
+            source in include and f'src="assets/overview-{variant}.png#only-{variant}"' in include
+        )
 
 
 def tool_of_the_home_page():
