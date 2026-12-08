@@ -83,7 +83,7 @@ License of each repository at the pinned commit:
 - `MIT`: 6-DoF GraspNet, CGDF, CROG, DGS-Net, EconomicGrasp, EdgeGraspNet, EquiGraspFlow, GIGA, GIGA-Aff, GraNet, GraRe, GraspMolmo, HGGD, ICGNet, IGD, LGD, NGDF, OrbitGrasp, REGNet, RGB Matters, Scale-Balanced-Grasp, SE(3)-DiffusionFields, SSG, TARGO-Net, VCoT-Grasp, VGN (UT-Austin-RPL/GIGA) and VN-EdgeGraspNet.
 - `LicenseRef-graspnet-baseline-noncommercial`: GraspNet-baseline and GSNet.
 - `LicenseRef-NVIDIA-License-noncommercial`: GraspGen and M2T2.
-- No license file: CADGrasp, Contact-GraspNet, D3RoMa, DexGraspNet 2.0, Diffusion-Suction, FGC-GraspNet, GraspMamba, GraspSAM, LGrasp6D, MapleGrasp, Normal-STD, PCR, PointNetGPD, RNGNet, SuctionNet-1Billion baseline, SwinDRNet and T(R,O) Grasp++.
+- No license file: Contact-GraspNet, D3RoMa, DexGraspNet 2.0, Diffusion-Suction, FGC-GraspNet, GraspMamba, GraspSAM, LGrasp6D, MapleGrasp, Normal-STD, PCR, PointNetGPD, RNGNet, SuctionNet-1Billion baseline, SwinDRNet and T(R,O) Grasp++.
 
 ## Results format
 

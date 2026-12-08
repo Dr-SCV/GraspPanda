@@ -180,5 +180,5 @@ known-first-party = ["grasppanda"]
 [tool.codespell]
 # The patches of reproductions/ carry upstream code as their context, which stays byte-exact.
 skip = "*.svg,*.png,*.lock,.venv,site,work_dirs,reproductions/*.patch,./reproductions/*.patch"
-# nam, patten: surnames in the BibTeX of reproductions/; thirdparty: a folder of CADGrasp's code.
-ignore-words-list = "ot,nd,fpr,mor,nam,patten,thirdparty"
+# nam, patten: surnames in the BibTeX of reproductions/.
+ignore-words-list = "ot,nd,fpr,mor,nam,patten"

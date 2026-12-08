@@ -91,9 +91,15 @@ TEXTS: dict[str, dict[str, Any]] = {
         "stages": {"Alpha": "alpha", "Beta": "beta", "Production/Stable": "stable"},
         "status": (
             "Development status: {stage}. The library implements {library} methods. The "
-            "reproductions cover {methods} methods with {entries} result entries: {measured} "
-            "measured, {pending} pending, {unavailable} unavailable."
+            "reproductions cover {methods} methods with {entries} result entries: {parts}."
         ),
+        # One part per status with at least one entry, in the order of STATUSES.
+        "status_parts": {
+            "measured": "{n} measured",
+            "pending": "{n} pending",
+            "unavailable": "{n} unavailable",
+        },
+        "status_join": ", ",
     },
     # A browser may break a line between any two CJK characters. ``&NoBreak;`` keeps a column
     # header and the labels of a pair of links on one line, as ``&nbsp;`` does for a space.
@@ -135,9 +141,14 @@ TEXTS: dict[str, dict[str, Any]] = {
         "stages": {"Alpha": "alpha", "Beta": "beta", "Production/Stable": "稳定版"},
         "status": (
             "开发状态：{stage}。库中已实现 {library} 种方法。复现部分涵盖 {methods} 种方法，共 "
-            "{entries} 个结果条目：{measured} 个已有实测值，{pending} 个为 `pending`，"
-            "{unavailable} 个为 `unavailable`。"
+            "{entries} 个结果条目：{parts}。"
         ),
+        "status_parts": {
+            "measured": "{n} 个已有实测值",
+            "pending": "{n} 个为 `pending`",
+            "unavailable": "{n} 个为 `unavailable`",
+        },
+        "status_join": "，",
     },
 }
 
@@ -487,15 +498,20 @@ def development_stage() -> str:
 
 
 def status(texts: dict[str, Any]) -> list[str]:
-    """The status line."""
+    """The status line. A status without entries is left out."""
     found = counts()
+    parts = texts["status_join"].join(
+        texts["status_parts"][name].format(n=number)
+        for name, number in found.entries.items()
+        if number
+    )
     return [
         texts["status"].format(
             stage=texts["stages"][development_stage()],
             library=found.library,
             methods=found.methods,
             entries=sum(found.entries.values()),
-            **found.entries,
+            parts=parts,
         )
     ]
 

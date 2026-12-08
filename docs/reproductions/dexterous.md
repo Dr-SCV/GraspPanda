@@ -13,8 +13,6 @@ Methods that predict grasps for multi-fingered hands from an observation of a sc
 
 | Method | Venue | Weights | Headline metric | Reported | Measured |
 |---|---|---|---|---:|---:|
-| [CADGrasp, GraspNet-1Billion objects](#cadgrasp) | <span class="gp-nowrap">NeurIPS 2025</span> | retrained | — | — | <span class="gp-chip gp-chip--warn">pending</span> |
-| [CADGrasp, ShapeNet objects](#cadgrasp) | <span class="gp-nowrap">NeurIPS 2025</span> | retrained | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> |
 | [DexGraspNet 2.0, GraspNet-1Billion objects](#dexgraspnet2) | <span class="gp-nowrap">CoRL 2024</span> | released | GraspNet-1Billion objects, Dense, success rate (%) | 90.6 | 87.7 |
 | [DexGraspNet 2.0, ShapeNet objects](#dexgraspnet2) | <span class="gp-nowrap">CoRL 2024</span> | released | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> |
 | [DGS-Net](#dgs-net) | <span class="gp-nowrap">T-ASE 2026</span> | released | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> |
@@ -23,65 +21,6 @@ Methods that predict grasps for multi-fingered hands from an observation of a sc
 - Column definitions: [Table columns](index.md#table-columns)
 - Scripts: [`reproductions/dexterous`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/dexterous)
 - Requirements and commands: [Running a reproduction](run.md)
-
-## CADGrasp {#cadgrasp}
-
-[CADGrasp: Learning Contact and Collision Aware General Dexterous Grasping in Cluttered Scenes](https://arxiv.org/abs/2601.15039) (NeurIPS 2025) · [matthewmzy/CADGrasp](https://github.com/matthewmzy/CADGrasp) at `ce234ac` · no license file · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/dexterous/cadgrasp/code.patch) · [`reproductions/dexterous/cadgrasp`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/dexterous/cadgrasp)
-
-??? note "Results"
-
-    **CADGrasp, GraspNet-1Billion objects**
-
-    - Weights: retrained
-    - Benchmark: DexGraspNet 2.0 benchmark, 1/1000 of the training grasps, GraspNet-1Billion objects, Dense, Random and Loose test scenes, Isaac Gym lift test
-    - Evaluator: official implementation
-    - Reported values: Table 1 of the paper, 1/1000 setting
-
-    | Setting | Metric | Reported | Measured |
-    |---|---|---:|---:|
-    | GraspNet-1Billion objects, Dense | Success rate (%) | 86.5 | pending |
-    | GraspNet-1Billion objects, Random | Success rate (%) | 85.5 | pending |
-    | GraspNet-1Billion objects, Loose | Success rate (%) | 80.1 | pending |
-
-    **CADGrasp, ShapeNet objects**
-
-    - Weights: retrained
-    - Benchmark: DexGraspNet 2.0 benchmark, 1/1000 of the training grasps, ShapeNet objects, ACRONYM Dense, Random and Loose test scenes, Isaac Gym lift test
-    - Evaluator: official implementation
-    - Reported values: Table 1 of the paper, 1/1000 setting
-
-    | Setting | Metric | Reported | Measured |
-    |---|---|---:|---:|
-    | ShapeNet objects, Dense | Success rate (%) | 79.3 | unavailable |
-    | ShapeNet objects, Random | Success rate (%) | 77.7 | unavailable |
-    | ShapeNet objects, Loose | Success rate (%) | 75.7 | unavailable |
-
-    Requires the surface_points_1000.npy files of the ACRONYM objects, which the DexGraspNet 2.0 dataset does not include.
-
-    GPU: RTX 3090 · peak GPU memory: 19.4 GB · run time: 1.70 s per 64-sample training step on one GPU; 130 epochs are 101,530 optimizer steps of 512 samples (view filter on), an estimated 4, 8 or 16 days on 4, 2 or 1 GPUs
-
-??? note "Differences from the paper"
-
-    - cadgrasp/baseline/network/graspness_sample.py comes from the dev branch of the official repository at c556d46, with its imports renamed from src. to cadgrasp.baseline. The file is identical to src/network/graspness_sample.py of DexGraspNet 2.0 at 26ecd76. The main branch at ce234ac does not contain it.
-    - train.py resumes from recent/last.ckpt, the file that its checkpoint callback writes (code.patch; released: last.ckpt in the results folder).
-    - Optimizer step of 512 samples from c GPUs x k accumulated batches of 64 samples, c x k = 8 (code.patch; train.sh: 8 GPUs x 64 samples). The loss of a batch is divided by the number of batches in its group, which is smaller than k for the last group of an epoch. Random draws differ from an 8-GPU run.
-    - View filter on (use_view_filter=True). Each item uses 16 of the IBS visible from its camera view. Trainer default: off. train.sh: not set. The training set has 24,972 items with the filter and 25,088 without.
-    - The optional Isaac Gym success filter of the training grasps (README Step 3.2 (1)) is not applied. All grasps count as successful.
-    - FPS of the training grasps runs in NCPU CPU processes (--num_workers, default 16; README command: one process on the GPU).
-    - 130 epochs (paper, App. A.1), 4 items x 16 IBS = 64 samples per GPU and learning rate 6e-5 (train.sh). README command: --batch_size 64 --training_epoch 200000.
-    - Environment of DexGraspNet 2.0 with torch 2.0.1+cu117, pytorch3d 0.7.4 and NVIDIA MinkowskiEngine 02fc608 built with CUDA 11.8. README: torch for CUDA 12.1, pytorch3d from conda or its stable branch, and the MinkowskiEngine fork at 6255974.
-    - Headless Isaac Gym simulation without a graphics device (code.patch; released: the index of the compute device). ISAACGYM_GRAPHICS_DEVICE=&lt;id&gt; sets a graphics device.
-    - code.patch also adds an mmap read of the sampled rows of each IBS file, a --num_workers option, a checkpoint at optimizer step 300 (sanity_step300.ckpt), the STOP file and the check of the training-set size.
-
-??? note "Notes"
-
-    - The IBS diffusion model has no released weights. The grasp-point network of the 1/1000 setting (SCALING_GRASP_OURS_1000) is part of the released DexGraspNet 2.0 weights.
-    - The setup stage copies SCALING_GRASP_OURS_1000 (trained on 1/1000 of the grasps), the checkpoint that experiment_bashes/main_result.sh loads. README Step 2 copies the checkpoint OURS (trained on all grasps).
-    - Scenes 0-99 hold 5,982,372 training grasps, 413,435 after FPS.
-    - At ce234ac the launchers of README Steps 5 and 6 (predict_dexterous_all_cates.py, evaluate_dexterous_all_cates.py) call src/eval/predict_dexterous_all.py and src/eval/evaluate_dexterous_all.py. The repository holds these scripts under src/cadgrasp/baseline/eval/. The predict and isaac stages of run.sh exit with status 2.
-    - The train stage writes its checkpoints to weights/LASDiffusion/LEAP_dif/ in the work folder. predict_dexterous.py reads the IBS model from thirdparty/LASDiffusion/results/LEAP_dif/recent/last.ckpt unless --las_ckpt is set.
-    - The evaluation of ShapeNet objects reads data/acronym/meshes/pc/&lt;object&gt;/surface_points_1000.npy (src/cadgrasp/baseline/eval/evaluate_dexterous.py). The DexGraspNet 2.0 dataset contains no such file (issue #9 of PKU-EPIC/DexGraspNet2) and does not contain scene_random_42 (issue #12).
-    - The repository has no license file. Its README and pyproject.toml state MIT. The LASDiffusion submodule (matthewmzy/LASDiffusion at 8d1c278), which code.patch also modifies, has no license file.
 
 ## DexGraspNet 2.0 {#dexgraspnet2}
 

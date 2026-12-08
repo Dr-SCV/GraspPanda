@@ -586,7 +586,11 @@ def test_the_status_line_counts_the_methods_and_the_rows_of_the_family_tables():
         assert counts.entries[status] == sum(row[-1] == status for row in table)
     line = block(ENGLISH, "status")
     shown = [int(number) for number in re.findall(r"\d+", line)]
-    assert shown == [counts.library, counts.methods, len(table), *counts.entries.values()]
+    present = {status: number for status, number in counts.entries.items() if number}
+    assert shown == [counts.library, counts.methods, len(table), *present.values()]
+    # a status without entries is not named
+    for status, number in counts.entries.items():
+        assert (f" {status}" in line) == bool(number), status
     stage = README.development_stage()
     assert any(
         re.fullmatch(rf"Development Status :: \d - {stage}", item)

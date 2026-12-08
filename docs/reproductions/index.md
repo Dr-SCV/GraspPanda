@@ -38,7 +38,7 @@ Each method has a folder under [`reproductions/`](https://github.com/Dr-SCV/Gras
 [Dexterous grasping](dexterous.md)
 :   Benchmarks: DexGraspNet 2.0, T(R,O) Grasp++
 
-    Methods: CADGrasp, DexGraspNet 2.0, DGS-Net, T(R,O) Grasp++
+    Methods: DexGraspNet 2.0, DGS-Net, T(R,O) Grasp++
 
 [Planar and language-conditioned grasping](planar_language.md)
 :   Benchmarks: Cornell, Jacquard, OCID-Grasp, OCID-VLG, Grasp-Anything, Grasp-Anything++, Grasp-Anything-6D, VCoT-GraspSet, PRISM

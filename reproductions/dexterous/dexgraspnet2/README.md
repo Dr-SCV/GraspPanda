@@ -47,7 +47,7 @@ SPLITS="graspnet:dense" bash run.sh isaac   # one split
 
 | Stage | Action | Time (one RTX 3090) |
 |---|---|---|
-| `env` | Creates the conda environment `repro-dexgn2` (Python 3.8, torch 2.0.1+cu117, MinkowskiEngine 0.5.4 built with CUDA 11.8). [CADGrasp](../cadgrasp) and the [DexGraspNet 2.0 gripper model](../../parallel_jaw/dexgraspnet2-gripper) share it. | — |
+| `env` | Creates the conda environment `repro-dexgn2` (Python 3.8, torch 2.0.1+cu117, MinkowskiEngine 0.5.4 built with CUDA 11.8). The [DexGraspNet 2.0 gripper model](../../parallel_jaw/dexgraspnet2-gripper) shares it. | — |
 | `isaac-install` | Installs Isaac Gym Preview 4 into the environment from the archive in `ISAACGYM_TAR`. | — |
 | `setup` | Clones the code at `26ecd76` and applies `code.patch`. Copies the checkpoints from the dataset and verifies their SHA-256. Creates a data folder of links into the dataset under the work folder. | — |
 | `prep` | Computes the network input of every test scene (README "collect network input"). | — |

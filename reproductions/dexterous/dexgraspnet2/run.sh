@@ -10,7 +10,7 @@
 #
 # Stages (each stage runs env and setup first and skips completed steps):
 #   env            Creates the conda environment repro-dexgn2 (python 3.8 for Isaac Gym Preview 4),
-#                  shared with ../cadgrasp and ../../parallel_jaw/dexgraspnet2-gripper: torch
+#                  shared with ../../parallel_jaw/dexgraspnet2-gripper: torch
 #                  2.0.1+cu117, pytorch3d 0.7.4 (wheel), MinkowskiEngine 0.5.4 (NVIDIA 02fc608 with
 #                  thrust #include lines added to four source files, CUDA 11.8, conda-forge openblas),
 #                  TorchSDF 3f3f83d, torchprimitivesdf c65aae4, nflows 26388ed (nkolot fork), diffusers
@@ -190,7 +190,7 @@ fi
 
 # code
 [ -d "$WORK/code/.git" ] || git clone https://github.com/PKU-EPIC/DexGraspNet2.git "$WORK/code"
-# checkout only when needed: callers that start together (../cadgrasp ibs shards) would race on git's index lock
+# checkout only when needed: callers that start together would race on git's index lock
 [ "$(git -C "$WORK/code" rev-parse HEAD)" = "$COMMIT" ] || git -C "$WORK/code" checkout -q "$COMMIT"
 git -C "$WORK/code" apply --reverse --check "$HERE/code.patch" 2>/dev/null || git -C "$WORK/code" apply "$HERE/code.patch"
 # weights

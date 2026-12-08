@@ -315,8 +315,6 @@ their code. No file of these repositories is part of this repository.
 | Repository | Commit | License | Used by |
 |---|---|---|---|
 | [PKU-EPIC/DexGraspNet2](https://github.com/PKU-EPIC/DexGraspNet2) | `26ecd76121e3c8218ad53db9840cf34f6b81b076` | no license file; README: CC BY-NC 4.0 | `dexgraspnet2` (patch) |
-| [matthewmzy/CADGrasp](https://github.com/matthewmzy/CADGrasp) | `ce234ac421fe5778d0d23ba74bdb686784a7c966` | no license file; README and `pyproject.toml`: MIT | `cadgrasp` (patch) |
-| [matthewmzy/LASDiffusion](https://github.com/matthewmzy/LASDiffusion) | `8d1c278c45bcb7f7a7196fc4cc2b3f419db311c8` | no license file | `cadgrasp` (patch), as the LASDiffusion submodule of CADGrasp |
 | [4taotao8/DGS-Net](https://github.com/4taotao8/DGS-Net) | `14b497ca7b28fd39d2100e986f3c3531d88099d2` | MIT | `dgs-net` |
 | [Barrybarry-Smith/TROGraspV2](https://github.com/Barrybarry-Smith/TROGraspV2) | `449db5a16754412f3f31f516dbf4a601897f58ff` | no license file | `tro-grasp` (patch) |
 

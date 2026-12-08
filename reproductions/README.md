@@ -181,8 +181,6 @@ Shared data: [GIGA training data](clutter_removal/giga-data/).
 
 | Method | Venue | Weights | Headline metric | Reported | Measured |
 |---|---|---|---|---:|---:|
-| [CADGrasp, GraspNet-1Billion objects](dexterous/cadgrasp/) | NeurIPS 2025 | retrained | — | — | pending |
-| [CADGrasp, ShapeNet objects](dexterous/cadgrasp/) | NeurIPS 2025 | retrained | — | — | unavailable |
 | [DexGraspNet 2.0, GraspNet-1Billion objects](dexterous/dexgraspnet2/) | CoRL 2024 | released | GraspNet-1Billion objects, Dense, success rate (%) | 90.6 | 87.7 |
 | [DexGraspNet 2.0, ShapeNet objects](dexterous/dexgraspnet2/) | CoRL 2024 | released | — | — | unavailable |
 | [DGS-Net](dexterous/dgs-net/) | T-ASE 2026 | released | — | — | unavailable |

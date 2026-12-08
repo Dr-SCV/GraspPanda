@@ -7,8 +7,6 @@ Methods that predict grasps for multi-fingered hands from an observation of a sc
 
 | Method | Venue | Weights | Headline metric | Reported | Measured |
 |---|---|---|---|---:|---:|
-| [CADGrasp, GraspNet-1Billion objects](cadgrasp/) | NeurIPS 2025 | retrained | — | — | pending |
-| [CADGrasp, ShapeNet objects](cadgrasp/) | NeurIPS 2025 | retrained | — | — | unavailable |
 | [DexGraspNet 2.0, GraspNet-1Billion objects](dexgraspnet2/) | CoRL 2024 | released | GraspNet-1Billion objects, Dense, success rate (%) | 90.6 | 87.7 |
 | [DexGraspNet 2.0, ShapeNet objects](dexgraspnet2/) | CoRL 2024 | released | — | — | unavailable |
 | [DGS-Net](dgs-net/) | T-ASE 2026 | released | — | — | unavailable |
