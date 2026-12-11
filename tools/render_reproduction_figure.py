@@ -9,28 +9,24 @@ with the sign reversed where lower is better (``higher_is_better: false``). A po
 better than reported. A filled circle marks released weights, a ring retrained weights and a
 diamond a method without weights. An entry without both values is not plotted.
 
-Two figures are drawn, each in a light and a dark variant, 820 px wide at 2x (1640 px):
-
-* ``resources/benchmark-{light,dark}.png``: one row per task family, a linear axis from -100 to
-  +100. An entry outside the axis is drawn at the edge with an arrow and its value. Entries of
-  a family that are closer than one mark are placed on a hexagonal grid: each moves along the
-  axis by less than the radius of a mark.
-* ``resources/reproductions-{light,dark}.png`` and the same files under ``docs/assets/``: one row
-  per entry, grouped by family in the order of the reproduction pages and sorted by method name.
+The figure has a light and a dark variant, 820 px wide at 2x (1640 px), written to
+``resources/reproductions-{light,dark}.png`` and to the same files under ``docs/assets/``. It has
+one row per entry, grouped by family in the order of the reproduction pages and sorted by method
+name. The entries and the placement of marks on a strip (:func:`swarm`) also serve the figure of
+the README, ``tools/make_agreement_figure.py``.
 
     python -m tools.render_reproduction_figure            # requires matplotlib and brotli
-    python -m tools.render_reproduction_figure --compact  # the benchmark figure only
     python -m tools.render_reproduction_figure --list     # print the rows and write nothing
     python -m tools.render_reproduction_figure --check    # exit 1 if a picture is stale
 
 Dependencies: ``pip install matplotlib brotli``, in addition to Pillow, NumPy and fontTools.
-matplotlib 3.11 or later applies the kerning of the fonts. The text is set in Inter and
+matplotlib 3.11 or later applies the kerning of the fonts. The text is set in Archivo and
 JetBrains Mono from ``docs/assets/fonts``. Static instances of the variable fonts are cut with
 fontTools into a temporary folder, so the output is independent of the fonts installed on the
 machine. The command exits with 1, after writing, if two texts overlap, a mark covers a text or
 a text leaves the card.
 
-Each picture stores the SHA-256 of its rows, texts and colors in the PNG text chunk
+Each picture stores the SHA-256 of its rows, texts, colors and fonts in the PNG text chunk
 ``Data-SHA256``. ``--check`` compares that value with the results files and requires Pillow
 only.
 """
@@ -56,16 +52,11 @@ FONTS = REPO / "docs" / "assets" / "fonts"
 VARIANTS = ("light", "dark")
 #: Kind of figure → variant → files that hold it.
 TARGETS = {
-    "full": {
-        variant: (
-            REPO / "resources" / f"reproductions-{variant}.png",
-            REPO / "docs" / "assets" / f"reproductions-{variant}.png",
-        )
-        for variant in VARIANTS
-    },
-    "compact": {
-        variant: (REPO / "resources" / f"benchmark-{variant}.png",) for variant in VARIANTS
-    },
+    variant: (
+        REPO / "resources" / f"reproductions-{variant}.png",
+        REPO / "docs" / "assets" / f"reproductions-{variant}.png",
+    )
+    for variant in VARIANTS
 }
 
 
@@ -89,27 +80,20 @@ SUBTITLE = (
     "Difference between the measured and the reported headline value of each entry, "
     "in % of the reported value."
 )
-COMPACT_TITLE = "Measured against reported"
-COMPACT_SUBTITLE = (
-    "Headline metric of each entry, one row per task family. "
-    "The sign is reversed for metrics where lower is better."
-)
 WORSE = "\N{LEFTWARDS ARROW} worse than reported"
 BETTER = "better than reported \N{RIGHTWARDS ARROW}"
 AXIS = "Difference from reported, in % of the reported value"
+#: Legend of an entry beyond the axis of the agreement figure.
 OUTSIDE = "outside the axis, value shown"
 CAPTION = (
     "The sign is reversed for metrics where lower is better. "
     "Entries without a reported or a measured value are not plotted."
 )
-#: Texts of each kind of figure. A change of a text makes the committed pictures stale.
-TEXTS = {
-    "full": (TITLE, SUBTITLE, WORSE, BETTER, AXIS, CAPTION, *WEIGHTS.values()),
-    "compact": (COMPACT_TITLE, COMPACT_SUBTITLE, WORSE, BETTER, AXIS, OUTSIDE, *WEIGHTS.values()),
-}
+#: Texts of the figure. A change of a text makes the committed pictures stale.
+TEXTS = (TITLE, SUBTITLE, WORSE, BETTER, AXIS, CAPTION, *WEIGHTS.values())
 MINUS = "\N{MINUS SIGN}"
 DIGEST = "Data-SHA256"  # PNG text chunk that holds :func:`digest`
-#: Ends of the axis of the compact figure, in %.
+#: Ends of the axis of the agreement figure, in %.
 LIMIT = 100.0
 
 # ------------------------------------------------------------------------------ data
@@ -314,40 +298,31 @@ def rows_of(entries: list[Entry]) -> dict[str, list[Row]]:
     return found
 
 
-def digest(entries: list[Entry], kind: str = "full") -> str:
-    """SHA-256 of the content of a figure: its texts, its colors and, in order, the rows it
-    draws. The full figure has the family, label, weights and difference of each row. The
-    compact figure has the title of each family with the weights and difference of each of its
-    entries."""
-    if kind == "full":
-        rows: list[Any] = [
-            [family, row.label, row.entry.weights, row.entry.difference]
-            for family, members in rows_of(entries).items()
-            for row in members
-        ]
-    else:
-        rows = [
-            [title, sorted([e.weights, e.difference] for e in entries if e.family == family)]
-            for family, title in FAMILIES
-        ]
-    content = json.dumps([kind, TEXTS[kind], rows, palette()], ensure_ascii=True)
+def digest(entries: list[Entry]) -> str:
+    """SHA-256 of the content of the figure: its texts, its colors, its fonts and, in order, the
+    family, label, weights and difference of each row it draws."""
+    rows = [
+        [family, row.label, row.entry.weights, row.entry.difference]
+        for family, members in rows_of(entries).items()
+        for row in members
+    ]
+    content = json.dumps([TEXTS, rows, palette(), CUTS], ensure_ascii=True)
     return hashlib.sha256(content.encode("utf-8")).hexdigest()
 
 
-def stale(entries: list[Entry], kinds: tuple[str, ...] = ("full", "compact")) -> list[Path]:
+def stale(entries: list[Entry]) -> list[Path]:
     """Pictures that are missing or were drawn from other rows or texts."""
     from PIL import Image
 
     found = []
-    for kind in kinds:
-        want = digest(entries, kind)
-        for path in (path for paths in TARGETS[kind].values() for path in paths):
-            if not path.is_file():
+    want = digest(entries)
+    for path in (path for paths in TARGETS.values() for path in paths):
+        if not path.is_file():
+            found.append(path)
+            continue
+        with Image.open(path) as image:
+            if image.text.get(DIGEST) != want:
                 found.append(path)
-                continue
-            with Image.open(path) as image:
-                if image.text.get(DIGEST) != want:
-                    found.append(path)
     return found
 
 
@@ -379,40 +354,13 @@ def ticks(low: float, high: float, room: float) -> tuple[list[float], float, flo
     raise ValueError(f"no tick step for {low} to {high}")
 
 
-def wrap(words: str, room: float, width: Any, lines: int = 2) -> list[str]:
-    """``words`` on at most ``lines`` lines no wider than ``room``, broken after spaces and
-    hyphens so that the longest line is as short as possible. ``width`` measures a text."""
-    pieces = re.findall(r"\S+?(?:-(?=\S)|\s+|$)", words)
-    best: tuple[float, list[str]] | None = None
-
-    def search(start: int, done: list[str]) -> None:
-        nonlocal best
-        rest = "".join(pieces[start:]).strip()
-        if width(rest) <= room:
-            longest = max(width(line) for line in [*done, rest])
-            if best is None or (len(done) + 1, longest) < (len(best[1]), best[0]):
-                best = (longest, [*done, rest])
-        if len(done) + 1 >= lines:
-            return
-        for end in range(start + 1, len(pieces)):
-            line = "".join(pieces[start:end]).strip()
-            if width(line) > room:
-                break
-            search(end, [*done, line])
-
-    search(0, [])
-    if best is None:
-        raise SystemExit(f"{words!r} does not fit on {lines} lines of {room:.0f} px")
-    return best[1]
-
-
 # ----------------------------------------------------------------------------- style
 
 
 @dataclass(frozen=True)
 class Theme:
-    """Colors of one variant: the tokens of the documentation site (docs/stylesheets/extra.css),
-    white or deep graphite with graphite text, and the light blue of the logo."""
+    """Colors of one color scheme: the tokens of the documentation site (docs/stylesheets/extra.css)
+    for light and for dark pages, with the link color and the slate blue accent."""
 
     name: str
     card: str  # ground of the figure
@@ -423,8 +371,8 @@ class Theme:
     band: str  # ground of every other row, and of a box
     zero: str
     mark: str  # marks: the ink, so that the color of a mark states no result
-    accent: str  # text set as code: the blue of the links of the site
-    signal: str  # rules that open a column: the light blue of the logo
+    accent: str  # text set as code: the link color of the site
+    signal: str  # rules that open a column: the slate blue accent, the link color
 
     def stem(self, ground: str) -> str:
         """Color of a stem on ``ground``: the color of the marks at 55 %, made opaque."""
@@ -445,28 +393,28 @@ def _rgb(color: str) -> tuple[int, int, int]:
 LIGHT = Theme(
     name="light",
     card="#ffffff",
-    card_line="#d5dae1",
-    ink="#1c2228",
-    muted="#5a6470",
-    grid="#e4e8ed",
-    band="#f0f2f5",
-    zero="#5a6470",
-    mark="#1c2228",
-    accent="#1867a9",
-    signal="#7cc4f5",
+    card_line="#d4dae1",
+    ink="#191e27",
+    muted="#5a6472",
+    grid="#e9edf2",
+    band="#f3f6f9",
+    zero="#5a6472",
+    mark="#191e27",
+    accent="#3a5d84",
+    signal="#3a5d84",
 )
 DARK = Theme(
     name="dark",
-    card="#16191d",
-    card_line="#353b43",
-    ink="#e6e9ec",
-    muted="#9ba4ae",
-    grid="#272c32",
-    band="#1e2227",
-    zero="#9ba4ae",
-    mark="#e6e9ec",
-    accent="#7cc4f5",
-    signal="#7cc4f5",
+    card="#15191f",
+    card_line="#30363e",
+    ink="#e4e8ed",
+    muted="#a4adb9",
+    grid="#1f242a",
+    band="#1d2229",
+    zero="#a4adb9",
+    mark="#e4e8ed",
+    accent="#8cb0d8",
+    signal="#8cb0d8",
 )
 THEMES = (LIGHT, DARK)
 
@@ -488,12 +436,12 @@ STEM = 1  # width of the line from zero to a mark
 TEXT = 12  # size of the text of the rows
 TICK_SPACING = 56  # least distance between two ticks
 
-#: Cuts of the fonts of ``docs/assets/fonts``: file and the values of its axes (Inter at
-#: optical size 14, the text size).
+#: Cuts of the fonts of ``docs/assets/fonts``: file and the values of its axes (Archivo at its
+#: normal width).
 CUTS = {
-    "regular": ("Inter.var.woff2", (("opsz", 14), ("wght", 400))),
-    "medium": ("Inter.var.woff2", (("opsz", 14), ("wght", 500))),
-    "semibold": ("Inter.var.woff2", (("opsz", 14), ("wght", 600))),
+    "regular": ("Archivo.var.woff2", (("wdth", 100), ("wght", 400))),
+    "medium": ("Archivo.var.woff2", (("wdth", 100), ("wght", 500))),
+    "semibold": ("Archivo.var.woff2", (("wdth", 100), ("wght", 600))),
     "mono": ("JetBrainsMono.var.woff2", (("wght", 400),)),
     "mono-medium": ("JetBrainsMono.var.woff2", (("wght", 500),)),
 }
@@ -629,13 +577,6 @@ class Canvas:
             )
         )
 
-    def polygon(self, corners: list[tuple[float, float]], color: str, z: int = 4) -> None:
-        from matplotlib.patches import Polygon
-
-        self.axes.add_patch(
-            Polygon(corners, closed=True, facecolor=color, edgecolor="none", zorder=z)
-        )
-
     def mark(self, x: float, y: float, weights: str, ground: str, radius: float = MARK) -> None:
         """Mark of ``weights``: a disc for released weights, a ring for retrained weights, a
         diamond of the same area for a method without weights. ``ground`` is the color under
@@ -762,14 +703,14 @@ def legend(canvas: Canvas, x: float, y: float, kinds: list[str], radius: float) 
     return x
 
 
-def draw(entries: list[Entry], theme: Theme, faces: Faces, kind: str) -> tuple[bytes, list[str]]:
-    """Figure ``kind`` of ``entries`` in ``theme`` as PNG bytes, and the problems that
+def draw(entries: list[Entry], theme: Theme, faces: Faces) -> tuple[bytes, list[str]]:
+    """The figure of ``entries`` in ``theme`` as PNG bytes, and the problems that
     :meth:`Canvas.overlaps` found in it."""
     import matplotlib
 
     with matplotlib.rc_context({"text.hinting": "no_hinting", "text.antialiased": True}):
-        canvas = _full(entries, theme, faces) if kind == "full" else _compact(entries, theme, faces)
-        return canvas.png({DIGEST: digest(entries, kind)}), canvas.overlaps()
+        canvas = _full(entries, theme, faces)
+        return canvas.png({DIGEST: digest(entries)}), canvas.overlaps()
 
 
 def _full(entries: list[Entry], theme: Theme, faces: Faces) -> Canvas:
@@ -853,13 +794,7 @@ def _full(entries: list[Entry], theme: Theme, faces: Faces) -> Canvas:
     return canvas
 
 
-# -------------------------------------------------------------------- compact figure
-
-BAND = 52  # height of the row of a family
-DOTS = (3.25, 3.0, 2.75, 2.5)  # radius of a mark: the first with which every row holds its marks
-GAP = 0.75  # least distance between the rims of two marks
-LABELS = 136  # room for the name of a family
-EDGE = 15  # distance between two entries drawn at an end of the axis
+# ------------------------------------------------------------------ marks on a strip
 
 
 def _honeycomb(xs: list[float], apart: float) -> list[tuple[float, float]]:
@@ -901,7 +836,7 @@ def swarm(xs: list[float], apart: float) -> list[tuple[float, float]]:
     no two marks are closer than ``apart``. A mark keeps its position and lies on the axis
     unless another mark is closer than ``apart``. Marks that are too close share a hexagonal
     grid (:func:`_honeycomb`) and move along the axis by at most half the distance between
-    two columns of that grid, which is less than the radius of a mark."""
+    two columns of that grid, ``apart * sqrt(3) / 4``."""
     places = [(x, 0.0) for x in xs]
     groups = [[i] for i in sorted(range(len(xs)), key=lambda i: (xs[i], i))]
     while True:
@@ -929,105 +864,6 @@ def swarm(xs: list[float], apart: float) -> list[tuple[float, float]]:
         groups[a] = sorted(groups[a] + groups.pop(b), key=lambda i: (xs[i], i))
 
 
-def _compact(entries: list[Entry], theme: Theme, faces: Faces) -> Canvas:
-    t = theme
-    kinds = [kind for kind in WEIGHTS if any(entry.weights == kind for entry in entries)]
-    beyond = any(abs(entry.difference) > LIMIT for entry in entries)
-
-    title_y = PAD + 19
-    subtitle_y = title_y + 25
-    top = subtitle_y + 19
-    bottom = top + BAND * len(FAMILIES)
-    tick_y = bottom + 17
-    axis_y = tick_y + 21
-    canvas = Canvas(math.ceil(axis_y + PAD - 6), theme, faces)
-    canvas.card()
-
-    plot_x0 = PAD + LABELS + 22
-    plot_x1 = WIDTH - PAD - 16
-
-    def x_of(value: float) -> float:
-        return plot_x0 + (value + LIMIT) / (2 * LIMIT) * (plot_x1 - plot_x0)
-
-    # places of the marks: the largest radius with which every row holds its marks
-    inside = [
-        [e for e in entries if e.family == family and abs(e.difference) <= LIMIT]
-        for family, _ in FAMILIES
-    ]
-    for dot in DOTS:
-        swarms = [swarm([x_of(e.difference) for e in row], 2 * dot + GAP) for row in inside]
-        if all(abs(y) <= BAND / 2 - dot - 3 for places in swarms for _, y in places):
-            break
-    else:
-        raise SystemExit("a family has more entries at one value than a row can hold")
-
-    # head: title and legend on one line, then the definition
-    canvas.text(PAD, title_y, COMPACT_TITLE, "semibold", 20, t.ink)
-    canvas.text(PAD, subtitle_y, COMPACT_SUBTITLE, "regular", TEXT, t.muted)
-    items = [(kind, WEIGHTS[kind]) for kind in kinds] + ([("", OUTSIDE)] if beyond else [])
-    x = (
-        WIDTH
-        - PAD
-        - sum(2 * dot + 6 + canvas.width(words, "regular", TEXT) for _, words in items)
-        - 18 * (len(items) - 1)
-    )
-    for kind, words in items:
-        y = title_y - 4.25
-        if kind:
-            canvas.mark(x + dot, y, kind, t.card, dot)
-        else:
-            canvas.polygon([(x, y), (x + 2 * dot, y - 4), (x + 2 * dot, y + 4)], t.mark)
-        x = canvas.text(x + 2 * dot + 6, title_y, words, "regular", TEXT, t.ink) + 18
-
-    # axis: the grid, the zero line, the ticks, the direction and the title
-    zero = round(x_of(0.0))
-    for value in (-100.0, -50.0, 0.0, 50.0, 100.0):
-        x = round(x_of(value))
-        canvas.line((x, x), (top, bottom), t.zero if value == 0 else t.grid, 1, z=3)
-        canvas.text(x, tick_y, tick_text(value), "regular", 11, t.muted, align="center")
-    canvas.text(plot_x0, axis_y, WORSE, "regular", 11, t.muted)
-    canvas.text(plot_x1, axis_y, BETTER, "regular", 11, t.muted, align="right")
-    canvas.text(zero, axis_y, AXIS, "regular", 11.5, t.muted, align="center")
-
-    # rows: a line between two families, the name, the marks
-    for index, (family, title) in enumerate(FAMILIES):
-        y = top + index * BAND
-        center = y + BAND / 2
-        canvas.line((PAD, WIDTH - PAD), (y, y), t.grid, 1, z=2)
-        lines = wrap(title, LABELS, lambda words: canvas.width(words, "medium", 12.5))
-        first = center + 4.5 - (len(lines) - 1) * 8
-        for i, words in enumerate(lines):
-            canvas.text(PAD, first + i * 16, words, "medium", 12.5, t.ink)
-        for entry, (x, offset) in zip(inside[index], swarms[index]):
-            canvas.mark(x, center + offset, entry.weights, t.card, dot)
-        for low in (True, False):
-            past = sorted(
-                (e for e in entries if e.family == family and abs(e.difference) > LIMIT),
-                key=lambda e: e.difference,
-            )
-            past = [e for e in past if (e.difference < 0) == low]
-            x = plot_x0 if low else plot_x1
-            side = -1 if low else 1
-            for i, entry in enumerate(past):
-                at = center + (i - (len(past) - 1) / 2) * EDGE
-                canvas.mark(x, at, entry.weights, t.card, dot)
-                tip = x + side * (dot + 9)
-                canvas.polygon(
-                    [(tip, at), (tip - side * 6, at - 4), (tip - side * 6, at + 4)], t.mark
-                )
-                canvas.text(
-                    x - side * (dot + 6),
-                    at + 4,
-                    value_text(entry.difference),
-                    "mono",
-                    11,
-                    t.ink,
-                    align="left" if low else "right",
-                )
-    canvas.line((PAD, WIDTH - PAD), (bottom, bottom), t.grid, 1, z=2)
-    return canvas
-
-
 # ------------------------------------------------------------------------------ main
 
 
@@ -1035,12 +871,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--list", action="store_true", help="print the rows and write nothing")
     parser.add_argument("--check", action="store_true", help="exit 1 if a picture is stale")
-    parser.add_argument("--compact", action="store_true", help="draw the benchmark figure only")
     args = parser.parse_args(argv)
-    kinds = ("compact",) if args.compact else ("full", "compact")
     entries, skipped = load()
     if args.check:
-        found = stale(entries, kinds)
+        found = stale(entries)
         for path in found:
             print(
                 f"stale: {path.relative_to(REPO)}; run `python -m tools.render_reproduction_figure`"
@@ -1069,13 +903,12 @@ def main(argv: list[str] | None = None) -> int:
     problems = []
     with tempfile.TemporaryDirectory() as folder:
         faces = Faces(Path(folder))
-        for kind in kinds:
-            for theme in THEMES:
-                png, found = draw(entries, theme, faces, kind)
-                problems += [f"{kind}, {theme.name}: {problem}" for problem in found]
-                for target in TARGETS[kind][theme.name]:
-                    target.write_bytes(png)
-                    print(f"wrote {target.relative_to(REPO)} ({len(png) // 1024} KB)")
+        for theme in THEMES:
+            png, found = draw(entries, theme, faces)
+            problems += [f"{theme.name}: {problem}" for problem in found]
+            for target in TARGETS[theme.name]:
+                target.write_bytes(png)
+                print(f"wrote {target.relative_to(REPO)} ({len(png) // 1024} KB)")
     for problem in problems:
         print(problem, file=sys.stderr)
     return 1 if problems else 0

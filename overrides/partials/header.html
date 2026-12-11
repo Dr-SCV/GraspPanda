@@ -1,7 +1,8 @@
 {#- Header of every page: one line with the wordmark, the top-level sections of the
     navigation (from a width of 76.25em; below it the drawer lists them), the color scheme,
     search and the repository. The theme's second bar of tabs is not drawn (block `tabs` of
-    overrides/main.html). The first section, Home, is the wordmark. -#}
+    overrides/main.html). The first section, Home, is the wordmark: graphite letters on light
+    pages and on the light slate field of the home page, light letters on dark pages. -#}
 {%- macro section_url(item) -%}
   {%- if item.children -%}{{ section_url(item.children | first) }}{%- else -%}{{ item.url | url }}{%- endif -%}
 {%- endmacro -%}
@@ -12,9 +13,8 @@
       {% include ".icons/" ~ icon ~ ".svg" %}
     </label>
     <a href="{{ config.extra.homepage | d(nav.homepage.url, true) | url }}" class="gp-brand" title="{{ config.site_name | e }}" data-md-component="logo">
-      <img class="gp-only-light" src="{{ 'assets/logo.svg' | url }}" alt="">
-      <img class="gp-only-dark" src="{{ 'assets/logo-dark.svg' | url }}" alt="">
-      <span class="gp-brand__name">{{ config.site_name }}</span>
+      <img class="gp-only-light" src="{{ 'assets/wordmark.svg' | url }}" width="1229" height="203" alt="{{ config.site_name | e }}">
+      <img class="gp-only-dark" src="{{ 'assets/wordmark-dark.svg' | url }}" width="1229" height="203" alt="{{ config.site_name | e }}">
     </a>
     <ul class="gp-sections">
       {%- for item in nav.items if not (item.is_page and item.is_homepage) %}

@@ -239,7 +239,12 @@ Shared data: [GIGA training data](clutter_removal/giga-data/).
 python -m tools.make_reproduction_pages --validate reproductions/<family>/<method>
 python -m tools.make_reproduction_pages
 python -m tools.make_benchmark_pages          # the GraspNet-1Billion page
+python -m tools.make_leaderboard_figure       # the RealSense leaderboard figure
+python -m tools.make_home_page                # the home page of the documentation
 python -m tools.make_readme
+python -m tools.make_hero                     # the animated leaderboard at the top of the README
+python -m tools.make_agreement_figure         # the README reproductions figure
 python -m tools.render_reproduction_figure    # requires matplotlib and brotli
+python -m tools.make_social_card              # requires Playwright and Google Chrome
 pytest tests/unit/test_reproductions.py tests/unit/test_benchmark_pages.py
 ```

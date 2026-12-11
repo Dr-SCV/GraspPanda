@@ -94,8 +94,18 @@ the model zoo.
 
 6. State for every number in `metafile.yaml` its provenance and whether the collision filter
    was applied.
-7. Run `python -m tools.make_method_pages`, `python -m tools.make_benchmark_pages` and
-   `python -m tools.make_readme`, and add the method page to the navigation in `mkdocs.yml`.
+7. Regenerate the pages and the figures, and add the method page to the navigation in
+   `mkdocs.yml`:
+
+   ```bash
+   python -m tools.make_method_pages
+   python -m tools.make_benchmark_pages
+   python -m tools.make_leaderboard_figure
+   python -m tools.make_home_page
+   python -m tools.make_readme
+   python -m tools.make_hero
+   python -m tools.make_social_card    # requires Playwright and Google Chrome
+   ```
 
 Work that does not meet these requirements belongs in `projects/` with a support level stated
 in its README ([projects/README.md](projects/README.md)).
@@ -124,14 +134,19 @@ environment variables.
 5. List each setting that differs from the paper under `deviations`, one line per setting.
 6. Add the cloned repository with its commit and license to
    [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-7. Validate the folder, regenerate the tables and the figure, and run the tests:
+7. Validate the folder, regenerate the pages and the figures, and run the tests:
 
    ```bash
    python -m tools.make_reproduction_pages --validate reproductions/<family>/<method>
    python -m tools.make_reproduction_pages
    python -m tools.make_benchmark_pages
+   python -m tools.make_leaderboard_figure
+   python -m tools.make_home_page
    python -m tools.make_readme
+   python -m tools.make_hero
+   python -m tools.make_agreement_figure
    python -m tools.render_reproduction_figure
+   python -m tools.make_social_card    # requires Playwright and Google Chrome
    pytest tests/unit/test_reproductions.py tests/unit/test_benchmark_pages.py
    ```
 

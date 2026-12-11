@@ -92,7 +92,7 @@ few iterations on a synthetic scene and reports whether the stages connect.
 | [Datasets](../user_guides/datasets.md) | Folder layout of GraspNet-1Billion and GraspClutter6D, label assets of each method |
 | [Library methods](../methods/index.md) | Configs, weights and results of each method of the library |
 | [Model zoo](../model_zoo.md) | AP on GraspNet-1Billion and GraspClutter6D |
-| [GraspNet-1Billion](../benchmarks/graspnet1b.md) | AP of the library methods and of the official implementations |
+| [Leaderboard](../benchmarks/graspnet1b.md) | AP of the library methods and of the official implementations |
 | [Reproductions](../reproductions/index.md) | Result tables of each task family |
 
 </div>

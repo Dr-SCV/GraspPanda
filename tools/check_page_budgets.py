@@ -33,7 +33,7 @@ DOCS = ROOT / "docs"
 #: Kind → (visible words, visible table rows, total words, total table rows); ``None``
 #: for a limit that does not apply.
 BUDGETS: dict[str, tuple[int | None, int | None, int | None, int | None]] = {
-    "home": (950, 30, 950, 30),
+    "home": (400, 10, 700, 15),
     "section": (700, 15, 2000, 60),
     "get-started": (700, 30, 2500, 60),
     "method": (700, 24, 3000, 250),
@@ -43,7 +43,7 @@ BUDGETS: dict[str, tuple[int | None, int | None, int | None, int | None]] = {
     "reference": (1500, 40, 2500, 120),
     "long-reference": (1500, 40, None, None),
     "architecture": (3000, 170, 3000, 170),
-    "readme": (1500, 46, 3000, 80),
+    "readme": (700, 12, 1100, 24),
     "config-readme": (750, 24, 750, 24),
     "project-readme": (900, 40, 900, 40),
     "exempt": (None, None, None, None),

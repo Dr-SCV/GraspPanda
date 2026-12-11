@@ -24,4 +24,3 @@ repos:
         exclude: ^mkdocs\.yml$
       - id: check-added-large-files
         args: [--maxkb=500]
-        exclude: ^(resources/hero-swap\.webp|docs/assets/hero-swap\.mp4)$

@@ -45,7 +45,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 - Column definitions: [Table columns](index.md#table-columns)
 - Scripts: [`reproductions/parallel_jaw`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw)
 - Requirements and commands: [Running a reproduction](run.md)
-- Results of the library methods and of the official implementations: [GraspNet-1Billion](../benchmarks/graspnet1b.md)
+- Results of the library methods and of the official implementations: [Leaderboard](../benchmarks/graspnet1b.md)
 
 ## Contact-GraspNet (GraspClutter6D port) {#contact-graspnet-gc6d}
 

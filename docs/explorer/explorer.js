@@ -289,7 +289,7 @@
     none: "none",
   };
 
-  /* How a mark of the logic is drawn: tone (its colour), label, icon, and whether it is the
+  /* How a mark of the logic is drawn: tone (its color), label, icon, and whether it is the
    * answer of the contract check (an outline, never filled). */
   function status(badge, cell) {
     var kind = badge.kind;

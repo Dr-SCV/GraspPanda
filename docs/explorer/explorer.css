@@ -1,11 +1,12 @@
 /* The explorer. Every color is a token on .gpx (light, the dark scheme of the
    documentation site, and the dark mode of the live page); the rest of this file uses the
-   tokens only. The values are those of docs/stylesheets/extra.css: casing white or deep
-   graphite, graphite text, the light blue of a robot arm's status light as the one accent
-   (a deeper blue of the same hue for text in light mode), and status colors for results
-   only. Sizes are pixels, because the documentation site and the live page have different
-   root font sizes. The type scale is that of the site: 16 px body, 14 px small, 13 px
-   compact (this tool is a dense data view) and 24 px for the heading of the notes. */
+   tokens only. The values are those of docs/stylesheets/extra.css: white or #0e1116 pages
+   with slate surfaces, ink text, slate blue as the one accent (#3a5d84 with white text on
+   light pages, #8cb0d8 with dark text on dark pages), and status colors for results only.
+   Text is Archivo, code JetBrains Mono. Sizes are pixels, because the documentation site
+   and the live page have different root font sizes. The type scale is that of the site:
+   16 px body, 14 px small, 13 px compact (this tool is a dense data view) and 24 px for the
+   heading of the notes. */
 
 /* ------------------------------------------------------------------------- tokens */
 
@@ -13,137 +14,139 @@
 .gx-standalone {
   --gx-bg: #ffffff;
   --gx-pop-bg: #ffffff;
-  --gx-surface: #f0f2f5;
-  --gx-surface-2: #e6e9ee;
+  --gx-surface: #f3f6f9;
+  --gx-surface-2: #e9edf2;
   --gx-border: #e4e8ed;
-  --gx-border-strong: #d5dae1;
-  --gx-text: #1c2228;
-  --gx-text-2: #5a6470;
-  --gx-text-3: #66717d;
-  --gx-accent: #7cc4f5;
-  --gx-accent-hover: #62b4ee;
-  --gx-accent-weak: #dcecfa;
-  --gx-accent-tint: #eef6fd;
-  --gx-accent-text: #1867a9;
-  --gx-on-accent: #1c2228;
-  --gx-btn: #7cc4f5;
-  --gx-btn-hover: #62b4ee;
-  --gx-on-btn: #1c2228;
-  --gx-focus: #3d94d6;
-  --gx-code-bg: #eceff3;
+  --gx-border-strong: #d4dae1;
+  --gx-text: #191e27;
+  --gx-text-2: #5a6472;
+  --gx-text-3: #606a77;       /* 5.1:1 on the surface */
+  --gx-accent: #3a5d84;
+  --gx-accent-hover: #2d4f74;
+  --gx-accent-weak: #d0e0f2;
+  --gx-accent-tint: #e7eff9;
+  --gx-accent-text: #3a5d84;
+  --gx-on-accent: #ffffff;
+  --gx-on-status: #ffffff;
+  --gx-btn: #3a5d84;
+  --gx-btn-hover: #2d4f74;
+  --gx-on-btn: #ffffff;
+  --gx-focus: #3a5d84;
+  --gx-code-bg: #edf0f6;
   --gx-ok: #1d6b3a;
   --gx-ok-bg: #e3f2e8;
-  --gx-empty: #5a6470;
-  --gx-empty-bg: #e6e9ee;
+  --gx-empty: #5a6472;
+  --gx-empty-bg: #e9edf2;
   --gx-unstable: #7a4e00;
   --gx-unstable-bg: #fbf0d9;
   --gx-refused: #a3262e;
   --gx-refused-bg: #fbe8e8;
   --gx-fails: #6a3f9e;
   --gx-fails-bg: #f2ecfa;
-  --gx-none: #66717d;
+  --gx-none: #606a77;
   --gx-none-bg: transparent;
-  --gx-term-bg: #16191d;
-  --gx-term-text: #e6e9ec;
-  --gx-term-muted: #9ba4ae;
-  --gx-term-hover: rgba(230, 233, 236, 0.1);
+  --gx-term-bg: #181e25;
+  --gx-term-text: #e4e8ed;
+  --gx-term-muted: #a4adb9;
+  --gx-term-hover: rgba(228, 232, 237, 0.1);
   --gx-term-ok: #7dd3a0;
-  --gx-tip-bg: #1c2228;
-  --gx-tip-text: #f0f2f5;
-  --gx-tip-muted: #b8c0c9;
+  --gx-tip-bg: #191e27;
+  --gx-tip-text: #f3f6f9;
+  --gx-tip-muted: #b6bfc9;
   --gx-tip-code: rgba(255, 255, 255, 0.14);
-  --gx-shadow-pop: 0 12px 32px -8px rgba(16, 20, 24, 0.22), 0 2px 6px rgba(16, 20, 24, 0.06);
-  --gx-shadow-thumb: 0 1px 2px rgba(16, 20, 24, 0.1), 0 0 0 1px rgba(16, 20, 24, 0.06);
-  --gx-scrim: rgba(16, 20, 24, 0.36);
-  --gx-font: var(--md-text-font-family, "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+  --gx-shadow-pop: 0 12px 32px -8px rgba(25, 30, 39, 0.22), 0 2px 6px rgba(25, 30, 39, 0.06);
+  --gx-shadow-thumb: 0 1px 2px rgba(25, 30, 39, 0.1), 0 0 0 1px rgba(25, 30, 39, 0.06);
+  --gx-scrim: rgba(25, 30, 39, 0.36);
+  --gx-font: var(--md-text-font-family, "Archivo", "JetBrains Mono", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
   --gx-mono: var(--md-code-font-family, "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
   --gx-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 [data-md-color-scheme="slate"] .gpx {
-  --gx-bg: var(--md-default-bg-color, #16191d);
-  --gx-pop-bg: #1e2227;
-  --gx-surface: rgba(230, 233, 236, 0.04);
-  --gx-surface-2: rgba(230, 233, 236, 0.07);
-  --gx-border: rgba(230, 233, 236, 0.1);
-  --gx-border-strong: rgba(230, 233, 236, 0.16);
-  --gx-text: #e6e9ec;
-  --gx-text-2: #9ba4ae;
-  --gx-text-3: #848e99;
-  --gx-accent: #7cc4f5;
-  --gx-accent-hover: #a8d8fa;
-  --gx-accent-weak: rgba(124, 196, 245, 0.16);
-  --gx-accent-tint: rgba(124, 196, 245, 0.08);
-  --gx-accent-text: #a8d8fa;
-  --gx-on-accent: #16191d;
-  --gx-btn: #7cc4f5;
-  --gx-btn-hover: #a8d8fa;
-  --gx-on-btn: #16191d;
-  --gx-focus: #7cc4f5;
-  --gx-code-bg: rgba(155, 164, 174, 0.18);
+  --gx-bg: var(--md-default-bg-color, #0e1116);
+  --gx-pop-bg: #181e25;
+  --gx-surface: rgba(228, 232, 237, 0.04);
+  --gx-surface-2: rgba(228, 232, 237, 0.07);
+  --gx-border: rgba(228, 232, 237, 0.1);
+  --gx-border-strong: rgba(228, 232, 237, 0.16);
+  --gx-text: #e4e8ed;
+  --gx-text-2: #a4adb9;
+  --gx-text-3: #8a939f;       /* 5.4:1 on the popover */
+  --gx-accent: #8cb0d8;
+  --gx-accent-hover: #a2c1e4;
+  --gx-accent-weak: rgba(140, 176, 216, 0.28);
+  --gx-accent-tint: rgba(140, 176, 216, 0.14);
+  --gx-accent-text: #8cb0d8;
+  --gx-on-accent: #0e1116;
+  --gx-on-status: #0e1116;
+  --gx-btn: #8cb0d8;
+  --gx-btn-hover: #a2c1e4;
+  --gx-on-btn: #0e1116;
+  --gx-focus: #8cb0d8;
+  --gx-code-bg: rgba(164, 173, 185, 0.16);
   --gx-ok: #7dd3a0;
   --gx-ok-bg: rgba(125, 211, 160, 0.14);
-  --gx-empty: #9ba4ae;
-  --gx-empty-bg: rgba(155, 164, 174, 0.15);
+  --gx-empty: #a4adb9;
+  --gx-empty-bg: rgba(164, 173, 185, 0.15);
   --gx-unstable: #e7b85a;
   --gx-unstable-bg: rgba(231, 184, 90, 0.14);
   --gx-refused: #f2958f;
   --gx-refused-bg: rgba(242, 149, 143, 0.14);
   --gx-fails: #c3a6f0;
   --gx-fails-bg: rgba(195, 166, 240, 0.14);
-  --gx-none: #848e99;
-  --gx-term-bg: #1e2227;  /* a step above the card, which is the page color */
-  --gx-term-hover: rgba(230, 233, 236, 0.1);
-  --gx-tip-bg: #353b43;
-  --gx-tip-text: #f0f2f5;
-  --gx-tip-muted: #b8c0c9;
-  --gx-shadow-pop: 0 16px 36px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(230, 233, 236, 0.06);
-  --gx-shadow-thumb: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(230, 233, 236, 0.1);
+  --gx-none: #8a939f;
+  --gx-term-bg: #181e25;  /* a step above the card, which is the page color */
+  --gx-term-hover: rgba(228, 232, 237, 0.1);
+  --gx-tip-bg: #30363e;
+  --gx-tip-text: #f3f6f9;
+  --gx-tip-muted: #c4cbd4;
+  --gx-shadow-pop: 0 16px 36px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(228, 232, 237, 0.06);
+  --gx-shadow-thumb: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(228, 232, 237, 0.1);
   --gx-scrim: rgba(0, 0, 0, 0.55);
 }
 
 @media (prefers-color-scheme: dark) {
-  .gx-appbar .gx-ear { stroke: var(--gx-text-2); stroke-width: 10px; }
   .gx-standalone,
   .gx-standalone .gpx {
-    --gx-bg: #16191d;
-    --gx-pop-bg: #1e2227;
-    --gx-surface: rgba(230, 233, 236, 0.04);
-    --gx-surface-2: rgba(230, 233, 236, 0.07);
-    --gx-border: rgba(230, 233, 236, 0.1);
-    --gx-border-strong: rgba(230, 233, 236, 0.16);
-    --gx-text: #e6e9ec;
-    --gx-text-2: #9ba4ae;
-    --gx-text-3: #848e99;
-    --gx-accent: #7cc4f5;
-    --gx-accent-hover: #a8d8fa;
-    --gx-accent-weak: rgba(124, 196, 245, 0.16);
-    --gx-accent-tint: rgba(124, 196, 245, 0.08);
-    --gx-accent-text: #a8d8fa;
-    --gx-on-accent: #16191d;
-    --gx-btn: #7cc4f5;
-    --gx-btn-hover: #a8d8fa;
-    --gx-on-btn: #16191d;
-    --gx-focus: #7cc4f5;
-    --gx-code-bg: rgba(155, 164, 174, 0.18);
+    --gx-bg: #0e1116;
+    --gx-pop-bg: #181e25;
+    --gx-surface: rgba(228, 232, 237, 0.04);
+    --gx-surface-2: rgba(228, 232, 237, 0.07);
+    --gx-border: rgba(228, 232, 237, 0.1);
+    --gx-border-strong: rgba(228, 232, 237, 0.16);
+    --gx-text: #e4e8ed;
+    --gx-text-2: #a4adb9;
+    --gx-text-3: #8a939f;
+    --gx-accent: #8cb0d8;
+    --gx-accent-hover: #a2c1e4;
+    --gx-accent-weak: rgba(140, 176, 216, 0.28);
+    --gx-accent-tint: rgba(140, 176, 216, 0.14);
+    --gx-accent-text: #8cb0d8;
+    --gx-on-accent: #0e1116;
+    --gx-on-status: #0e1116;
+    --gx-btn: #8cb0d8;
+    --gx-btn-hover: #a2c1e4;
+    --gx-on-btn: #0e1116;
+    --gx-focus: #8cb0d8;
+    --gx-code-bg: rgba(164, 173, 185, 0.16);
     --gx-ok: #7dd3a0;
     --gx-ok-bg: rgba(125, 211, 160, 0.14);
-    --gx-empty: #9ba4ae;
-    --gx-empty-bg: rgba(155, 164, 174, 0.15);
+    --gx-empty: #a4adb9;
+    --gx-empty-bg: rgba(164, 173, 185, 0.15);
     --gx-unstable: #e7b85a;
     --gx-unstable-bg: rgba(231, 184, 90, 0.14);
     --gx-refused: #f2958f;
     --gx-refused-bg: rgba(242, 149, 143, 0.14);
     --gx-fails: #c3a6f0;
     --gx-fails-bg: rgba(195, 166, 240, 0.14);
-    --gx-none: #848e99;
-    --gx-term-bg: #1e2227;  /* a step above the card, which is the page color */
-    --gx-term-hover: rgba(230, 233, 236, 0.1);
-    --gx-tip-bg: #353b43;
-    --gx-tip-text: #f0f2f5;
-    --gx-tip-muted: #b8c0c9;
-    --gx-shadow-pop: 0 16px 36px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(230, 233, 236, 0.06);
-    --gx-shadow-thumb: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(230, 233, 236, 0.1);
+    --gx-none: #8a939f;
+    --gx-term-bg: #181e25;  /* a step above the card, which is the page color */
+    --gx-term-hover: rgba(228, 232, 237, 0.1);
+    --gx-tip-bg: #30363e;
+    --gx-tip-text: #f3f6f9;
+    --gx-tip-muted: #c4cbd4;
+    --gx-shadow-pop: 0 16px 36px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(228, 232, 237, 0.06);
+    --gx-shadow-thumb: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(228, 232, 237, 0.1);
     --gx-scrim: rgba(0, 0, 0, 0.55);
   }
 }
@@ -166,8 +169,7 @@
   -webkit-font-smoothing: antialiased;
   scroll-margin-top: 4rem;
 }
-/* Figures line up where they stand in a column. Not on running text: the tabular figures
-   of Inter come with tabular hyphens, points and spaces. */
+/* Figures line up where they stand in a column. */
 .gpx :is(.gx-frac, .gx-sec-count, .gx-slotnav-count, .gx-num, .gx-stat-value, .gx-step-n, .gx-run-time) {
   font-variant-numeric: tabular-nums;
 }
@@ -913,7 +915,7 @@
 .gpx .gx-gcard:hover {
   border-color: var(--gx-border-strong);
   background: var(--gx-surface);
-  box-shadow: 0 6px 16px -10px rgba(16, 20, 24, 0.35);
+  box-shadow: 0 6px 16px -10px rgba(25, 30, 39, 0.35);
   transform: translateY(-1px);
 }
 [data-md-color-scheme="slate"] .gpx .gx-gcard:hover { box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.6); }
@@ -1926,8 +1928,8 @@
   border: 1.5px dashed var(--gx-border-strong);
   color: var(--gx-text-2);
 }
-.gx-run-stages .is-done .gx-run-dot { border: 0; background: var(--gx-ok); color: var(--gx-on-accent); }
-.gx-run-stages .is-failed .gx-run-dot { border: 0; background: var(--gx-refused); color: var(--gx-on-accent); }
+.gx-run-stages .is-done .gx-run-dot { border: 0; background: var(--gx-ok); color: var(--gx-on-status); }
+.gx-run-stages .is-failed .gx-run-dot { border: 0; background: var(--gx-refused); color: var(--gx-on-status); }
 .gx-run-stages .is-running .gx-run-dot { border-style: solid; border-color: transparent; }
 .gx-run-stages .is-waiting { color: var(--gx-text-2); }
 .gx-run-time { font-size: 13px; color: var(--gx-text-2); }

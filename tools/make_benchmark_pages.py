@@ -1,4 +1,4 @@
-"""Generate the GraspNet-1Billion page of the documentation.
+"""Generate the leaderboard page of the documentation.
 
 ``docs/benchmarks/graspnet1b.md`` lists every result on GraspNet-1Billion (one table per
 camera) and on GraspClutter6D:
@@ -10,9 +10,24 @@ camera) and on GraspClutter6D:
   GraspNet-1Billion (``tools/make_reproduction_pages.py``): one row per entry and setting group
   (:func:`entry_lines`).
 
-Rows are sorted by method name. Within a method, the library rows come first.
-``tools/make_readme.py`` takes the official rows of its GraspNet-1Billion table from
-:func:`official_lines`.
+Each table has a leaderboard (:func:`leaderboard`): one row per method; rows whose setting
+differs from the default follow, unranked. The page shows one table at a time, chosen by
+three tabs, and ranks its leaderboard by the split chosen in a segmented control. A second
+control switches the values between measured AP and measured minus reported AP. A fold under
+the leaderboard holds every row of the table, the methods in the order of the leaderboard and
+the library rows first within a method. ``tools/make_leaderboard_figure.py`` draws the
+RealSense leaderboard for the README and the home page.
+
+The page is raw HTML with two renderings of each leaderboard:
+
+* static lists, one per table, switched by the radio inputs of the controls through
+  ``:has()`` in ``docs/stylesheets/lb.css``. They rank by the chosen split with CSS ``order``
+  and show the differences in the second state. A reader without JavaScript gets these.
+* a JSON copy of the same rows (``script.lb-data``), from which ``docs/javascripts/lb.js``
+  builds one animated list keyed by method.
+
+MkDocs does not rewrite links inside raw HTML, so the links of the page are the URLs of the
+built site, relative to ``benchmarks/graspnet1b/`` (:func:`url`).
 
     python -m tools.make_benchmark_pages           # write the page
     python -m tools.make_benchmark_pages --check   # exit 1 if the page is stale
@@ -23,10 +38,14 @@ Rows are sorted by method name. Within a method, the library rows come first.
 from __future__ import annotations
 
 import argparse
+import functools
+import html
 import importlib.util
+import json
 import re
 import sys
 from dataclasses import dataclass, field
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -48,17 +67,25 @@ DATASETS = ("GraspNet-1Billion", "GraspClutter6D")
 #: Values of a row: the test splits of GraspNet-1Billion, the metrics of GraspClutter6D.
 SPLITS = ("seen", "similar", "novel")
 METRICS = ("AP", "AP0.8", "AP0.4")
-HEADERS = [
-    "Method",
-    "Venue",
+#: Columns of All results.
+RESULT_HEADERS = [
+    "Method and setting",
     "Implementation",
     "Weights",
     "Collision filter",
-    "Setting",
     "Reported",
     "Measured",
     "Source",
 ]
+#: Table → the headers of the values of its leaderboard.
+LABELS = {
+    "realsense": ("Seen", "Similar", "Novel"),
+    "kinect": ("Seen", "Similar", "Novel"),
+    "graspclutter6d": ("AP", "AP0.8", "AP0.4"),
+}
+#: Mark of a leaderboard row whose input or protocol differs from the default.
+SETTING_MARK = "‡"
+NOT_RANKED = "The setting of each row differs from the default."
 LIBRARY, OFFICIAL = "GraspPanda", "official"
 NOT_STATED = "not stated"
 WEIGHTS = {"author-ckpt": "released", "reproduced": "retrained"}
@@ -448,46 +475,180 @@ def official_lines() -> list[Line]:
     ]
 
 
-def lines() -> list[Line]:
-    """Every row of the page, sorted by method name, library rows first within a method."""
-    found = [*library_lines(), *official_lines()]
-    order = {id(line): index for index, line in enumerate(found)}
-    return sorted(found, key=lambda line: (line.name.casefold(), not line.library, order[id(line)]))
+def all_lines() -> tuple[Line, ...]:
+    """Every row of every table, library rows first, unsorted."""
+    if not _CACHE:
+        _CACHE.append((*library_lines(), *official_lines()))
+    return _CACHE[0]
 
 
-# ------------------------------------------------------------------------- page
+_CACHE: list[tuple[Line, ...]] = []
 
 
-def values_cell(values: tuple[str, ...]) -> str:
-    """``a / b / c`` on one line, or a dash if every value is absent."""
+# ------------------------------------------------------------------------- leaderboard
+
+
+def choose_official(found: list[Line]) -> Line | None:
+    """The row of a method with an official implementation among its official rows of one
+    table.
+
+    Rows with a reported value on each split come first. Among them, or among all rows if
+    none has one, the row is the first measured row with released weights, AP on the three
+    splits and no setting of the splits; without one, it is the first measured row with AP on
+    the three splits. A method without such a row has none.
+    """
     dash = pages().DASH
-    if all(value == dash for value in values):
-        return dash
-    shown = " / ".join(values)
-    return f'<span class="gp-nowrap">{shown}</span>' if len(values) > 1 else shown
-
-
-def cells(line: Line) -> list[str]:
-    """Markdown cells of a row, with links relative to ``docs/benchmarks/``."""
-    helpers = pages()
-    method = f"[{helpers.text(line.method, table=True)}](../{line.link})"
-    measured = (
-        values_cell(line.measured)
-        if line.status == "measured"
-        else helpers.status_cell(line.status, site=True)
-    )
-    label, url = line.source
-    return [
-        method,
-        helpers.short_cell(helpers.text(line.venue, table=True), True),
-        line.implementation,
-        line.weights,
-        helpers.short_cell(helpers.text(line.collision_filter, table=True), True),
-        helpers.text(line.setting, table=True) if line.setting else helpers.DASH,
-        values_cell(line.reported),
-        measured,
-        f"[{label}]({url})",
+    measured = [line for line in found if not line.library and line.metric == "AP" and line.triple]
+    comparable = [
+        line for line in measured if len(line.reported) == 3 and dash not in line.reported
     ]
+    found = comparable or measured
+    standard = [line for line in found if line.weights == "released" and not line.split_setting]
+    return (standard or found or [None])[0]
+
+
+def choose_library(found: list[Line]) -> Line | None:
+    """The row of a library method among its library rows of one table: a measured row with
+    a value on each split, retrained if one is, with a reported value if one has, the
+    collision filter off if one has it off."""
+    dash = pages().DASH
+    measured = [line for line in found if line.implementation == LIBRARY and line.triple]
+    retrained = [line for line in measured if line.weights == "retrained"] or measured
+    comparable = [line for line in retrained if dash not in line.reported] or retrained
+    off = [line for line in comparable if line.collision_filter == "off"]
+    return (off or comparable or [None])[0]
+
+
+def leaderboard(table: str) -> list[Line]:
+    """One row per method of a table: the row of :func:`choose_official`, or for a method
+    without one the row of :func:`choose_library`. Rows in the default setting come first,
+    then rows with a setting of their own (not ranked); each group is sorted by the first
+    measured value (AP on test seen, or AP on GraspClutter6D), highest first."""
+    methods: dict[str, list[Line]] = {}
+    for line in all_lines():
+        if line.table == table:
+            methods.setdefault(line.name, []).append(line)
+    found = [
+        row
+        for rows in methods.values()
+        if (row := choose_official(rows) or choose_library(rows)) is not None
+    ]
+    return sorted(
+        found,
+        key=lambda line: (bool(line.setting), -float(line.measured[0]), line.name.casefold()),
+    )
+
+
+def lines() -> list[Line]:
+    """Every row of the page in page order: table by table, the methods in the order of the
+    leaderboard and then by name, the library rows first within a method."""
+    found = all_lines()
+    order = {id(line): index for index, line in enumerate(found)}
+    out: list[Line] = []
+    for table in TABLES:
+        rank = {line.name: index for index, line in enumerate(leaderboard(table))}
+        out += sorted(
+            (line for line in found if line.table == table),
+            key=lambda line: (
+                rank.get(line.name, len(rank)),
+                line.name.casefold(),
+                not line.library,
+                order[id(line)],
+            ),
+        )
+    return out
+
+
+# ------------------------------------------------------------------------- page texts
+
+INTRO = (
+    "Measured AP (%) of the library models and of the official implementations of published "
+    "methods on GraspNet-1Billion and GraspClutter6D."
+)
+#: Minus sign of a difference (U+2212).
+MINUS = "\u2212"
+#: In the first state of the value switch every bar spans 0 to ``SCALE`` AP; in the second a
+#: bar spans ``SPAN`` AP either side of the reported value.
+SCALE, SPAN = 80, 10
+#: Table → the label of its tab, in two parts: the dataset and the camera.
+TAB = {
+    "realsense": ("GraspNet-1Billion", "RealSense"),
+    "kinect": ("GraspNet-1Billion", "Kinect"),
+    "graspclutter6d": ("GraspClutter6D", "RealSense D435"),
+}
+#: Family of a table → the buttons of the ranking split.
+SPLIT_BUTTONS = {
+    "g1b": ("Test seen", "Test similar", "Test novel"),
+    "gc6d": ("AP", "AP0.8", "AP0.4"),
+}
+#: Family of a table → the ranking part of the caption, per split.
+RANKED = {
+    "g1b": (
+        "Ranked by measured AP on test seen.",
+        "Ranked by measured AP on test similar.",
+        "Ranked by measured AP on test novel.",
+    ),
+    "gc6d": ("Ranked by measured AP.", "Ranked by measured AP0.8.", "Ranked by measured AP0.4."),
+}
+#: Table → the scope part of the caption.
+SCOPE = {
+    "realsense": "GraspNet-1Billion, RealSense camera.",
+    "kinect": "GraspNet-1Billion, Kinect camera.",
+    "graspclutter6d": "GraspClutter6D test split, RealSense D435. The library models are trained "
+    "on GraspNet-1Billion, RealSense.",
+}
+#: State of the value switch → the first part of the caption.
+VALUES = {
+    "measured": f"Measured AP (%). Bars span 0 to {SCALE} AP.",
+    "compare": f"Measured minus reported AP (%). Bars span ±{SPAN} AP around the reported value.",
+}
+#: Columns of All results → their definition, in Markdown.
+DEFINITIONS = [
+    (
+        "Setting",
+        "The input, weights, protocol, frames, metric or evaluator of the row where they differ "
+        "from the default. The default is the captured input of the camera of the table, weights "
+        "for that camera, every frame of the complete test split, AP and the evaluator of "
+        "GraspPanda. A row with one value names its aggregate.",
+    ),
+    (
+        "Implementation",
+        "`GraspPanda` is a model of the library, evaluated with `grasppanda test`. `official` is "
+        "the official implementation, run by the `run.sh` of its folder under `reproductions/`.",
+    ),
+    (
+        "Weights",
+        "`released` are the weights published with the method. `retrained` are weights trained "
+        "with the config of the library or with the `train` stage of `run.sh`. `none` means the "
+        "method has no weights or none are released.",
+    ),
+    (
+        "Collision filter",
+        "`off` is the output of the model. `on` is the output after the collision filter. "
+        "`not stated` marks a value whose source does not state the setting. Any other value "
+        "names the filter of the row.",
+    ),
+    ("Reported", "Value from the paper or from the README of the official implementation."),
+    (
+        "Measured",
+        "Value measured with the implementation of the row. `pending` marks a run that has not "
+        "finished. `unavailable` marks a value whose required file, weight or tool is not "
+        "publicly released.",
+    ),
+    (
+        "Source",
+        "`record` is the result record of the measured value. `metafile` is the metafile row of "
+        "a reported value. `results.json` holds the results of a reproduction.",
+    ),
+]
+#: Related pages, relative to ``docs/``.
+RELATED = [
+    ("Model zoo", "model_zoo.md"),
+    ("Library methods", "methods/index.md"),
+    ("Parallel-jaw grasp detection in clutter", "reproductions/parallel_jaw.md"),
+    ("Running a reproduction", "reproductions/run.md"),
+    ("Cross-dataset evaluation", "user_guides/cross_dataset.md"),
+]
 
 
 def names(found: list[str]) -> str:
@@ -496,8 +657,8 @@ def names(found: list[str]) -> str:
 
 
 def notes() -> list[str]:
-    """Notes of the page: the evaluators of the library rows and of the official rows, and
-    the input of the library rows."""
+    """Notes of the page, in Markdown with links relative to ``docs/``: the evaluators of the
+    library rows and of the official rows, and the input of the library rows."""
     evaluators: dict[str, dict[str, None]] = {}
     inputs: dict[str, dict[str, None]] = {}
     for meta in load_metafiles():
@@ -512,106 +673,455 @@ def notes() -> list[str]:
                     inputs.setdefault(key, {})[meta.method] = None
     listed = [f"{dataset} with {names(list(found))}" for dataset, found in evaluators.items()]
     found = [
-        "- Library rows are evaluated with `grasppanda test` on every frame of the test split, "
+        "Library rows are evaluated with `grasppanda test` on every frame of the test split, "
         f"{names(listed)}. Each measured value has a result record.",
     ]
     for key, methods in inputs.items():
         if key not in GT_ASSISTED:
             raise SystemExit(f"gt_assisted: {key!r} has no text in GT_ASSISTED")
         found.append(
-            f"- The library rows of {names(list(methods))} {GT_ASSISTED[key]} "
-            f"(`gt_assisted: {key}`)."
+            f"The library rows of {names(list(methods))} {GT_ASSISTED[key]} (`gt_assisted: {key}`)."
         )
     found += [
-        "- Official rows are evaluated with the evaluator named in their `results.json`. It is "
-        "the evaluator of GraspPanda unless the Setting names another.",
-        "- The section of each official row on "
-        "[Parallel-jaw grasp detection in clutter](../reproductions/parallel_jaw.md) gives its "
+        "Official rows are evaluated with the evaluator named in their `results.json`. It is "
+        "the evaluator of GraspPanda unless the setting of the row names another.",
+        "The section of each official row on "
+        "[Parallel-jaw grasp detection in clutter](reproductions/parallel_jaw.md) gives its "
         "benchmark, its differences from the paper, and AP0.8 and AP0.4.",
     ]
     return found
 
 
-INTRO = (
-    "AP (%) of the library methods and of the official implementations of published methods on "
-    "GraspNet-1Billion and GraspClutter6D, one row per result."
-)
-COLUMNS = [
-    "- **Implementation**: `GraspPanda` is a model of the library, evaluated with "
-    "`grasppanda test`. `official` is the official implementation, run by the `run.sh` of its "
-    "folder under `reproductions/`.",
-    "- **Weights**: `released` are the weights published with the method. `retrained` are "
-    "weights trained with the config of the library or with the `train` stage of `run.sh`. "
-    "`none`: the method has no weights, or none are released.",
-    "- **Collision filter**: `off` is the output of the model. `on` is the output after the "
-    "collision filter. `not stated` marks a value whose source does not state the setting. "
-    "Another text names the filter of the row.",
-    "- **Setting**: input, protocol, frames, metric or evaluator of the row where they differ "
-    "from the default. The default is every frame of the complete test split, AP and the "
-    "evaluator of GraspPanda. `—` marks the default.",
-    "- **Reported**: value from the paper or from the README of the official implementation.",
-    "- **Measured**: value measured with the implementation of the row. `pending`: the run has "
-    "not finished. `unavailable`: a required file, weight or tool is not publicly released.",
-    "- **Source**: `record` is the result record of the measured value. `metafile` is the "
-    "metafile row of a reported value. `results.json` holds the results of a reproduction.",
-]
-#: Table → the sentence above it.
-CAPTIONS = {
-    "realsense": "AP on test seen / test similar / test novel, RealSense camera. A row with one "
-    "value names its aggregate in Setting.",
-    "kinect": "AP on test seen / test similar / test novel, Kinect camera.",
-    "graspclutter6d": "AP / AP0.8 / AP0.4 on the test split of GraspClutter6D, RealSense D435. "
-    "The library rows evaluate models trained on GraspNet-1Billion, RealSense.",
-}
-RELATED = [
-    "- [Model zoo](../model_zoo.md)",
-    "- [Library methods](../methods/index.md)",
-    "- [Parallel-jaw grasp detection in clutter](../reproductions/parallel_jaw.md)",
-    "- [Running a reproduction](../reproductions/run.md)",
-    "- [Cross-dataset evaluation](../user_guides/cross_dataset.md)",
-]
+# ------------------------------------------------------------------------- page data
+
+
+def variant(line: Line) -> str:
+    """The label of an official row without the method name (``GraRe on RNGNet`` → ``on
+    RNGNet``), or ``""`` when the label is the method name."""
+    if line.method == line.name:
+        return ""
+    rest = line.method[len(line.name) :] if line.method.startswith(line.name) else line.method
+    return rest.strip(" ,·")
+
+
+def ranks(leaders: list[Line]) -> list[int | None]:
+    """The rank of each row of a leaderboard: 1, 2, ... for rows in the default setting and
+    ``None`` for rows with a setting of their own."""
+    found: list[int | None] = []
+    for line in leaders:
+        found.append(None if line.setting else len([rank for rank in found if rank]) + 1)
+    return found
+
+
+def url(link: str) -> str:
+    """The URL of a page of ``docs/`` (``methods/gsnet.md#x``), relative to the built page
+    ``benchmarks/graspnet1b/``."""
+    path, _, anchor = link.partition("#")
+    path = re.sub(r"(?:^|(?<=/))index\.md$", "", path)
+    path = re.sub(r"\.md$", "/", path)
+    return "../../" + path + (f"#{anchor}" if anchor else "")
+
+
+def esc(text: str) -> str:
+    """HTML of a plain text with ``code`` spans in backticks."""
+    out = []
+    for index, part in enumerate(re.split(r"`([^`]*)`", text)):
+        out.append(f"<code>{html.escape(part)}</code>" if index % 2 else html.escape(part))
+    return "".join(out)
+
+
+def inline(text: str) -> str:
+    """HTML of a Markdown line: ``code``, ``**bold**`` and links to pages of ``docs/``."""
+    out, last = [], 0
+    for found in re.finditer(r"\[([^\]]+)\]\(([^)]+)\)", text):
+        out.append(esc(text[last : found.start()]))
+        target = found.group(2)
+        href = target if target.startswith("http") else url(target)
+        out.append(f'<a href="{href}">{esc(found.group(1))}</a>')
+        last = found.end()
+    out.append(esc(text[last:]))
+    return re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", "".join(out))
+
+
+def sentence(text: str) -> str:
+    return text[:1].upper() + text[1:]
+
+
+def slug(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", name.casefold()).strip("-")
+
+
+def difference(measured: str, reported: str) -> str:
+    """Measured minus reported with two decimals and a typographic minus, ``0.00`` for no
+    difference, or a dash if either value is absent. Computed exactly from the two texts."""
+    dash = pages().DASH
+    if dash in (measured, reported):
+        return dash
+    value = (Decimal(measured) - Decimal(reported)).quantize(Decimal("0.01"))
+    if value == 0:
+        return "0.00"
+    return ("+" if value > 0 else MINUS) + f"{abs(value):.2f}"
+
+
+def fraction(value: str) -> float:
+    """Position of a value on a bar of the first state, 0 to 1."""
+    return round(min(float(value), SCALE) / SCALE, 5)
+
+
+@functools.cache
+def boards() -> dict[str, dict[str, Any]]:
+    """Table → its leaderboard rows and the groups of All results, as the page shows them.
+
+    A row holds per split its measured value, reported value and difference, its rank and
+    its place in the list: rows in the default setting first, then the header of the rows
+    that are not ranked, then those rows, each group by the measured value of the split,
+    highest first."""
+    dash = pages().DASH
+    found = lines()
+    tables = {}
+    for key in TABLES:
+        leaders = leaderboard(key)
+        rows = []
+        for rank, line in zip(ranks(leaders), leaders):
+            reported = list(line.reported) if any(v != dash for v in line.reported) else None
+            differences = None
+            if reported:
+                differences = [difference(m, r) for m, r in zip(line.measured, reported)]
+            rows.append(
+                {
+                    "id": slug(line.name),
+                    "name": line.name,
+                    "href": url(line.link),
+                    "venue": line.venue,
+                    "why": esc(sentence(line.setting)) if line.setting else "",
+                    "m": list(line.measured),
+                    "r": reported,
+                    "d": differences,
+                    "ranked": rank is not None,
+                    "rank": [None] * 3,
+                    "order": [0] * 3,
+                }
+            )
+        for split in range(3):
+
+            def by_value(row: dict[str, Any], split: int = split) -> tuple[float, str]:
+                return -float(row["m"][split]), row["name"].casefold()
+
+            ranked = sorted((row for row in rows if row["ranked"]), key=by_value)
+            other = sorted((row for row in rows if not row["ranked"]), key=by_value)
+            for place, row in enumerate(ranked):
+                row["rank"][split] = place + 1
+            for place, row in enumerate([*ranked, None, *other]):  # None: the group header
+                if row is not None:
+                    row["order"][split] = place + 1
+        groups: list[dict[str, Any]] = []
+        seen: dict[str, dict[str, Any]] = {}
+        for line in (line for line in found if line.table == key):
+            if line.link not in seen:
+                seen[line.link] = {
+                    "name": line.name,
+                    "href": url(line.link),
+                    "venue": line.venue,
+                    "rows": [],
+                }
+                groups.append(seen[line.link])
+            seen[line.link]["rows"].append(line)
+        family = "gc6d" if key == "graspclutter6d" else "g1b"
+        tables[key] = {
+            "key": key,
+            "family": family,
+            "labels": list(LABELS[key]),
+            "rows": rows,
+            "groups": groups,
+            "group_at": sum(row["ranked"] for row in rows) + 1,
+        }
+    return tables
+
+
+# ------------------------------------------------------------------------- page HTML
+
+
+def bar(measured: str, reported: str | None) -> str:
+    """Bar of a value: track, measured fill (gray, and ink on the ranking split), the
+    difference to the reported value (below and above) and the reported tick."""
+    style = f"--m:{fraction(measured)}"
+    tick = ""
+    if reported and reported != pages().DASH:
+        style += f";--r:{fraction(reported)}"
+        tick = '<i class="lb-tick"></i>'
+    return (
+        f'<span class="lb-bar" aria-hidden="true" style="{style}">'
+        '<i class="lb-fill"></i><i class="lb-fill lb-fill--ink"></i>'
+        '<i class="lb-gap lb-gap--neg"></i><i class="lb-gap lb-gap--pos"></i>'
+        f"{tick}</span>"
+    )
+
+
+def static_cell(row: dict[str, Any], split: int) -> str:
+    """A value of a static row: the reported value, the measured value and the difference
+    (the second state shows the first and the third), and the bar."""
+    dash = pages().DASH
+    measured = row["m"][split]
+    reported = row["r"][split] if row["r"] else None
+    diff = row["d"][split] if row["d"] else dash
+    sign = {"+": "lb-pos", MINUS: "lb-neg"}.get(diff[:1], "")
+    shown = f'<span class="lb-rep">{reported}</span>' if reported and reported != dash else ""
+    return (
+        f'<span class="lb-cell {sign}" role="cell" data-i="{split}">'
+        f'<span class="lb-line">{shown}<span class="lb-num"><span class="lb-v">{measured}</span>'
+        f'<span class="lb-d">{diff}</span></span></span>{bar(measured, reported)}</span>'
+    )
+
+
+def static_row(row: dict[str, Any]) -> str:
+    """A row of a static list. Its place on each split is a CSS ``order``."""
+    order = ";".join(f"--o{split}:{row['order'][split]}" for split in range(3))
+    rank = "".join(
+        f'<span class="lb-rk" data-i="{split}">{row["rank"][split] or ""}</span>'
+        for split in range(3)
+    )
+    mark = f'<span class="lb-mark" title="Not ranked">&nbsp;{SETTING_MARK}</span>'
+    why = f'<span class="lb-why">{row["why"]}</span>' if row["why"] else ""
+    other = "" if row["ranked"] else " lb-row--other"
+    return (
+        f'<div class="lb-row{other}" role="row" style="{order}">'
+        f'<span class="lb-rank" role="cell">{rank}</span>'
+        f'<span class="lb-method" role="rowheader"><span class="lb-name"><a href="{row["href"]}">'
+        f"{html.escape(row['name'])}</a>{'' if row['ranked'] else mark}</span>"
+        f'<span class="lb-venue">{html.escape(row["venue"])}</span></span>'
+        + "".join(static_cell(row, split) for split in range(3))
+        + why
+        + "</div>"
+    )
+
+
+def group_row(order: int) -> str:
+    """The header of the rows that are not ranked, at the same place on every split."""
+    return (
+        f'<div class="lb-group" role="row" style="--o0:{order};--o1:{order};--o2:{order}">'
+        f'<span role="cell"><b>Not ranked {SETTING_MARK}</b> {NOT_RANKED}</span></div>'
+    )
+
+
+def panel(table: dict[str, Any]) -> str:
+    """The static list of a table."""
+    rows = table["rows"]
+    body = [static_row(row) for row in rows if row["ranked"]]
+    if any(not row["ranked"] for row in rows):
+        body.append(group_row(table["group_at"]))
+        body += [static_row(row) for row in rows if not row["ranked"]]
+    return (
+        f'<div class="lb-list lb-static lb-static--{table["key"]}" role="rowgroup">'
+        + "".join(body)
+        + "</div>"
+    )
+
+
+def controls() -> str:
+    """Tabs, segmented controls, legend, caption and the header of the table."""
+    tabs = "".join(
+        f'<label class="lb-tab"><input type="radio" name="lb-bench" value="{key}" id="lb-b-{key}"'
+        f"{' checked' if index == 0 else ''}><span><b>{dataset}</b> {camera}</span></label>"
+        for index, (key, (dataset, camera)) in enumerate(TAB.items())
+    )
+    splits = "".join(
+        f'<label><input type="radio" name="lb-split" value="{split}" id="lb-s{split}"'
+        f"{' checked' if split == 0 else ''}><span>"
+        f'<i class="lb-g1b">{SPLIT_BUTTONS["g1b"][split]}</i>'
+        f'<i class="lb-gc6d">{SPLIT_BUTTONS["gc6d"][split]}</i></span></label>'
+        for split in range(3)
+    )
+    modes = (
+        '<label><input type="radio" name="lb-mode" value="measured" id="lb-m-measured" checked>'
+        "<span>Measured</span></label>"
+        '<label><input type="radio" name="lb-mode" value="compare" id="lb-m-compare">'
+        f"<span>Measured {MINUS} reported</span></label>"
+    )
+    caption = (
+        '<p class="lb-caption" data-caption>'
+        + "".join(
+            f'<span class="lb-cap-values lb-cap--{mode}">{text}</span>'
+            for mode, text in VALUES.items()
+        )
+        + " "
+        + "".join(f'<span class="lb-cap-scope lb-cap--{key}">{SCOPE[key]}</span>' for key in TABLES)
+        + " "
+        + "".join(
+            f'<span class="lb-cap-rank lb-cap--{family}{split}">{RANKED[family][split]}</span>'
+            for family in RANKED
+            for split in range(3)
+        )
+        + "</p>"
+    )
+    legend = (
+        '<p class="lb-legend" aria-hidden="true" data-legend>'
+        '<span class="lb-leg lb-leg--measured">'
+        '<span><i class="lb-key lb-key--fill"></i>Measured</span>'
+        '<span><i class="lb-key lb-key--tick"></i>Reported</span></span>'
+        '<span class="lb-leg lb-leg--compare">'
+        '<span><i class="lb-key lb-key--pos"></i>Measured above reported</span>'
+        '<span><i class="lb-key lb-key--neg"></i>Measured below reported</span>'
+        '<span><i class="lb-key lb-key--tick"></i>Reported</span></span>'
+        "</p>"
+    )
+    heads = "".join(
+        f'<span class="lb-hcell" role="columnheader" data-i="{split}">'
+        f'<i class="lb-g1b">{LABELS["realsense"][split]}</i>'
+        f'<i class="lb-gc6d">{LABELS["graspclutter6d"][split]}</i></span>'
+        for split in range(3)
+    )
+    return (
+        '<div class="lb-tabs" role="radiogroup" aria-label="Benchmark">'
+        f'{tabs}<i class="lb-tabline" aria-hidden="true"></i></div>'
+        '<div class="lb-sticky">'
+        '<div class="lb-bar-row">'
+        '<div class="lb-seg lb-seg-split" role="radiogroup" aria-label="Ranking split">'
+        f"{splits}</div>"
+        f'<div class="lb-seg lb-seg-mode" role="radiogroup" aria-label="Values">{modes}</div>'
+        f"{legend}</div>"
+        f"{caption}"
+        '<div class="lb-head" role="row" aria-hidden="true">'
+        '<span class="lb-hcell lb-hrank">#</span><span class="lb-hcell lb-hmethod">Method</span>'
+        f'{heads}<span class="lb-hcell lb-hcell--focus"></span></div>'
+        "</div>"
+    )
+
+
+def values_text(values: tuple[str, ...]) -> str:
+    """``a / b / c``, or a dash if every value is absent."""
+    dash = pages().DASH
+    return dash if all(value == dash for value in values) else " / ".join(values)
+
+
+def all_results(table: dict[str, Any]) -> str:
+    """The fold of All results of a table: a group per method with a row per result."""
+    name = html.escape(" ".join(TAB[table["key"]]))
+    right = ' class="lb-r"'
+    head = "".join(
+        f'<th scope="col"{right if header in ("Reported", "Measured") else ""}>{header}</th>'
+        for header in RESULT_HEADERS
+    )
+    out = [
+        f'<details class="lb-fold lb-all-{table["key"]}"><summary>All results, {name}'
+        "<span>All implementations, weights and collision-filter settings</span></summary>",
+        f'<div class="lb-scroll" tabindex="0" role="region" aria-label="All results, {name}">',
+        f'<table class="lb-all"><thead><tr>{head}</tr></thead>',
+    ]
+    for group in table["groups"]:
+        out.append(
+            f'<tbody><tr class="lb-ahead"><th colspan="{len(RESULT_HEADERS)}" scope="rowgroup">'
+            f'<a href="{group["href"]}">{html.escape(group["name"])}</a>'
+            f"<span>{html.escape(group['venue'])}</span></th></tr>"
+        )
+        for line in group["rows"]:
+            label = []
+            if sub := variant(line):
+                label.append(f'<span class="lb-variant">{esc(sentence(sub))}</span>')
+            if line.setting:
+                label.append(f'<span class="lb-set">{esc(sentence(line.setting))}</span>')
+            measured = (
+                values_text(line.measured)
+                if line.status == "measured"
+                else f'<span class="lb-status">{line.status}</span>'
+            )
+            source, link = line.source
+            out.append(
+                f'<tr><td class="lb-indent">{"".join(label)}</td>'
+                f"<td>{html.escape(line.implementation)}</td><td>{html.escape(line.weights)}</td>"
+                f"<td>{html.escape(line.collision_filter)}</td>"
+                f'<td class="lb-r lb-dim">{values_text(line.reported)}</td>'
+                f'<td class="lb-r">{measured}</td>'
+                f'<td><a href="{html.escape(link)}">{html.escape(source)}</a></td></tr>'
+            )
+        out.append("</tbody>")
+    out.append("</table></div></details>")
+    return "".join(out)
+
+
+def data_json() -> str:
+    """The rows of every table for ``docs/javascripts/lb.js``, safe inside a script element."""
+    tables = boards()
+    out: dict[str, Any] = {
+        "scale": SCALE,
+        "span": SPAN,
+        "dash": pages().DASH,
+        "order": list(TABLES),
+        "benches": {},
+    }
+    for key, table in tables.items():
+        family = table["family"]
+        out["benches"][key] = {
+            "tab": " ".join(TAB[key]),
+            "family": family,
+            "labels": table["labels"],
+            "buttons": list(SPLIT_BUTTONS[family]),
+            "scope": SCOPE[key],
+            "ranked": list(RANKED[family]),
+            "rows": [
+                {
+                    name: row[name]
+                    for name in ("id", "name", "href", "venue", "why", "m", "r", "d", "ranked")
+                }
+                for row in table["rows"]
+            ],
+        }
+    out["values"] = VALUES
+    out["notRanked"] = NOT_RANKED
+    text = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
+    return text.replace("</", "<\\/")
 
 
 def page() -> str:
     """``docs/benchmarks/graspnet1b.md``."""
-    helpers = pages()
-    found = lines()
-    out = [
-        "---",
-        "title: GraspNet-1Billion",  # MkDocs takes no title from a heading below a comment
-        "hide:",
-        "  - toc",  # the tables use the width of the table of contents
-        "---",
-        "",
-        "<!-- Generated by tools/make_benchmark_pages.py from configs/*/metafile.yaml and",
-        f"     {' and '.join(f'reproductions/{family}/*/results.json' for family in families())}.",
-        "     Do not edit by hand. -->",
-        "",
-        "# GraspNet-1Billion",
-        "",
-        INTRO,
-        "",
-        "## Columns",
-        "",
-        *COLUMNS,
-        "",
-    ]
-    for table, (heading, _, _) in TABLES.items():
-        rows = [cells(line) for line in found if line.table == table]
-        out += [
-            f"## {heading}",
+    tables = boards()
+    sources = [f"reproductions/{family}/*/results.json" for family in families()]
+    definitions = "".join(f"<dt>{term}</dt><dd>{inline(text)}</dd>" for term, text in DEFINITIONS)
+    listed = "".join(f"<li>{inline(note)}</li>" for note in notes())
+    table = (
+        '<div class="lb-table" role="table" aria-label="Leaderboard">'
+        '<div class="lb-sr" role="row"><span role="columnheader">Rank</span>'
+        '<span role="columnheader">Method</span>'
+        + "".join(f'<span role="columnheader">{label}</span>' for label in LABELS["realsense"])
+        + "</div>"
+        + "".join(panel(tables[key]) for key in TABLES)
+        + "</div>"
+    )
+    return "\n".join(
+        [
+            "---",
+            "title: Leaderboard",  # MkDocs takes no title from a heading below a comment
+            "hide:",
+            "  - navigation",
+            "  - toc",
+            "---",
             "",
-            CAPTIONS[table],
+            "<!-- Generated by tools/make_benchmark_pages.py from configs/*/metafile.yaml and",
+            f"     {' and '.join(sources)}.",
+            "     Do not edit by hand. -->",
             "",
-            '<div class="gp-results" markdown>',
+            "# Leaderboard",
             "",
-            *helpers.table(HEADERS, rows),
+            f'<p class="lb-lede">{esc(INTRO)}</p>',
             "",
-            "</div>",
+            '<div class="lb" data-lb>'
+            + controls()
+            + table
+            + '<p class="lb-sr" aria-live="polite" data-live></p>'
+            + f'<script type="application/json" class="lb-data">{data_json()}</script>'
+            + "</div>",
+            "",
+            '<div class="lb-after">'
+            + "".join(all_results(tables[key]) for key in TABLES)
+            + '<details class="lb-fold"><summary>Columns and notes<span>'
+            "Definitions of the columns of All results, and the evaluators and inputs of the rows"
+            "</span></summary>"
+            f'<div class="lb-refbody"><dl>{definitions}</dl><ul>{listed}</ul></div></details>'
+            '<nav class="lb-related" aria-label="Related pages"><h2>Related pages</h2><ul>'
+            + "".join(f'<li><a href="{url(link)}">{label}</a></li>' for label, link in RELATED)
+            + "</ul></nav></div>",
             "",
         ]
-    out += ["## Notes", "", *notes(), "", "## Related pages", "", *RELATED]
-    return "\n".join(out) + "\n"
+    )
 
 
 def stale() -> bool:

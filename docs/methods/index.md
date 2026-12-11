@@ -8,7 +8,7 @@ hide:
 
 # Library methods
 
-The library implements the following methods for 6-DoF grasp detection. [Reproductions](../reproductions/index.md) lists all supported methods, including those run with their official implementations, and the [GraspNet-1Billion](../benchmarks/graspnet1b.md) page lists their results.
+The library implements the following methods for 6-DoF grasp detection. [Reproductions](../reproductions/index.md) lists all supported methods, including those run with their official implementations, and the [Leaderboard](../benchmarks/graspnet1b.md) page lists their results.
 
 GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp and FineGrasp use the seed-based detector and its component slots. HGGD is an image-based detector with an image encoder slot.
 

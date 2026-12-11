@@ -311,9 +311,10 @@ SITE = "https://dr-scv.github.io/GraspPanda"
 
 
 def test_the_method_pages_are_linked_from_the_guides_and_the_config_readmes():
-    linked = {  # either form: the page in the repository, or the page on the site
-        "README.md": ("docs/methods/{stem}.md", SITE + "/methods/{stem}/"),
-        "README_zh-CN.md": ("docs/methods/{stem}.md", SITE + "/methods/{stem}/"),
+    for name in ("README.md", "README_zh-CN.md"):  # the READMEs link the list of the pages
+        assert f"({SITE}/methods/)" in (REPO / name).read_text(encoding="utf-8"), name
+    linked = {
+        "docs/methods/index.md": ("({stem}.md)",),
         "docs/get_started/run_a_method.md": ("../methods/{stem}.md",),
         "docs/user_guides/inference.md": ("../methods/{stem}.md",),
     }

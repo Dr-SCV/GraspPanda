@@ -54,29 +54,24 @@ STATIC = {
     "explorer_contracts.json": "application/json; charset=utf-8",
     "explorer_learns.json": "application/json; charset=utf-8",
 }
-#: The faces of the documentation site, served to the live page too, so both read alike.
-#: Without the files (a build that left them out) the page falls back to the system face.
-FONTS = ("Inter.var.woff2", "Inter-Italic.var.woff2", "JetBrainsMono.var.woff2")
+#: The fonts of the documentation site, also served to the live page: Archivo for text and
+#: JetBrains Mono for code. Without the files, the page uses the system font.
+FONTS = ("Archivo.var.woff2", "JetBrainsMono.var.woff2")
 _FACES = """<style>
-@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("fonts/Inter.var.woff2") format("woff2")}
-@font-face{font-family:"Inter";font-style:italic;font-weight:100 900;font-display:swap;src:url("fonts/Inter-Italic.var.woff2") format("woff2")}
+@font-face{font-family:"Archivo";font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url("fonts/Archivo.var.woff2") format("woff2")}
 @font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:100 800;font-display:swap;src:url("fonts/JetBrainsMono.var.woff2") format("woff2")}
-:root{--md-text-font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--md-code-font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+:root{--md-text-font-family:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--md-code-font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 </style>"""
-#: The logo of resources/logo.svg, inline (the page loads nothing from elsewhere).
+#: The mark of the documentation site for 16 to 32 px (docs/assets/favicon.svg): the robot arm
+#: of the logo on its graphite tile, inline (the page loads nothing from elsewhere).
 _LOGO = (
-    '<svg viewBox="0 0 512 512" aria-hidden="true" focusable="false">'
-    '<circle class="gx-ear" cx="128" cy="146" r="68" fill="#1c2228"/>'
-    '<circle class="gx-ear" cx="384" cy="146" r="68" fill="#1c2228"/>'
-    '<circle cx="256" cy="290" r="192" fill="#ffffff" stroke="#1c2228" stroke-width="16"/>'
-    '<rect x="234" y="40" width="44" height="176" rx="12" fill="#7cc4f5"/>'
-    '<rect x="218" y="176" width="76" height="34" rx="10" fill="#3d94d6"/>'
-    '<rect x="124" y="204" width="264" height="46" rx="23" fill="#1c2228"/>'
-    '<g fill="#1c2228"><rect x="140" y="212" width="76" height="150" rx="38" transform="rotate(10 178 228)"/>'
-    '<rect x="296" y="212" width="76" height="150" rx="38" transform="rotate(-10 334 228)"/></g>'
-    '<circle cx="170" cy="314" r="17" fill="#ffffff"/><circle cx="342" cy="314" r="17" fill="#ffffff"/>'
-    '<ellipse cx="256" cy="374" rx="24" ry="16" fill="#1c2228"/>'
-    '<path d="M232 408 q24 22 48 0" fill="none" stroke="#1c2228" stroke-width="10" stroke-linecap="round"/>'
+    '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">'
+    '<rect width="32" height="32" rx="7" fill="#1d2025"/>'
+    '<path fill="#e4e7eb" d="M5.2 25.6L15.6 25.6L16.2 26.2L16.2 27L15.6 27.6L5.2 27.6L4.6 27L4.6 26.2ZM6.2 25.8L14.6 25.8L13.2 22.4L7.6 22.4Z"/>'
+    '<path fill="#ff8a2e" d="M7.55 23.44L6.67 21.36L12.81 7.48L14.89 6.59L17.86 7.79L18.74 9.87L13.53 24.13L11.45 25.01ZM13.92 7.98L15.43 6.69L23.2 7.71L24.48 9.21L24.31 11.41L22.8 12.69L14.97 12.48L13.69 10.97ZM6.6 22A3.8 3.8 0 1 1 14.2 22A3.8 3.8 0 1 1 6.6 22ZM11.8 9.6A3.6 3.6 0 1 1 19 9.6A3.6 3.6 0 1 1 11.8 9.6Z"/>'
+    '<path fill="#e4e7eb" d="M18.8 12.4L27.2 12.4L28 13.2L28 14.2L27.2 15L18.8 15L18 14.2L18 13.2ZM18.4 14H20A0.4 0.4 0 0 1 20.4 14.4V21A0.4 0.4 0 0 1 20 21.4H18.4A0.4 0.4 0 0 1 18 21V14.4A0.4 0.4 0 0 1 18.4 14ZM26 14H27.6A0.4 0.4 0 0 1 28 14.4V21A0.4 0.4 0 0 1 27.6 21.4H26A0.4 0.4 0 0 1 25.6 21V14.4A0.4 0.4 0 0 1 26 14Z"/>'
+    '<path fill="#ff8a2e" d="M21.6 15.6L24.4 15.6L25.2 16.4L25.2 19.2L24.4 20L21.6 20L20.8 19.2L20.8 16.4Z"/>'
+    '<path fill="#1d2025" d="M9 22A1.4 1.4 0 1 1 11.8 22A1.4 1.4 0 1 1 9 22ZM14.1 9.6A1.3 1.3 0 1 1 16.7 9.6A1.3 1.3 0 1 1 14.1 9.6Z"/>'
     "</svg>"
 )
 _NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+@-]{0,120}\.yaml$")

@@ -364,7 +364,7 @@ def test_the_methods_named_for_the_unsuffixed_dataset_base_are_those_that_inheri
 
 def test_the_evaluator_table_of_the_datasets_guide_names_the_comparison_suites():
     """Datasets: the row of the GraspNet-1Billion evaluator names the suites of
-    ``test_eval_parity.py`` and the frame count of the README. The frames live in the cache
+    ``test_eval_parity.py`` and the frames that the suite compares. The frames live in the cache
     (6 x 256 + 6 x 8 + 10, of which 2 have tied scores)."""
     source = (REPO / "tests/integration/test_eval_parity.py").read_text(encoding="utf-8")
     dumps = re.findall(r'\("dump", (\d+), "(\w+)"\)', source)
@@ -379,9 +379,9 @@ def test_the_evaluator_table_of_the_datasets_guide_names_the_comparison_suites()
     compared, frames, suite = rows["`GraspNet1BEvaluator`"]
     assert "`graspnetAPI`" in compared and suite == "`tests/integration/test_eval_parity.py`"
     count = re.match(r"([\d,]+) recorded frames", frames).group(1)
-    assert f"on {count} recorded frames" in " ".join(
-        (REPO / "README.md").read_text(encoding="utf-8").split()
-    )
+    from .test_readme import evaluator_parity_frames
+
+    assert count == f"{evaluator_parity_frames():,}"
     suite = rows["`GraspClutter6DEvaluator`"][-1].strip("`")
     assert (REPO / suite).is_file(), suite
 

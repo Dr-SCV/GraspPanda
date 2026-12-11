@@ -4,57 +4,28 @@ title: GraspPanda
 hide: [navigation, toc]
 ---
 
-<div class="gp-index" markdown>
+<section class="gp-band gp-band--board" markdown>
 
-[Installation](get_started/installation.md)
-:   Requirements, installation from source and optional extras.
+## [Leaderboard](benchmarks/graspnet1b.md)
 
-[Quick start](get_started/index.md)
-:   Commands for inference, training, evaluation, reproduction and component replacement.
+--8<-- "docs/includes/home_leaderboard.md"
 
-[Model zoo](model_zoo.md)
-:   AP of the library methods on GraspNet-1Billion and GraspClutter6D.
+</section>
 
-[Reproductions](reproductions/index.md)
-:   Scripts and result tables of published methods in seven task families.
+<section class="gp-band gp-band--paths" markdown>
 
-[Components](slots/index.md)
-:   Options of each slot of a detector, from scene encoders to post-processing.
+## Documentation
 
-[Reference](components.md)
-:   Registered classes, data contracts, operators and the Python API.
+<div class="gp-paths" markdown>
+
+[Installation <span>Requirements, installation from source and optional extras</span>](get_started/installation.md)
+
+[Model zoo <span>AP of the library methods on GraspNet-1Billion and GraspClutter6D</span>](model_zoo.md)
+
+[Reproductions <span>Scripts and result tables of published methods in seven task families</span>](reproductions/index.md)
+
+[Components <span>Options of each slot of a detector, from scene encoders to post-processing</span>](slots/index.md)
 
 </div>
 
-<!-- home:figure -->
-
---8<-- "docs/includes/home_overview.md"
-
-<!-- home:end -->
-
-## Supported methods
-
-Each method links to its results on the page of its task family. A method in **bold** is also
-implemented in the library and has a page under [Library methods](methods/index.md).
-
---8<-- "docs/includes/home_methods.md"
-
-## Benchmark
-
-### GraspNet-1Billion
-
-AP (%) on test seen / test similar / test novel of GraspNet-1Billion, RealSense camera.
-
---8<-- "docs/includes/home_graspnet1b.md"
-
-The [GraspNet-1Billion](benchmarks/graspnet1b.md) page defines the columns and lists every result
-with its weights, setting and source, for both cameras and for GraspClutter6D.
-
-### Reproductions
-
---8<-- "docs/includes/home_reproductions.md"
-
-Each reproduction has a `results.json` with the reported and the measured value of every
-metric. The figure shows the difference between the two values for the headline metric of each
-result entry. [Reproductions](reproductions/index.md) lists the result tables of each task
-family.
+</section>

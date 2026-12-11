@@ -51,10 +51,10 @@ OUT = REPO / "resources"
 DOCS = REPO / "docs" / "assets"
 TRANSCRIPT = OUT / "showcase_transcript.json"
 
-SANS = "'Inter', 'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif"
+SANS = "'Archivo', 'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif"
 MONO = "'JetBrains Mono', 'DejaVu Sans Mono', 'SFMono-Regular', Consolas, Menlo, monospace"
-#: The link blue, and the status colors of the documentation site (docs/stylesheets/extra.css).
-BLUE, OK, RED = "#1867a9", "#1d6b3a", "#a3262e"
+#: The link color and the status colors of the documentation site (docs/stylesheets/extra.css).
+LINK, OK, RED = "#3a5d84", "#1d6b3a", "#a3262e"
 
 #: The method of the picture: a seed-based method (its stages are the boxes drawn).
 METHOD = "FineGrasp"
@@ -367,20 +367,20 @@ def svg(dark: bool) -> str:
     frames = Frames(total)
     width = 1280
     page = {
-        "bg": "#16191d" if dark else "#ffffff",
-        "card": "#1e2227" if dark else "#ffffff",
-        "line": "#353b43" if dark else "#d5dae1",
-        "ink": "#e6e9ec" if dark else "#1c2228",
-        "muted": "#9ba4ae" if dark else "#5a6470",
+        "bg": "#0e1116" if dark else "#ffffff",
+        "card": "#15191f" if dark else "#ffffff",
+        "line": "#30363e" if dark else "#d4dae1",
+        "ink": "#e4e8ed" if dark else "#191e27",
+        "muted": "#a4adb9" if dark else "#5a6472",
         "ok": "#7dd3a0" if dark else OK,
         "ok_bg": "#15281d" if dark else "#e3f2e8",
         "no": "#f2958f" if dark else RED,
         "no_bg": "#31191b" if dark else "#fbe8e8",
-        "term": "#0f1215" if dark else "#16191d",
-        "bar": "#1e2227",
-        "brand": "#7cc4f5" if dark else BLUE,
+        "term": "#15191f" if dark else "#191e27",
+        "bar": "#1d2229",
+        "brand": "#8cb0d8" if dark else LINK,
     }
-    term = {"text": "#e6e9ec", "ok": "#7dd3a0", "no": "#f2958f", "muted": "#9ba4ae"}
+    term = {"text": "#e4e8ed", "ok": "#7dd3a0", "no": "#f2958f", "muted": "#a4adb9"}
     drawn = {
         name: (_typed(record[name]["command"]), [wrap(p) for p in paragraphs(name, record[name])])
         for name in SCENES
@@ -487,7 +487,7 @@ def svg(dark: bool) -> str:
         f'<circle cx="{t_left + 42}" cy="{t_top + 18}" r="6" fill="#febc2e"/>'
         f'<circle cx="{t_left + 62}" cy="{t_top + 18}" r="6" fill="#28c840"/>',
         f'<text x="{width / 2}" y="{t_top + 24}" text-anchor="middle" font-family="{SANS}" font-size="17" '
-        f'fill="#9ba4ae">{html.escape(CAPTION)}</text>',
+        f'fill="{term["muted"]}">{html.escape(CAPTION)}</text>',
         f'<g font-family="{MONO}" font-size="{size}" xml:space="preserve">',
     ]
     for name, scene in SCENES.items():

@@ -25,11 +25,12 @@
   <meta property="og:image" content="{{ card }}">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
-  <meta property="og:image:alt" content="GraspPanda: An open-source toolbox and benchmark for robotic grasping">
+  <meta property="og:image:alt" content="GraspPanda, benchmark grasp detectors. A tilted grid of tiles with the measured AP (%) of each ranked method on GraspNet-1Billion, RealSense camera.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{ title }}">
   <meta name="twitter:description" content="{{ description }}">
   <meta name="twitter:image" content="{{ card }}">
+  <meta name="twitter:image:alt" content="GraspPanda, benchmark grasp detectors. A tilted grid of tiles with the measured AP (%) of each ranked method on GraspNet-1Billion, RealSense camera.">
 {% endblock %}
 
 {% block tabs %}{% endblock %}
@@ -40,7 +41,11 @@
     (function () {
       var header = document.querySelector(".md-header");
       if (!header) return;
-      var mark = function () { header.classList.toggle("gp-scrolled", window.scrollY > 4); };
+      var field = document.querySelector(".gp-poster");
+      var mark = function () {
+        var past = field ? field.getBoundingClientRect().bottom <= header.offsetHeight : window.scrollY > 4;
+        header.classList.toggle("gp-scrolled", past);
+      };
       mark();
       window.addEventListener("scroll", mark, { passive: true });
     })();

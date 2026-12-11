@@ -361,7 +361,7 @@ def test_a_link_to_a_page_uses_its_navigation_label():
     assert labels["slots/scene_encoders.md"] == "Scene encoders"
     assert labels["slots/recipe.md"] == "Training recipe"
     assert labels["methods/index.md"] == "Library methods"
-    assert labels["benchmarks/graspnet1b.md"] == "GraspNet-1Billion"
+    assert labels["benchmarks/graspnet1b.md"] == "Leaderboard"
     pages = [method_page(method) for method in ALL]
     pages.append((REPO / "docs" / "methods" / "index.md").read_text(encoding="utf-8"))
     pages += [

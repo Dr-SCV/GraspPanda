@@ -305,14 +305,14 @@
     };
   }
 
-  /* Whether a probe predicted no grasp on any of its frames: such a cell is greyed. */
+  /* Whether a probe predicted no grasp on any of its frames: such a cell is grayed. */
   function noGrasp(cell) {
     return Boolean(cell && cell.grasps && cell.grasps.length && !cell.grasps.some(Boolean));
   }
 
   /* How a record is shown: {kind, symbol, label, empty}. `kind` is one of runs, adapter,
-   * empty, unstable, refused, fails, none; it names the colour. `empty`: no grasp was
-   * predicted on any probed frame (the cell is greyed). */
+   * empty, unstable, refused, fails, none; it names the color. `empty`: no grasp was
+   * predicted on any probed frame (the cell is grayed). */
   function badge(cell) {
     if (!cell) return { kind: "none", symbol: "·", label: "no record" };
     if (cell.verdict === "runs-empty") {

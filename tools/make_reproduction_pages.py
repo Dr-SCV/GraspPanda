@@ -833,8 +833,13 @@ def index_readme() -> str:
         "python -m tools.make_reproduction_pages --validate reproductions/<family>/<method>",
         "python -m tools.make_reproduction_pages",
         "python -m tools.make_benchmark_pages          # the GraspNet-1Billion page",
+        "python -m tools.make_leaderboard_figure       # the RealSense leaderboard figure",
+        "python -m tools.make_home_page                # the home page of the documentation",
         "python -m tools.make_readme",
+        "python -m tools.make_hero                     # the animated leaderboard at the top of the README",
+        "python -m tools.make_agreement_figure         # the README reproductions figure",
         "python -m tools.render_reproduction_figure    # requires matplotlib and brotli",
+        "python -m tools.make_social_card              # requires Playwright and Google Chrome",
         "pytest tests/unit/test_reproductions.py tests/unit/test_benchmark_pages.py",
         "```",
     ]
@@ -980,7 +985,7 @@ def family_page(family: str) -> str:
         *(
             [
                 "- Results of the library methods and of the official implementations: "
-                "[GraspNet-1Billion](../benchmarks/graspnet1b.md)"
+                "[Leaderboard](../benchmarks/graspnet1b.md)"
             ]
             if "GraspNet-1Billion" in BENCHMARKS[family]
             else []
@@ -1026,11 +1031,16 @@ def index_page() -> str:
         "",
         "## Comparison with reported values",
         "",
-        f"![{FIGURE_ALT}](../assets/{FIGURE.format('light')}#only-light)",
-        f"![{FIGURE_ALT}](../assets/{FIGURE.format('dark')}#only-dark)",
+        f"[![{FIGURE_ALT}](../assets/{FIGURE.format('light')}#only-light)]"
+        f"(../assets/{FIGURE.format('light')})",
+        f"[![{FIGURE_ALT}](../assets/{FIGURE.format('dark')}#only-dark)]"
+        f"(../assets/{FIGURE.format('dark')})",
         "",
         "Headline metric of each entry with a reported and a measured value. The family pages "
         "list all entries.",
+        "",
+        f"<small>Open the figure at full size: [light](../assets/{FIGURE.format('light')}) · "
+        f"[dark](../assets/{FIGURE.format('dark')}).</small>",
         "",
         "## Table columns",
         "",
@@ -1046,8 +1056,8 @@ def index_page() -> str:
         "A reproduction runs the official implementation in its own conda environment. The "
         "[methods of the library](../methods/index.md) are implemented in GraspPanda, with "
         "results in the [model zoo](../model_zoo.md). The "
-        "[GraspNet-1Billion](../benchmarks/graspnet1b.md) page lists the results of the library "
-        "methods and of the official implementations.",
+        "[leaderboard](../benchmarks/graspnet1b.md) lists the results of the library methods "
+        "and of the official implementations.",
     ]
     return "\n".join(lines).rstrip() + "\n"
 

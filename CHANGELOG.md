@@ -42,7 +42,12 @@ The format follows
 #### Documentation and project files
 
 - Documentation site at <https://dr-scv.github.io/GraspPanda>: installation, quick start, guides, method pages, component pages, model zoo, reproduction tables and API reference.
+- Home page of the documentation. Its first section shows the leaderboards of GraspNet-1Billion (RealSense and Kinect cameras) and GraspClutter6D in turn (`tools/make_home_page.py`).
+- Leaderboard of GraspNet-1Billion and GraspClutter6D. Each table ranks one row per method. Rows whose setting differs from the default follow, unranked and marked ‡. A collapsible section under each table lists all results. `tools/make_leaderboard_figure.py` draws the RealSense leaderboard for the README and the home page of the documentation.
+- Logo, favicon and wordmarks in `resources/` and `docs/assets/`, drawn by `tools/make_brand_assets.py`.
+- `README.md` with the leaderboards of GraspNet-1Billion and GraspClutter6D as an animated picture (`tools/make_hero.py`), the RealSense leaderboard, and the figure of measured against reported values of the reproductions (`tools/make_agreement_figure.py`). These pictures have light, dark and narrow versions. The animated picture has still versions for `prefers-reduced-motion`.
 - `README_zh-CN.md`, the Chinese counterpart of `README.md`.
+- Social card of the repository and the documentation, `resources/social-preview.png` and `docs/assets/social-card.png`, drawn by `tools/make_social_card.py` from the RealSense leaderboard.
 - `CONTRIBUTING.md`, `SECURITY.md`, issue forms and a pull-request template.
 - `NOTICE` and `THIRD_PARTY_NOTICES.md` with the license, commit and copyright line of adapted code and of every repository cloned by a reproduction.
 - Continuous integration on Python 3.10 and 3.12: unit tests, lint, documentation build and a wheel installation test.

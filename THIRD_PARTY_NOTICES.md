@@ -7,6 +7,7 @@ lists the third-party material that the repository adapts, serves or clones.
 |---|---|
 | Adapted code, from [Pointcept](#pointcept) to [OpenPCDet](#openpcdet) | One section per upstream repository: repository, commit, license with its copyright line, and the files of this repository that contain adapted code |
 | [Fonts of the documentation site](#fonts-of-the-documentation-site) | The font files that the documentation site and the wheel carry |
+| [Font of the logo generator](#font-of-the-logo-generator) | The font file that `tools/make_brand_assets.py` reads to draw the letters of the logo |
 | [Repositories cloned by the reproductions](#repositories-cloned-by-the-reproductions) | The upstream repositories that the scripts in `reproductions/` clone, and the files in `reproductions/` that patch or adapt their code |
 
 Each file with adapted code keeps the upstream copyright notice at its top.
@@ -201,13 +202,28 @@ license requires to be kept.
 
 | Font | Source | License | Copyright |
 |---|---|---|---|
-| Inter 4.1 | https://github.com/rsms/inter | OFL-1.1 | `Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)` |
+| Archivo 2.001 | https://github.com/Omnibus-Type/Archivo | OFL-1.1 | `Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)` |
 | JetBrains Mono 2.304 | https://github.com/JetBrains/JetBrainsMono | OFL-1.1 | `Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)` |
 
 - Files: `docs/assets/fonts/*.woff2`, subsets of the released files converted to WOFF2. The
   license text is in `docs/assets/fonts/LICENSE.txt`.
 - The documentation site serves these files. The wheel carries them with the license text in
   `grasppanda/_explorer/fonts/` for the page of `grasppanda explore`.
+- `tools/make_brand_assets.py`, `tools/render_reproduction_figure.py`,
+  `tools/make_leaderboard_figure.py`, `tools/make_hero.py` and `tools/make_agreement_figure.py`
+  draw the text of their figures as outlines of these fonts, and `tools/make_social_card.py`
+  sets the text of the social card in them.
+
+## Font of the logo generator
+
+| Font | Source | License | Copyright |
+|---|---|---|---|
+| Outfit 1.100 | https://github.com/Outfitio/Outfit-Fonts (file `ofl/outfit/Outfit[wght].ttf` of https://github.com/google/fonts) | OFL-1.1 | `Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts)` |
+
+- File: `tools/fonts/Outfit.var.subset.ttf`, a subset of the variable font that keeps only the
+  glyphs of the word GraspPanda. The license text is in `tools/fonts/Outfit-OFL.txt`.
+- `tools/make_brand_assets.py` (through `tools/brand_logo.py`) reads it to draw the letters
+  of the logo as outlines. The documentation site does not serve it.
 
 ## Repositories cloned by the reproductions
 

@@ -1,25 +1,26 @@
 /* GraspPanda documentation theme.
  *
- * The colors of a collaborative robot arm, such as the Franka Panda the name refers to.
- * Light pages: casing white (#fafbfc), joint gray surfaces (#f0f2f5), graphite text (#1c2228).
- * Dark pages: deep graphite (#16191d) with gray surfaces (#1e2227).
- * One accent, the light blue of the arm's status light (#7cc4f5): fills, the active section,
- * tabs, focus rings and figures. Links and text in light mode take a deeper blue of the same
- * hue (#1867a9, 5.7:1); dark mode uses the light blue itself (9.3:1).
- * Green, amber and red mark status only: probe results, and pending or unavailable cells.
- * The explorer (docs/explorer/explorer.css) and the figures use the same values. */
+ * Palette. Slate, a blue gray of low chroma. Light pages: white (#ffffff), slate surfaces
+ * (#f3f6f9, #e9edf2), hairlines (#d4dae1), ink text (#191e27) and muted text (#5a6472). Dark
+ * pages: #0e1116 with surfaces #15191f and #1d2229, hairlines #30363e, text #e4e8ed and muted
+ * text #a4adb9. One accent, slate blue (#3a5d84, #8cb0d8 on dark pages), for links, the active
+ * section, tabs and focus rings. The home page opens on a slate field (#e9eff6, #181e25 on
+ * dark pages) that also takes the header and the footer band: ink type, slate blue bars
+ * for the measured values and safety orange ticks (#d95f19, the logo's #ff8a2e on dark pages)
+ * for the reported ones. Elsewhere the safety orange (#ef6a1a, #ff8a2e on dark pages) appears in
+ * the logo only. Green, amber and red mark status only.
+ *
+ * Type. Archivo, a variable face with a weight and a width axis, sets all text; headings and
+ * the display type of the home page use its condensed widths. JetBrains Mono sets code. Both
+ * are served from docs/assets/fonts (THIRD_PARTY_NOTICES.md). */
 
 /* ------------------------------------------------------------------ fonts
- * Inter and JetBrains Mono, served from this site (docs/assets/fonts, subsets of the
- * releases named in THIRD_PARTY_NOTICES.md). `theme.font: false` in mkdocs.yml switches the
- * theme's own font request off. JetBrains Mono sets code only. */
+ * `theme.font: false` in mkdocs.yml switches the theme's own font request off. Symbols that
+ * Archivo does not draw (check marks, some Greek letters, box drawing) come from JetBrains
+ * Mono, the second face of the text stack. */
 @font-face {
-  font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap;
-  src: url("../assets/fonts/Inter.var.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Inter"; font-style: italic; font-weight: 100 900; font-display: swap;
-  src: url("../assets/fonts/Inter-Italic.var.woff2") format("woff2");
+  font-family: "Archivo"; font-style: normal; font-weight: 100 900; font-stretch: 62% 125%;
+  font-display: swap; src: url("../assets/fonts/Archivo.var.woff2") format("woff2");
 }
 @font-face {
   font-family: "JetBrains Mono"; font-style: normal; font-weight: 100 800; font-display: swap;
@@ -27,66 +28,103 @@
 }
 
 /* ------------------------------------------------------------------ tokens
- * Type scale (1 rem is 20 px below a width of 100em): the page title and the home masthead
- * are display sizes; below them a page uses three sizes, heading (h2), body (prose, lists,
- * h3, h4) and small (navigation, tables, code, folds), and a fourth, compact, step inside
- * the dense result tables only. */
+ * Type scale (1 rem is 20 px below a width of 100em): the page title is the display size;
+ * below it a page uses three sizes, heading (h2), body (prose, lists, h3, h4) and small
+ * (navigation, tables, code, folds), and a fourth, compact, step inside the dense result
+ * tables only. The home page has its own heading and body sizes. */
 :root {
-  --md-text-font: "Inter";
+  --md-text-font: "Archivo", "JetBrains Mono";
   --md-code-font: "JetBrains Mono";
-  --gp-text-display: clamp(2rem, 1rem + 3.2vw, 3.6rem);
   --gp-text-title: clamp(1.6rem, 1.2rem + 1.6vw, 2rem);
   --gp-text-heading: 1.2rem;
   --gp-text-body: 0.8rem;
   --gp-text-sm: 0.7rem;
   --gp-text-xs: 0.65rem;
+  --gp-home-heading: clamp(1.5rem, 1rem + 1.6vw, 2.2rem);
+  --gp-home-body: 0.9rem;
   --gp-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --gp-radius: 0.3rem;
   --gp-measure: 65ch;
 }
 
 [data-md-color-scheme="default"] {
-  --gp-bg: #fafbfc;           /* casing white */
-  --gp-surface: #f0f2f5;      /* joint gray */
-  --gp-surface-2: #e6e9ee;
-  --gp-line: #d5dae1;
+  --gp-bg: #ffffff;
+  --gp-surface: #f3f6f9;
+  --gp-surface-2: #e9edf2;
+  --gp-line: #d4dae1;
   --gp-line-soft: #e4e8ed;
-  --gp-ink: #1c2228;          /* graphite, 15.5:1 on casing white */
-  --gp-muted: #5a6470;        /* 5.8:1 on casing white, 5.4:1 on joint gray */
-  --gp-accent: #7cc4f5;       /* status-light blue: fills and indicators */
-  --gp-accent-hover: #62b4ee;
-  --gp-accent-line: #3d94d6;  /* the same hue for thin lines on white: 3.2:1 */
-  --gp-accent-tint: #e6f2fc;
-  --gp-on-accent: #1c2228;    /* graphite on the light blue: 8.5:1 */
-  --gp-link: #1867a9;         /* deeper blue of the same hue: 5.7:1 */
-  --gp-link-strong: #11507f;
+  --gp-ink: #191e27;            /* 16.7:1 on the page */
+  --gp-muted: #5a6472;          /* 6.0:1 on the page, 5.5:1 on the surface */
+  --gp-accent: #3a5d84;         /* slate blue; white text on it 6.8:1 */
+  --gp-accent-hover: #2d4f74;
+  --gp-accent-line: #3a5d84;    /* thin lines and focus rings, 6.8:1 on the page */
+  --gp-accent-tint: #e7eff9;
+  --gp-on-accent: #ffffff;
+  --gp-link: #3a5d84;           /* 6.8:1 on the page, 5.9:1 on the field */
+  --gp-link-strong: #254466;
   --gp-ok: #1d6b3a;    --gp-ok-bg: #e3f2e8;
   --gp-warn: #7a4e00;  --gp-warn-bg: #fbf0d9;
   --gp-no: #a3262e;    --gp-no-bg: #fbe8e8;
-  --gp-code-key: #1867a9;
-  --gp-code-string: #85506f;
+  --gp-code-key: #3a5d84;
+  --gp-code-string: #9c2f68;
+  --gp-poster: #e9eff6;         /* the field of the home page, the header above it and the footer band */
+  --gp-on-poster: #191e27;      /* 14.4:1 on the field */
+  --gp-poster-display: #283443; /* the display type, 10.9:1 */
+  --gp-on-poster-muted: #505c6c; /* 5.9:1 on the field, 5.0:1 on the track */
+  --gp-poster-line: #d1d8e1;
+  --gp-poster-input: rgba(255, 255, 255, 0.7);
+  --gp-bar: #4d6b8e;            /* measured value, 4.8:1 on the field */
+  --gp-track: #d6dde6;
+  --gp-tick: #d95f19;           /* reported value, 3.2:1 on the field */
+  --gp-well: #d6dde6;
+  --gp-pill: #ffffff;
+  --gp-action: #283443;         /* the button of the field; white text 12.6:1 */
+  --gp-on-action: #ffffff;
+  --gp-band: #e9eff6;           /* the band of the home page: the slate field */
+  --gp-on-band: #191e27;
+  --gp-band-muted: #505c6c;
+  --gp-band-link: #3a5d84;      /* arrows on the band, 5.9:1 */
+  --gp-band-line: #d1d8e1;
 }
 
 [data-md-color-scheme="slate"] {
-  --gp-bg: #16191d;           /* deep graphite */
-  --gp-surface: #1e2227;
-  --gp-surface-2: #262b31;
-  --gp-line: #353b43;
-  --gp-line-soft: #272c32;
-  --gp-ink: #e6e9ec;          /* 14.5:1 on deep graphite */
-  --gp-muted: #9ba4ae;        /* 7.0:1 on deep graphite, 6.3:1 on its surface */
-  --gp-accent: #7cc4f5;       /* status-light blue, 9.3:1 on deep graphite */
-  --gp-accent-hover: #a8d8fa;
-  --gp-accent-line: #7cc4f5;
-  --gp-accent-tint: #1c2c39;
-  --gp-on-accent: #16191d;
-  --gp-link: #7cc4f5;
-  --gp-link-strong: #a8d8fa;
+  --gp-bg: #0e1116;
+  --gp-surface: #15191f;
+  --gp-surface-2: #1d2229;
+  --gp-line: #30363e;
+  --gp-line-soft: #1f242a;
+  --gp-ink: #e4e8ed;            /* 15.4:1 on the page */
+  --gp-muted: #a4adb9;          /* 8.3:1 on the page, 7.8:1 on the surface */
+  --gp-accent: #8cb0d8;         /* dark text on it 8.4:1 */
+  --gp-accent-hover: #a2c1e4;
+  --gp-accent-line: #8cb0d8;    /* 8.4:1 on the page */
+  --gp-accent-tint: #1d2936;
+  --gp-on-accent: #0e1116;
+  --gp-link: #8cb0d8;           /* 8.4:1 on the page */
+  --gp-link-strong: #b5cfed;
   --gp-ok: #7dd3a0;    --gp-ok-bg: #15281d;
   --gp-warn: #e7b85a;  --gp-warn-bg: #2a2416;
   --gp-no: #f2958f;    --gp-no-bg: #31191b;
-  --gp-code-key: #7cc4f5;
-  --gp-code-string: #d7a8c6;
+  --gp-code-key: #8cb0d8;
+  --gp-code-string: #e7a6c8;
+  --gp-poster: #181e25;         /* deep slate; 1.1:1 above the page */
+  --gp-on-poster: #e8edf4;      /* 14.3:1 on the field */
+  --gp-poster-display: #d2d8df; /* 11.7:1 on the field */
+  --gp-on-poster-muted: #a9b2be; /* 7.8:1 on the field, 5.9:1 on the track */
+  --gp-poster-line: #2d333c;
+  --gp-poster-input: rgba(255, 255, 255, 0.06);
+  --gp-bar: #80a3cb;            /* 6.4:1 on the field */
+  --gp-track: #2c343d;
+  --gp-tick: #ff8a2e;           /* the orange of the logo on dark pages, 7.1:1 */
+  --gp-well: #11151b;
+  --gp-pill: #323941;
+  --gp-action: #e8edf4;         /* dark text 16.1:1 */
+  --gp-on-action: #0e1116;
+  --gp-band: #181e25;
+  --gp-on-band: #e8edf4;
+  --gp-band-muted: #a9b2be;
+  --gp-band-link: #8cb0d8;
+  --gp-band-line: #2d333c;
 }
 
 /* The theme's own variables, taken from the tokens. */
@@ -130,16 +168,15 @@
   --md-footer-fg-color--lighter: var(--gp-muted);
   --md-footer-bg-color: var(--gp-bg);
   --md-footer-bg-color--dark: var(--gp-bg);
-  --md-shadow-z1: 0 1px 2px rgba(16, 20, 24, 0.08);
-  --md-shadow-z2: 0 4px 14px -6px rgba(16, 20, 24, 0.22);
-  --md-shadow-z3: 0 12px 28px -10px rgba(16, 20, 24, 0.32);
+  --md-shadow-z1: 0 1px 2px rgba(25, 30, 39, 0.08);
+  --md-shadow-z2: 0 4px 14px -6px rgba(25, 30, 39, 0.22);
+  --md-shadow-z3: 0 12px 28px -10px rgba(25, 30, 39, 0.32);
   color-scheme: light;
 }
 [data-md-color-scheme="slate"] { color-scheme: dark; }
 
 body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
 ::selection { background-color: var(--gp-accent-tint); }
-/* Focus rings: the accent hue, at 3:1 or more against the page. */
 :focus-visible, .md-typeset a.focus-visible { outline: 2px solid var(--gp-accent-line); outline-offset: 2px; }
 
 /* The pages and the header share one grid, wide enough for the result tables. */
@@ -147,8 +184,8 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 
 /* ------------------------------------------------------------------ motion
  * Transitions move transform and opacity only, 140 to 240 ms, on one easing. Colors of
- * links, buttons, rows and code change at once. */
-.md-typeset a, .md-typeset a::before, .md-typeset :is(code, kbd, pre), .md-typeset .md-button,
+ * links, rows and code change at once. */
+.md-typeset a, .md-typeset a::before, .md-typeset :is(code, kbd, pre),
 .md-typeset .tabbed-labels > label, .md-typeset table:not([class]) tbody tr,
 .md-typeset :is(.admonition, details), .md-nav__link, .md-footer__link, .md-source,
 .md-header__button, .md-search__form, .md-search__icon, .md-search__input::placeholder,
@@ -163,6 +200,10 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
   .md-overlay { transition: width 0s 240ms, height 0s 240ms, opacity 240ms var(--gp-ease); }
   [data-md-toggle="drawer"]:checked ~ .md-overlay { transition: opacity 240ms var(--gp-ease); }
 }
+.md-dialog { transition: transform 0s 200ms, opacity 200ms var(--gp-ease); }
+.md-dialog--active { transition: transform 200ms var(--gp-ease), opacity 200ms var(--gp-ease); }
+.md-search__output { transition: opacity 200ms var(--gp-ease); }
+.md-typeset .tabbed-button, .md-nav__icon { transition: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 }
@@ -170,7 +211,7 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 /* ------------------------------------------------------------------ header
  * One line: the wordmark, the sections, the color scheme, search and the repository. The
  * bar has the page's color and gets a hairline once the page scrolls (overrides/main.html
- * sets gp-scrolled). */
+ * sets gp-scrolled). On the home page it has the color of the slate field below it. */
 .md-header, .md-header--shadow {
   color: var(--gp-ink); background-color: var(--gp-bg); box-shadow: none;
 }
@@ -182,26 +223,33 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .md-header__inner { gap: 0.2rem; }
 
 .gp-brand {
-  display: flex; flex-shrink: 0; align-items: center; gap: 0.5rem; height: 2.4rem;
-  margin: 0 0.2rem; color: var(--gp-ink);
+  display: flex; flex-shrink: 0; align-items: center; height: 2.4rem; margin: 0 0.2rem;
+  color: var(--gp-ink);
 }
 .gp-brand:is(:hover, :focus-visible) { color: var(--gp-ink); }
-.gp-brand img { display: block; width: 1.5rem; height: 1.5rem; }
-.gp-brand__name { font-size: 0.95rem; font-weight: 700; letter-spacing: -0.03em; }
+.gp-brand:focus-visible, .md-header .md-source:focus-visible { outline-offset: -2px; }
+.gp-brand img { display: block; width: auto; height: 1.5rem; }
 [data-md-color-scheme="default"] .gp-brand .gp-only-dark,
 [data-md-color-scheme="slate"] .gp-brand .gp-only-light { display: none; }
 
+/* The links fill the height of the header, and the list clips what overflows it. The focus
+ * ring of a link surrounds its label and stays inside the padding of the list. */
 .gp-sections { display: none; }
 @media screen and (min-width: 76.25em) {
   .gp-sections {
     display: flex; flex: 1 1 auto; align-items: stretch; gap: 0.8rem; min-width: 0;
-    height: 2.4rem; margin: 0 0 0 1rem; padding: 0; overflow: hidden; list-style: none;
+    height: 2.4rem; margin: 0 0 0 0.7rem; padding: 0 0.3rem; overflow: hidden; list-style: none;
   }
   .gp-sections__link {
     position: relative; display: flex; align-items: center; height: 100%;
     font-size: var(--gp-text-sm); font-weight: 500; white-space: nowrap; color: var(--gp-muted);
   }
   .gp-sections__link:is(:hover, :focus-visible) { color: var(--gp-ink); }
+  .gp-sections__link:focus-visible { outline: none; }
+  .gp-sections__link:focus-visible::before {
+    content: ""; position: absolute; inset: 0.5rem -0.3rem; border: 2px solid var(--gp-accent-line);
+    border-radius: var(--gp-radius);
+  }
   .gp-sections__link[aria-current] { color: var(--gp-ink); }
   .gp-sections__link[aria-current]::after {
     content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
@@ -210,7 +258,7 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
   [data-md-toggle="search"]:checked ~ .md-header .gp-sections { visibility: hidden; }
 }
 @media screen and (min-width: 85em) {
-  .gp-sections { gap: 1.2rem; margin-left: 1.4rem; }
+  .gp-sections { gap: 1.2rem; margin-left: 1.1rem; }
 }
 @media screen and (max-width: 76.234375em) {
   .gp-brand { margin-left: 0.2rem; flex-grow: 1; }
@@ -249,8 +297,24 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .md-search-result__meta { font-size: var(--gp-text-sm); color: var(--gp-muted); background-color: var(--gp-surface); }
 .md-search-result__article { font-size: var(--gp-text-sm); }
 .md-search-result__teaser { font-size: var(--gp-text-sm); color: var(--gp-muted); }
-.md-typeset .footnote { font-size: var(--gp-text-sm); color: var(--gp-muted); }
 .md-search-result mark { color: var(--gp-link); }
+
+/* The header of the home page has the color of the slate field, so the field runs to the top
+ * edge; its hairline shows once the field has passed under it (overrides/main.html). The
+ * wordmark of each color scheme keeps its letters: graphite on the light field, light on the
+ * dark one. */
+body:has(.gp-poster) .md-header { color: var(--gp-on-poster); background-color: var(--gp-poster); }
+body:has(.gp-poster) .md-header::after { background-color: var(--gp-poster-line); }
+body:has(.gp-poster) :is(.gp-sections__link, .md-header__button.md-icon, .md-source) { color: var(--gp-on-poster-muted); }
+body:has(.gp-poster) :is(.gp-sections__link, .md-header__button.md-icon, .md-source):is(:hover, :focus-visible) { color: var(--gp-on-poster); }
+@media screen and (min-width: 60em) {
+  body:has(.gp-poster) .md-search__form { background-color: var(--gp-poster-input); box-shadow: inset 0 0 0 1px var(--gp-poster-line); }
+  body:has(.gp-poster) .md-search__form:hover { background-color: var(--gp-bg); }
+  body:has(.gp-poster) .md-search__input::placeholder,
+  body:has(.gp-poster) .md-search__icon[for="__search"] { color: var(--gp-on-poster-muted); }
+  body:has(.gp-poster) [data-md-toggle="search"]:checked ~ .md-header .md-search__form { background-color: var(--gp-bg); }
+  body:has(.gp-poster) [data-md-toggle="search"]:checked ~ .md-header .md-search__icon[for="__search"] { color: var(--gp-muted); }
+}
 
 /* ------------------------------------------------------------------ navigation */
 .md-nav { font-size: var(--gp-text-sm); }
@@ -272,14 +336,37 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
   .md-nav__source { color: var(--gp-ink); background-color: var(--gp-surface); }
 }
 
-/* ------------------------------------------------------------------ footer */
-.md-footer { border-top: 1px solid var(--gp-line-soft); }
+/* ------------------------------------------------------------------ footer
+ * The links to the previous and the next page on the page's ground, then a band of the slate
+ * field with the wordmark, the project links and the copyright (overrides/partials/footer.html). */
+.md-footer { border-top: 0; background-color: var(--gp-bg); }
+.md-footer__inner { border-top: 1px solid var(--gp-line-soft); }
 .md-footer__link { opacity: 1; padding-top: 1.1rem; padding-bottom: 0.9rem; }
 .md-footer__link:is(:hover, :focus-visible) { opacity: 1; color: var(--gp-link); }
 .md-footer__title { font-size: var(--gp-text-body); font-weight: 600; }
 .md-footer__direction { font-size: var(--gp-text-sm); opacity: 1; color: var(--gp-muted); }
-.md-footer-meta { border-top: 1px solid var(--gp-line-soft); background-color: var(--gp-bg); }
-.md-copyright { font-size: var(--gp-text-sm); color: var(--gp-muted); }
+
+.gp-foot { color: var(--gp-on-poster); background-color: var(--gp-poster); border-top: 1px solid var(--gp-poster-line); }
+[data-md-color-scheme="default"] .gp-foot .gp-only-dark,
+[data-md-color-scheme="slate"] .gp-foot .gp-only-light { display: none; }
+.gp-foot__inner {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.8rem 2.4rem;
+  padding: 2rem 1.2rem 1.6rem;
+}
+.gp-foot__brand { display: block; }
+.gp-foot__brand img { display: block; width: auto; height: 1.5rem; }
+.gp-foot__links {
+  display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.4rem 1.6rem; margin: 0; padding: 0;
+  list-style: none; font-size: var(--gp-text-sm); font-weight: 500;
+}
+.gp-foot__links a { color: var(--gp-on-poster); }
+.gp-foot__links a:is(:hover, :focus-visible) { color: var(--gp-on-poster); text-decoration: underline; text-underline-offset: 0.2em; }
+.gp-foot__copy { grid-column: 1 / -1; margin: 0.8rem 0 0; font-size: var(--gp-text-sm); color: var(--gp-on-poster-muted); }
+@media screen and (max-width: 44.9375em) {
+  .gp-foot__inner { grid-template-columns: minmax(0, 1fr); padding: 1.6rem 0.8rem 1.2rem; }
+  .gp-foot__links { justify-content: flex-start; }
+}
+
 .md-top {
   font-size: var(--gp-text-sm); color: var(--gp-ink); background-color: var(--gp-bg);
   border-radius: var(--gp-radius); box-shadow: 0 0 0 1px var(--gp-line), var(--md-shadow-z2);
@@ -287,22 +374,22 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .md-top:is(:hover, :focus-visible) { color: var(--gp-on-accent); background-color: var(--gp-accent); }
 .md-tooltip, .md-tooltip2 { font-size: var(--gp-text-sm); }
 
-/* ------------------------------------------------------------------ type */
+/* ------------------------------------------------------------------ type
+ * Body text at the normal width; headings narrow the width axis and raise the weight. */
 .md-typeset {
-  font-size: var(--gp-text-body); line-height: 1.65;
-  font-feature-settings: "calt", "cv05", "cv08";
+  font-size: var(--gp-text-body); line-height: 1.65; font-feature-settings: "kern", "calt";
 }
 .md-typeset :is(h1, h2, h3, h4, h5, h6) { color: var(--gp-ink); text-wrap: balance; }
 .md-typeset h1 {
-  margin: 0 0 0.9em; font-size: var(--gp-text-title); line-height: 1.15; font-weight: 700;
-  letter-spacing: -0.03em;
+  margin: 0 0 0.9em; font-size: var(--gp-text-title); line-height: 1.15; font-stretch: 80%;
+  font-weight: 800; letter-spacing: -0.02em;
 }
 .md-typeset h2 {
-  margin: 2.2em 0 0.6em; font-size: var(--gp-text-heading); line-height: 1.3; font-weight: 650;
-  letter-spacing: -0.02em;
+  margin: 2.2em 0 0.6em; font-size: var(--gp-text-heading); line-height: 1.3; font-stretch: 85%;
+  font-weight: 750; letter-spacing: -0.01em;
 }
 .md-typeset h3 {
-  margin: 1.8em 0 0.5em; font-size: var(--gp-text-body); line-height: 1.5; font-weight: 650;
+  margin: 1.8em 0 0.5em; font-size: var(--gp-text-body); line-height: 1.5; font-weight: 700;
   letter-spacing: -0.005em;
 }
 .md-typeset h2 + h3 { margin-top: 0.8em; }
@@ -312,18 +399,24 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .md-typeset small { font-size: var(--gp-text-sm); color: var(--gp-muted); }
 .md-typeset a { text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 .md-typeset a:is(:hover, :focus-visible) { color: var(--gp-link-strong); text-decoration: underline; }
-.md-typeset :is(a.md-button, a.headerlink, .md-content__button):is(:hover, :focus-visible) { text-decoration: none; }
+.md-typeset :is(a.headerlink, .md-content__button):is(:hover, :focus-visible) { text-decoration: none; }
 .md-typeset hr { border-bottom-color: var(--gp-line-soft); }
 .md-typeset .headerlink { color: var(--gp-line); }
 .md-typeset :target > .headerlink, .md-typeset .headerlink:is(:hover, :focus-visible) { color: var(--gp-link); }
-.md-content__button { color: var(--gp-muted); }
+.md-typeset .footnote { font-size: var(--gp-text-sm); color: var(--gp-muted); }
+.md-typeset .md-content__button { color: var(--gp-muted); }
 
-/* Prose keeps a reading measure; tables, code, figures and tabs use the column. */
+/* Prose keeps a reading measure; tables, code, figures and tabs use the column. A figure is
+ * a paragraph with one picture, or with a light and a dark picture (`#only-light`,
+ * `#only-dark`), each of them bare or in a link. */
 .md-typeset > :is(p, ul, ol, dl, blockquote),
 .md-typeset :is(li, dd) > p,
 .md-typeset .tabbed-block > :is(p, ul, ol),
 .md-typeset details > :is(p, ul, ol) { max-width: var(--gp-measure); }
-.md-typeset > p:has(> img:only-child), .md-typeset > p:has(> a:only-child > img) { max-width: none; }
+.md-typeset > p:has(> img:only-child),
+.md-typeset > p:has(> a:only-child > img),
+.md-typeset > p:has(> img[src*="#only-"]),
+.md-typeset > p:has(> a > img[src*="#only-"]) { max-width: none; }
 
 /* ------------------------------------------------------------------ code */
 .md-typeset code { font-size: 0.875em; border-radius: 0.25rem; font-feature-settings: "calt" 0, "liga" 0; }
@@ -366,9 +459,8 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .md-typeset table:not([class]) {
   font-size: var(--gp-text-sm); line-height: 1.5; border: 0; border-radius: 0; box-shadow: none;
 }
-/* Figures line up in their columns: the aligned columns, and the value columns of a table
- * of figures (after its name columns). Only there: the tabular figures of Inter come with
- * tabular hyphens, which would space out names such as GraspNet-1Billion or RA-L. */
+/* Figures line up in the aligned columns, and in the value columns of a table of figures
+ * (after its name columns). */
 .md-typeset table:not([class]) :is(td, th):is([align="right"], [align="center"]),
 .md-typeset .gp-figures table:not([class]) td:nth-child(n+3) { font-variant-numeric: tabular-nums; }
 .md-typeset table:not([class]) th {
@@ -382,8 +474,8 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .md-typeset table:not([class]) tbody tr:hover { background-color: var(--gp-surface); box-shadow: none; }
 .md-typeset table code { font-size: var(--gp-text-xs); }
 .md-typeset__table { margin-bottom: 1em; }
-/* Names that must not break inside (option names, extras). */
-.md-typeset .gp-nowrap { white-space: nowrap; }
+/* Names and terms that must not break inside (option names, extras, 6-DoF). */
+.md-typeset .gp-nowrap, .gp-poster .gp-nowrap { white-space: nowrap; }
 /* Identifiers keep their shape: a column grows instead of breaking a name. */
 .md-typeset table:not([class]) :is(td, th) code { word-break: normal; overflow-wrap: normal; }
 
@@ -400,14 +492,6 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .md-typeset .gp-figures .md-typeset__table { min-width: 100%; }
 .md-typeset .gp-figures table:not([class]) { display: table; }
 .md-typeset .gp-figures table:not([class]) td { white-space: nowrap; }
-
-/* Result tables with many columns (<div class="gp-results" markdown>, the GraspNet-1Billion
- * page): the compact step and narrow cells fit the column; the tables of a page share one
- * width and the values of a cell stay on one line. */
-.md-typeset .gp-results .md-typeset__table { min-width: 100%; }
-.md-typeset .gp-results table:not([class]) { display: table; font-size: var(--gp-text-xs); }
-.md-typeset .gp-results table:not([class]) th { min-width: 0; }
-.md-typeset .gp-results table:not([class]) :is(th, td) { padding: 0.5em; }
 
 /* A table whose first column is a short label (<div class="gp-keys" markdown>). */
 .md-typeset .gp-keys table:not([class]) td:first-child { white-space: nowrap; }
@@ -469,14 +553,6 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
   border-left: 2px solid var(--gp-line);
 }
 
-/* ------------------------------------------------------------------ buttons */
-.md-typeset .md-button {
-  padding: 0.55em 1.3em; font-size: var(--gp-text-sm); font-weight: 600; border-width: 1px;
-  border-radius: var(--gp-radius); color: var(--gp-ink); border-color: var(--gp-line);
-}
-.md-typeset .md-button--primary { color: var(--gp-on-accent); background-color: var(--gp-accent); border-color: var(--gp-accent); }
-.md-typeset .md-button:is(:hover, :focus-visible) { color: var(--gp-on-accent); background-color: var(--gp-accent-hover); border-color: var(--gp-accent-hover); }
-
 /* ------------------------------------------------------------------ indexes
  * An entry list (<dl> in <div class="gp-index" markdown>): the page on the left, one line
  * on what it holds on the right, hairlines between the rows. */
@@ -502,51 +578,197 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .md-typeset .gp-meta { margin-top: -0.4em; color: var(--gp-muted); }
 .md-typeset .gp-meta code { color: var(--gp-ink); }
 
-/* ------------------------------------------------------------------ home
- * overrides/home.html: the tagline at display size, the introduction and one action; under
- * them the overview figure over the full width of the column (its smallest text at 13 px or
- * more), then the index of the documentation and the rest of docs/index.md. On a narrow
- * screen the index comes before the figure, which is then its portrait variant. */
-.gp-home .md-main__inner, .md-main__inner:has(> .gp-home) { margin-top: 0; }
-.gp-home .md-content__inner { margin-top: 0; padding-top: 0; }
-.gp-home .md-content__inner::before { display: none; }
-.md-typeset .gp-masthead { padding: 1.8rem 0 1.6rem; }
-.md-typeset .gp-masthead h1 {
-  max-width: 26ch; margin: 0 0 1.1rem; font-size: var(--gp-text-display); line-height: 1.02;
-  font-weight: 700; letter-spacing: -0.045em;
-}
-.md-typeset .gp-masthead p { max-width: 62ch; margin: 0 0 1.2rem; color: var(--gp-muted); }
-.md-typeset .gp-masthead .md-button { margin: 0; }
-.md-typeset .gp-opening { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 1.6rem; }
-.gp-home .gp-opening .gp-opening__figure p { max-width: none; margin: 0; }
-.gp-home .gp-figure { display: block; width: 100%; height: auto; }
-@media screen and (min-width: 60em) {
-  .md-typeset .gp-opening__figure { order: -1; }
-  .md-typeset .gp-opening .gp-index dl {
-    grid-template-columns: repeat(2, fit-content(14rem) minmax(0, 1fr)); max-width: none;
-  }
-  .md-typeset .gp-opening .gp-index dd { padding-right: 2.4rem; }
-}
-.gp-home .md-content__inner > h2 { margin-top: 2.6em; }
-.gp-home .md-content__inner > :is(h2, h3) .headerlink { display: none; }
-.gp-home p:has(.gp-figure) { max-width: none; margin: 0 0 1.6rem; }
-.gp-home .gp-methods table:not([class]) { display: table; width: 100%; }
-.gp-home .gp-methods td:first-child { min-width: 11rem; font-weight: 600; }
-.gp-home .gp-methods td:first-child a { color: var(--gp-ink); }
-.gp-home .gp-methods td:nth-child(2) { min-width: 9rem; color: var(--gp-muted); }
-/* On a phone the overview is its portrait variant (tools/make_home_page.py), at most this
- * wide so that it is not enlarged past its pixels. */
-@media screen and (max-width: 44.9375em) {
-  .gp-home .gp-figure { max-width: 26rem; }
-}
-@media screen and (max-width: 59.9375em) {
-  .md-typeset .gp-masthead { padding: 1.6rem 0 1.2rem; }
-  .gp-home .gp-methods :is(th, td):nth-child(2) { display: none; }
-  .gp-home .gp-methods td:first-child { min-width: 8rem; }
-}
-
 /* ------------------------------------------------------------------ pictures
  * Screenshots of the app sit in a hairline frame. */
 .md-typeset img.gp-shot, .md-typeset img[src$="explore-run.webp"] {
   border: 1px solid var(--gp-line); border-radius: var(--gp-radius);
+}
+
+/* ------------------------------------------------------------------ home: poster
+ * overrides/home.html. A slate field under the header of the same color: the tagline, whose
+ * last words fill the width of the column, the ranked rows of the leaderboard, one line on
+ * the library and the quick start. */
+.md-main__inner:has(> .gp-home) { max-width: none; margin: 0; }
+.gp-home > .md-typeset { margin: 0; font-size: var(--gp-home-body); }
+.gp-poster { color: var(--gp-on-poster); background-color: var(--gp-poster); overflow: hidden; }
+.gp-poster__inner {
+  max-width: 68rem; margin: 0 auto; padding: 1.1rem 1.2rem 2rem; container-type: inline-size;
+}
+.gp-poster__title { position: relative; margin: 0; color: var(--gp-on-poster); font-weight: 800; }
+.gp-poster__giant { color: var(--gp-poster-display); }
+.gp-poster__lead {
+  display: block; font-size: clamp(1.15rem, 0.7rem + 1.5vw, 2rem); font-weight: 600;
+  line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance;
+}
+/* 5.25 em is the advance of "robotic grasping" at 62 % width and weight 850 with the
+ * tracking below, so the line fills the width of the column. */
+.gp-poster__giant {
+  display: block; margin: 0.06em 0 0 -0.04em; font-size: calc(100cqi / 5.25); font-stretch: 62%;
+  font-weight: 850; line-height: 0.78; letter-spacing: -0.025em; white-space: nowrap;
+}
+.gp-poster__close {
+  display: flex; align-items: center; justify-content: space-between; gap: 2.4rem; margin-top: 1.5rem;
+}
+.gp-poster__close p {
+  max-width: 68ch; margin: 0; font-size: var(--gp-home-body); line-height: 1.5; color: var(--gp-on-poster);
+  text-wrap: pretty;
+}
+.gp-poster__action {
+  display: inline-flex; flex: none; align-items: center; gap: 0.6rem; padding: 0.7rem 1.3rem 0.7rem 1.4rem;
+  font-size: var(--gp-home-body); font-weight: 650; line-height: 1; color: var(--gp-on-action);
+  background-color: var(--gp-action); border-radius: 0.2rem;
+}
+.gp-poster__action::after { content: "\2192"; transition: transform 180ms var(--gp-ease); }
+.gp-poster__action:is(:hover, :focus-visible) { color: var(--gp-on-action); }
+.gp-poster__action:is(:hover, :focus-visible)::after { transform: translateX(0.2rem); }
+.gp-poster__action:focus-visible { outline: 2px solid var(--gp-accent-line); outline-offset: 3px; }
+@media screen and (max-width: 44.9375em) {
+  .gp-poster__inner { padding: 1.1rem 0.8rem 1.6rem; }
+  .gp-poster__close { flex-direction: column; align-items: flex-start; gap: 1.2rem; margin-top: 1.4rem; }
+}
+
+/* ------------------------------------------------------------------ home: leaderboard rows
+ * The ranked rows of the leaderboard of each benchmark, set as poster type on the slate
+ * field: condensed Archivo for ranks, names and values, slate blue bars for the measured AP
+ * and orange ticks for the reported values. docs/javascripts/hero.js
+ * cycles the benchmarks and animates transform, opacity, filter and clip-path only. Without
+ * the script the first benchmark stands still. */
+.gp-hero {
+  --gp-hero-row: 3rem;
+  --gp-hero-muted: var(--gp-on-poster-muted);
+  --gp-hero-track: var(--gp-track);
+  --gp-hero-fill: var(--gp-bar);
+  --gp-hero-tick: var(--gp-tick);
+  --gp-hero-well: var(--gp-well);
+  --gp-hero-pill: var(--gp-pill);
+  --gp-hero-pill-ink: var(--gp-on-poster);
+  position: relative; margin-top: 0.9rem; color: var(--gp-on-poster); font-variant-numeric: tabular-nums;
+  font-feature-settings: "kern", "tnum";
+}
+.gp-hero p { margin: 0; }
+
+/* The benchmarks are a segmented control in a well; the pill and the ink copy of the labels
+ * above it are clipped to the choice. */
+.gp-hero__seg { display: inline-block; padding: 0.15rem; background: var(--gp-hero-well); border-radius: 999px; }
+.gp-hero__track { position: relative; display: flex; }
+.gp-hero__pill, .gp-hero__ink { position: absolute; inset: 0; border-radius: 999px; clip-path: inset(0 100% 0 0 round 999px); pointer-events: none; }
+.gp-hero__pill { background: var(--gp-hero-pill); }
+.gp-hero__ink { z-index: 2; display: flex; color: var(--gp-hero-pill-ink); }
+.gp-hero__ink span { flex: 1 1 auto; }
+.gp-hero__opt, .gp-hero__ink span {
+  position: relative; margin: 0; padding: 0.45rem 0.95rem; border: 0; border-radius: 999px;
+  font: inherit; font-size: 0.7rem; font-weight: 650; line-height: 1.2; white-space: nowrap; text-align: center;
+}
+.gp-hero__opt { z-index: 1; color: var(--gp-hero-muted); background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color 160ms var(--gp-ease); }
+.gp-hero__opt span { display: inline-block; }
+@media (hover: hover) { .gp-hero__opt:hover { color: var(--gp-on-poster); } }
+.gp-hero:not(.is-live) .gp-hero__opt[aria-checked="true"] { color: var(--gp-hero-pill-ink); background: var(--gp-hero-pill); }
+.gp-hero__opt:focus-visible { outline: 2px solid var(--gp-accent-line); outline-offset: 2px; }
+
+/* Rows stand in slots of a list of fixed height and move by transform only. */
+.gp-hero__rows { position: relative; height: calc(6 * var(--gp-hero-row)); margin: 1rem 0 0; padding: 0; list-style: none; isolation: isolate; }
+.gp-hero__row {
+  position: absolute; left: 0; right: 0; top: 0; height: var(--gp-hero-row);
+  display: grid; grid-template-columns: 2.2rem minmax(0, 13.2rem) 5.6rem minmax(0, 1fr) 6.2rem; align-items: center; column-gap: 1.2rem;
+  transform: translateY(calc(var(--slot) * var(--gp-hero-row))); will-change: transform, opacity, filter;
+  border-top: 1px solid var(--gp-poster-line);
+}
+.gp-hero__row[data-slot="-1"] { opacity: 0; visibility: hidden; }
+.gp-hero__rank { font-size: 1.35rem; font-stretch: 70%; font-weight: 700; line-height: 1; color: var(--gp-hero-muted); }
+.gp-hero__name { display: contents; }
+.gp-hero__name b { min-width: 0; font-size: 1.55rem; font-stretch: 72%; font-weight: 800; line-height: 1; letter-spacing: -0.01em; white-space: nowrap; }
+.gp-hero__name small { font-size: 0.7rem; font-weight: 500; line-height: 1.2; color: var(--gp-hero-muted); white-space: nowrap; }
+.gp-hero__bar { position: relative; height: 0.6rem; container-type: inline-size; }
+.gp-hero__bar::before { content: ""; position: absolute; inset: 0; background: var(--gp-hero-track); border-radius: 0.3rem; }
+.gp-hero__fill { position: absolute; inset: 0; background: var(--gp-hero-fill); border-radius: 0.3rem; transform-origin: 0 50%; }
+.gp-hero__tick {
+  position: absolute; left: -1.5px; top: -0.45rem; bottom: -0.45rem; width: 3px; background: var(--gp-hero-tick);
+  border-radius: 2px; box-shadow: 0 0 0 1.5px var(--gp-poster);
+}
+.gp-hero__val { justify-self: end; font-size: 2.1rem; font-stretch: 70%; font-weight: 800; line-height: 1; letter-spacing: -0.01em; }
+
+/* Rolling digits: each digit is a window one glyph wide with soft top and bottom edges. */
+.gp-hero__num { display: inline-flex; white-space: pre; }
+.gp-hero__digit {
+  position: relative; display: inline-block; height: 1.08em; overflow: hidden; vertical-align: top;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 0.12em, #000 calc(100% - 0.12em), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 0.12em, #000 calc(100% - 0.12em), transparent);
+}
+.gp-hero__digit::before { content: "0"; visibility: hidden; }
+.gp-hero__glyph { position: absolute; inset: 0; text-align: center; will-change: transform, opacity, filter; }
+.gp-hero__sep { display: inline-block; height: 1.08em; }
+.gp-hero__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.gp-hero__foot {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 1.6rem; padding-top: 0.7rem;
+  border-top: 1px solid var(--gp-poster-line); font-size: 0.7rem; line-height: 1.45; color: var(--gp-hero-muted);
+}
+/* The caption shown and a hidden copy of each caption share one cell of a grid. The foot
+ * takes the height of the longest caption at every width. */
+.gp-hero__caption { display: grid; flex: 1 1 auto; }
+.gp-hero__caption > * { grid-area: 1 / 1; }
+.gp-hero__sizer { visibility: hidden; }
+.gp-hero__swap { will-change: opacity, filter, transform; }
+.gp-hero__legend { display: flex; flex: none; align-items: center; gap: 0.5rem; white-space: nowrap; }
+.gp-hero__legend i { display: inline-block; width: 1.2rem; height: 0.45rem; background: var(--gp-hero-fill); border-radius: 0.25rem; }
+.gp-hero__legend b { display: inline-block; width: 3px; height: 0.9rem; margin-left: 0.7rem; background: var(--gp-hero-tick); border-radius: 2px; }
+
+/* On a phone a row has two lines: rank, name and value, then the bar. */
+@media screen and (max-width: 44.9375em) {
+  .gp-hero { --gp-hero-row: 3.3rem; margin-top: 1.1rem; }
+  .gp-hero__seg { display: block; }
+  .gp-hero__opt, .gp-hero__ink span { flex: 1 1 auto; padding: 0.45rem 0.55rem; }
+  .gp-hero__row { grid-template-columns: 1.3rem minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 0.6rem; row-gap: 0.45rem; align-content: center; }
+  .gp-hero__rank { font-size: 1.05rem; }
+  .gp-hero__name b { font-size: 1.15rem; }
+  .gp-hero__name small { display: none; }
+  .gp-hero__bar { grid-column: 2 / 4; grid-row: 2; height: 0.4rem; }
+  .gp-hero__tick { top: -0.3rem; bottom: -0.3rem; }
+  .gp-hero__val { grid-column: 3; grid-row: 1; font-size: 1.4rem; }
+  .gp-hero__foot { flex-direction: column; align-items: stretch; gap: 0.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .gp-hero__opt { transition: none; } }
+
+/* ------------------------------------------------------------------ home: bands
+ * The sections of docs/index.md: the leaderboard figure on the page's ground, then the entry
+ * pages of the documentation on a band of the slate field. */
+.gp-band { padding: 3.6rem max(1.2rem, calc(50% - 32.8rem)); }
+.gp-band > h2 {
+  margin: 0 0 1.6rem; font-size: var(--gp-home-heading); font-stretch: 70%; font-weight: 800;
+  line-height: 1; letter-spacing: -0.02em;
+}
+.gp-band > h2 .headerlink { display: none; }
+.gp-band > h2 a { color: inherit; text-decoration: none; }
+.gp-band > h2 a::after {
+  content: "\2192"; display: inline-block; margin-left: 0.3em; font-stretch: 100%; color: var(--gp-accent-line);
+  transition: transform 180ms var(--gp-ease);
+}
+.gp-band > h2 a:is(:hover, :focus-visible) { color: inherit; text-decoration: none; }
+.gp-band > h2 a:is(:hover, :focus-visible)::after { transform: translateX(0.25rem); }
+.gp-board-figure { max-width: 41rem; }
+.gp-board-figure picture, .gp-board-figure img { display: block; width: 100%; height: auto; }
+
+.gp-band--paths { color: var(--gp-on-band); background-color: var(--gp-band); }
+.gp-band--paths > h2 { color: var(--gp-on-band); }
+.gp-paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.4rem; }
+.gp-paths > p { margin: 0; }
+.gp-paths a {
+  position: relative; display: grid; gap: 0.4rem; padding: 1.2rem 2.4rem 1.4rem 0;
+  font-size: var(--gp-home-heading); font-stretch: 70%; font-weight: 800; line-height: 1.05;
+  letter-spacing: -0.015em; color: var(--gp-on-band); text-decoration: none; border-top: 1px solid var(--gp-band-line);
+}
+.gp-paths a span {
+  max-width: 46ch; font-size: var(--gp-home-body); font-stretch: 100%; font-weight: 400; line-height: 1.5;
+  letter-spacing: 0; color: var(--gp-band-muted);
+}
+.gp-paths a::after {
+  content: "\2192"; position: absolute; top: 1.2rem; right: 0; font-stretch: 100%; font-weight: 500;
+  color: var(--gp-band-link); transition: transform 180ms var(--gp-ease);
+}
+.gp-paths a:is(:hover, :focus-visible) { color: var(--gp-on-band); text-decoration: none; }
+.gp-paths a:is(:hover, :focus-visible)::after { transform: translateX(0.25rem); }
+.gp-band--paths :focus-visible { outline-color: var(--gp-on-band); }
+@media screen and (max-width: 44.9375em) {
+  .gp-band { padding-top: 2.4rem; padding-bottom: 2.4rem; }
+  .gp-paths { grid-template-columns: minmax(0, 1fr); }
 }

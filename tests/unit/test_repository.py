@@ -71,18 +71,60 @@ def test_the_resolved_config_of_a_run_loads_again(tmp_path):
 
 
 def test_the_brand_pictures_are_what_their_tool_writes():
+    """The logo, the favicon and the wordmarks set their letters as outlines of Outfit
+    (``tools/fonts``), which the tool reads with fontTools."""
+    pytest.importorskip("fontTools")
     from tools import make_brand_assets
 
     assert not make_brand_assets.stale(), "stale: run `python -m tools.make_brand_assets`."
 
 
-@pytest.mark.parametrize("name", ["make_overview_figure", "make_social_card"])
-def test_a_picture_with_a_digest_is_current(name):
-    """The overview figure and the social card store the SHA-256 of their content. The check
-    of each tool compares it with the repository. It runs in its own process, because the
-    overview reads the registries of the package."""
+def test_the_animated_wordmark_plays_once_and_keeps_still_with_reduced_motion():
+    """The arm of the README wordmark moves once and each of its keyframes ends on the pose
+    of the still wordmark. With reduced motion no part of it is animated."""
+    for name in ("wordmark-animated.svg", "wordmark-animated-dark.svg"):
+        picture = text(f"resources/{name}")
+        assert "@keyframes" in picture and "infinite" not in picture, name
+        ends = re.findall(r"@keyframes [\w-]+\{.*?100%\{transform:([^}]*)\}\}", picture)
+        assert len(ends) == picture.count("@keyframes"), name
+        assert set(ends) <= {"rotate(0deg)", "translate(0px,0)", "translate(0px,0px)"}, name
+        assert re.search(
+            r"@media \(prefers-reduced-motion:reduce\)\{[^{}]+\{animation:none\}\}", picture
+        ), name
+    for name in ("wordmark.svg", "wordmark-dark.svg"):
+        assert "<style>" not in text(f"docs/assets/{name}"), name
+
+
+def test_the_explorer_shows_the_mark_of_the_site():
+    """The live explorer inlines the small mark of ``docs/assets/favicon.svg`` in its header
+    and serves it as the icon of its tab."""
+    from grasppanda.combine import explore
+
+    mark = re.search(r"</title>(.*)</svg>", text("docs/assets/favicon.svg"), re.S)
+    assert mark, "docs/assets/favicon.svg has no title"
+    assert explore._LOGO.startswith('<svg viewBox="0 0 32 32"')
+    assert explore._LOGO.endswith(mark.group(1) + "</svg>")
+
+
+def test_the_social_card_is_current():
+    """The social card stores the SHA-256 of its texts and inputs; the check of its tool
+    compares it with the repository."""
     checked = subprocess.run(
-        [sys.executable, "-m", f"tools.{name}", "--check"],
+        [sys.executable, "-m", "tools.make_social_card", "--check"],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert checked.returncode == 0, checked.stdout + checked.stderr
+
+
+def test_the_leaderboard_figure_is_current():
+    """The check runs in its own process, because the rows of the leaderboard read the
+    registries of the package."""
+    pytest.importorskip("fontTools")
+    checked = subprocess.run(
+        [sys.executable, "-m", "tools.make_leaderboard_figure", "--check"],
         cwd=REPO,
         capture_output=True,
         text=True,
@@ -92,59 +134,48 @@ def test_a_picture_with_a_digest_is_current(name):
 
 
 def test_the_brand_texts_are_the_tagline_of_the_project():
-    """The banner, the social card and the ``og:image:alt`` of the site carry the description
-    of ``pyproject.toml``. The description of the card has at most 110 characters."""
-    from tools import make_brand_assets, make_social_card
+    """The animated wordmark carries the description of ``pyproject.toml``, and the
+    ``og:image:alt`` and ``twitter:image:alt`` of the site describe the social card."""
+    from tools import make_brand_assets
 
     tagline = tomllib.loads(text("pyproject.toml"))["project"]["description"]
-    assert make_brand_assets.TAGLINE == make_social_card.HEADLINE == tagline
-    assert len(make_social_card.DESCRIPTION) <= 110
-    for name in ("banner-light.svg", "banner-dark.svg"):
+    assert tagline == make_brand_assets.TAGLINE
+    for name in ("wordmark-animated.svg", "wordmark-animated-dark.svg"):
         assert f'aria-label="GraspPanda: {tagline}"' in text(f"resources/{name}"), name
-    alt = f'<meta property="og:image:alt" content="GraspPanda: {tagline}">'
-    assert alt in text("overrides/main.html")
+    card = (
+        "GraspPanda, benchmark grasp detectors. A tilted grid of tiles with the measured AP (%) "
+        "of each ranked method on GraspNet-1Billion, RealSense camera."
+    )
+    assert f'<meta property="og:image:alt" content="{card}">' in text("overrides/main.html")
+    assert f'<meta name="twitter:image:alt" content="{card}">' in text("overrides/main.html")
 
 
-def test_the_overview_figure_draws_the_families_and_benchmarks_of_the_pages():
-    """The tiles of the reproductions are the families of the page generator with their
-    benchmarks, and the left column holds the datasets and methods of the library."""
-    from tools import make_overview_figure, make_reproduction_pages
-
-    found = make_overview_figure.content()
-    assert [title for title, _ in found.families] == [
-        title for title, _ in make_reproduction_pages.FAMILIES.values()
-    ]
-    assert [list(names) for _, names in found.families] == [
-        list(make_reproduction_pages.BENCHMARKS[family])
-        for family in make_reproduction_pages.FAMILIES
-    ]
-    assert {"GraspNet-1Billion", "GraspClutter6D"} <= set(found.datasets)
-    assert [command for _, command in found.commands] == [
-        "grasppanda train",
-        "grasppanda test",
-        "grasppanda demo",
-    ]
-
-
-def test_a_mark_of_the_benchmark_figure_stays_within_its_radius_of_its_value():
+def test_a_mark_of_the_agreement_figure_stays_near_its_value():
     """Entries of a family that are closer than one mark share a hexagonal grid. No two marks
-    overlap, and each mark moves along the axis by less than its radius."""
-    from math import dist
+    overlap, and each mark moves along the axis by at most half a column of the grid, about the
+    radius of a mark."""
+    from math import dist, sqrt
 
+    from tools import make_agreement_figure as agreement
     from tools import render_reproduction_figure as figure
 
     entries, _ = figure.load()
     assert entries, "no entry with a reported and a measured headline value"
-    for dot in figure.DOTS:
-        apart = 2 * dot + figure.GAP
+    for name, lay in agreement.LAYOUTS.items():
+        apart = 2 * lay.radius + agreement.GAP
+        shift = apart * sqrt(3) / 4 + 1e-9
+        scale = (lay.x1 - lay.x0) / (2 * figure.LIMIT)
         for family, _ in figure.FAMILIES:
             values = [entry.difference for entry in entries if entry.family == family]
-            xs = [3.0 * value for value in values if abs(value) <= figure.LIMIT]
+            xs = [lay.x0 + (v + figure.LIMIT) * scale for v in values if abs(v) <= figure.LIMIT]
             places = figure.swarm(xs, apart)
-            assert all(abs(place[0] - x) < dot for place, x in zip(places, xs)), family
+            assert all(abs(place[0] - x) <= shift for place, x in zip(places, xs)), (
+                name,
+                family,
+            )
             assert all(
                 dist(a, b) >= apart - 1e-6 for i, a in enumerate(places) for b in places[:i]
-            ), family
+            ), (name, family)
 
 
 def test_the_pipeline_figure_draws_both_families_from_the_slots_of_the_methods(chips):
@@ -160,7 +191,8 @@ def test_the_pipeline_figure_draws_both_families_from_the_slots_of_the_methods(c
     ]
     assert [box.key for box in found.own_boxes if box.key] == ["image_encoder"]
     assert set(found.shared) == {"post", "optimizer", "schedule", "hooks", "augment"}
-    figure = (REPO / "resources" / "pipeline.svg").read_text(encoding="utf-8")
+    pytest.importorskip("fontTools")
+    figure = " ".join(make_brand_assets.pipeline_words())  # the text is drawn as outlines
     for name in [*seed, *found.own_methods, "GraspNet-1Billion", "GraspClutter6D"]:
         assert name in figure
     assert "dense-contact" not in figure and "Contact-GraspNet" not in figure

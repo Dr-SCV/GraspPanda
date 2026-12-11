@@ -1,19 +1,21 @@
 """Tests of the README files, ``README.md`` and ``README_zh-CN.md``.
 
 Covered: the generated blocks of ``tools/make_readme.py`` and the rows of its tables, the
-section structure and the numbers of the two languages, links and picture paths, the command
-lines of the code blocks, the counts of methods, and the versions, numbers and names that the
-text states.
+pictures of the README (their sources, descriptions, sizes and the files of
+``tools/make_hero.py`` and ``tools/make_agreement_figure.py``), the section structure and the
+numbers of the two languages, links, the command lines of the code blocks, the counts of
+methods, and the versions and names that the text states.
 """
 
 from __future__ import annotations
 
 import argparse
+import html
 import importlib.util
 import itertools
+import math
 import re
 import shlex
-import subprocess
 import sys
 from pathlib import Path
 
@@ -25,8 +27,8 @@ except ModuleNotFoundError:  # Python 3.10: the backport, installed with pytest
     import tomli as tomllib
 
 from grasppanda.cli.main import build_parser
-from grasppanda.config import Config, configs_root
-from grasppanda.hub import ModelEntry, Result, load_metafiles
+from grasppanda.config import configs_root
+from grasppanda.hub import load_metafiles
 
 from .conftest import REPO
 
@@ -46,38 +48,31 @@ def tool(name: str):
 README = tool("make_readme")
 PAGES = tool("make_reproduction_pages")
 CHIPS = tool("docs_chips")
+HERO = tool("make_hero")
+AGREEMENT = tool("make_agreement_figure")
 
 ENGLISH = "README.md"
 READMES = sorted(path.name for path in REPO.glob("README*.md"))
 #: Level-2 sections of the English README, in order. The Chinese README has the same sections
 #: at the same positions.
-SECTIONS = (
-    "Introduction",
-    "Features",
-    "Supported methods",
-    "Benchmark",
-    "Installation",
-    "Quick start",
-    "Documentation",
-    "Status",
-    "Contributing",
-    "Citation",
-    "License",
-    "Acknowledgments",
-)
-#: Pictures of a README, in order: ``resources/<name>-light.png`` and ``-dark.png``.
-PICTURES = ("banner", "overview", "benchmark")
-MAX_LINES = 279
+SECTIONS = ("Leaderboard", "Reproductions", "Installation")
+#: The pictures of a README in order: the stem of their files in ``resources/``.
+PICTURES = ("wordmark-animated", "hero-board", "leaderboard", "agreement")
+#: Pictures with a narrow version for phones and narrow windows: stem → ``(wide, narrow)`` infixes of the files.
+NARROW_PICTURES = {"leaderboard": ("", "-narrow"), "agreement": ("-wide", "-narrow")}
+MAX_LINES = 120
 #: Chinese words of the patterns below, as code points: the numerals 2 to 10 and 100, measure
-#: words, the nouns method, reproduction, paper, model and detector, and "seven task".
-ZH_NUMERALS = "\u4e8c\u4e24\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d\u5341\u767e"
-ZH_UNITS = "\u4e2a|\u79cd|\u9879|\u7bc7|\u7c7b|\u5957"
-ZH_NOUNS = "\u65b9\u6cd5|\u590d\u73b0|\u8bba\u6587|\u6a21\u578b|\u68c0\u6d4b\u5668"
-ZH_FAMILIES = "[\u4e037]\\s*[\u4e2a\u7c7b\u5927\u79cd]?\\s*\u4efb\u52a1"
+#: words, and the nouns method, reproduction, paper, model and detector.
+ZH_NUMERALS = "二两三四五六七八九十百"
+ZH_UNITS = "个|种|项|篇|类|套"
+ZH_NOUNS = "方法|复现|论文|模型|检测器"
 TAGLINE = "An open-source toolbox and benchmark for robotic grasping"
 PROJECT = tomllib.loads((REPO / "pyproject.toml").read_text(encoding="utf-8"))["project"]
 LINK = re.compile(r"\]\(\s*<?([^)\s>]+)>?\s*\)|\b(?:href|src|srcset)=\"([^\"]+)\"")
 FENCE = re.compile(r"^```(\w*)\n(.*?)^```$", re.S | re.M)
+PICTURE = re.compile(r"<picture>\s*(.*?)\s*</picture>", re.S)
+SOURCE = re.compile(r'<source media="([^"]+)" srcset="([^"]+)">')
+IMAGE = re.compile(r"<img ([^>]+)>")
 
 
 def text(name: str) -> str:
@@ -95,6 +90,11 @@ def headings(name: str) -> list[tuple[int, str]]:
         (len(match.group(1)), match.group(2).strip())
         for match in re.finditer(r"^(#{1,6}) (.+)$", prose(name), re.M)
     ]
+
+
+def preamble(name: str) -> str:
+    """The header and the introduction of a README: the text before the first section."""
+    return text(name).split("\n## ", 1)[0]
 
 
 def section(name: str, title: str) -> str:
@@ -122,6 +122,28 @@ def rows(table: str) -> list[list[str]]:
     return [[cell.strip() for cell in line.strip("|").split("|")] for line in lines[2:]]
 
 
+def pictures(name: str) -> list[tuple[list[tuple[str, str]], dict[str, str]]]:
+    """Sources ``(media, file)`` and attributes of the ``<img>`` of each picture of a README."""
+    found = []
+    for picture in PICTURE.findall(text(name)):
+        (image,) = IMAGE.findall(picture)
+        attributes = {
+            key: html.unescape(value) for key, value in re.findall(r'(\w+)="([^"]*)"', image)
+        }
+        found.append((SOURCE.findall(picture), attributes))
+    return found
+
+
+def svg_size(path: Path) -> tuple[float, float, float, float]:
+    """Width and height attributes and the size of the viewBox of an SVG file."""
+    head = path.read_text(encoding="utf-8")[:2000]
+    tag = re.match(r"<svg [^>]+>", head).group(0)
+    width = float(re.search(r' width="([\d.]+)"', tag).group(1))
+    height = float(re.search(r' height="([\d.]+)"', tag).group(1))
+    box = [float(v) for v in re.search(r' viewBox="([^"]+)"', tag).group(1).split()]
+    return width, height, box[2], box[3]
+
+
 # ------------------------------------------------------------------------- commands
 
 
@@ -146,10 +168,6 @@ def commands(code: str) -> list[list[str]]:
 def shell_blocks(name: str) -> list[list[list[str]]]:
     """Commands of each ``bash`` block of a README."""
     return [commands(code) for language, code in FENCE.findall(text(name)) if language == "bash"]
-
-
-def all_commands(name: str) -> list[list[str]]:
-    return list(itertools.chain.from_iterable(shell_blocks(name)))
 
 
 def subcommands() -> dict[str, argparse.ArgumentParser]:
@@ -195,8 +213,9 @@ def weights_urls() -> set[str]:
 
 
 def command_problem(words: list[str], state: dict, monkeypatch) -> str | None:
-    """The problem of one command line of a README, if any. ``state`` holds the folder of the
-    block, the files written by earlier commands and the CUDA build of the PyTorch install."""
+    """The problem of one command line of a README or a documentation page, if any. ``state``
+    holds the folder of the block, the files written by earlier commands and the CUDA build of
+    the PyTorch install."""
     line = shlex.join(words)
     extras = PROJECT["optional-dependencies"]
     repository = PROJECT["urls"]["Repository"]
@@ -289,241 +308,6 @@ def test_a_readme_has_each_block_once(name):
         assert README.block_of(text(name), which) is not None, f"{name}: block {which}"
 
 
-def test_the_supported_methods_are_the_method_folders():
-    """Each method folder of a family is listed under its name, each name once. A name in bold
-    is a method of the library."""
-    library = {info.name for info in CHIPS.methods()}
-    table = rows(block(ENGLISH, "supported-methods"))
-    assert [cells[0] for cells in table] == [title for title, _ in PAGES.FAMILIES.values()]
-    bold = set()
-    for family, cells in zip(PAGES.FAMILIES, table, strict=True):
-        listed = re.findall(r"(\*\*)?\[([^\]]+)\]\(([^)]+)\)(?:\*\*)? \(([^)]+)\)", cells[1])
-        folders = {method.where + "/": method for method in PAGES.methods(family)}
-        names = [name for _, name, _, _ in listed]
-        assert len(names) == len(set(names)), f"{family}: a name is listed twice"
-        assert {PAGES._base(method.name) for method in folders.values()} == {
-            name.replace("\\", "") for name in names
-        }
-        for mark, _, target, venue in listed:
-            assert venue == folders[target].data["paper"]["venue"], target
-            assert bool(mark) == (folders[target].name in library), target
-            bold |= {folders[target].name} if mark else set()
-    assert bold == library, "each method of the library has a reproduction folder"
-
-
-def result(provenance: str, collision_filter: bool | None, seen: float) -> Result:
-    return Result(provenance, collision_filter, {"seen": seen, "similar": 0.0, "novel": 0.0})
-
-
-def test_the_benchmark_row_of_a_method_pairs_results_of_one_collision_filter_setting():
-    def pair(*results: Result):
-        return README.benchmark_pair(
-            ModelEntry("m", "c", README.PROTOCOL, "realsense", None, results)
-        )
-
-    both = pair(
-        result("reported", True, 2.0),
-        result("reported", False, 1.0),
-        result("reproduced", False, 3.0),
-        result("reproduced", True, 4.0),
-    )
-    assert (both.reported.ap["seen"], both.retrained.ap["seen"]) == (1.0, 3.0)
-    assert both.stated and not both.collision_filter
-    filtered = pair(
-        result("reported", True, 2.0),
-        result("reported", None, 9.0),
-        result("reproduced", False, 3.0),
-        result("reproduced", True, 4.0),
-    )
-    assert (filtered.reported.ap["seen"], filtered.retrained.ap["seen"]) == (2.0, 4.0)
-    assert filtered.stated and filtered.collision_filter
-    unstated = pair(
-        result("reported", None, 8.0),
-        result("reported", None, 9.0),
-        result("author-ckpt", True, 5.0),
-        result("reproduced", False, 3.0),
-        result("reproduced", True, 4.0),
-    )
-    assert (unstated.reported.ap["seen"], unstated.retrained.ap["seen"]) == (9.0, 4.0)
-    assert not unstated.stated and unstated.collision_filter
-    assert pair(result("reported", False, 1.0), result("author-ckpt", False, 5.0)) is None
-
-
-SPLITS = ("seen", "similar", "novel")
-
-
-def realsense_entries(method) -> list[dict]:
-    """Measured entries of a method folder on the GraspNet-1Billion test split, RealSense."""
-    found = []
-    for entry in method.entries:
-        camera = re.search(r"\b(RealSense|Kinect)\b", entry["benchmark"])
-        if (
-            entry["status"] == "measured"
-            and entry["benchmark"].startswith("GraspNet-1Billion test split")
-            and camera
-            and camera.group(1) == "RealSense"
-        ):
-            found.append(entry)
-    return found
-
-
-def measured_ap(entry: dict, pattern: str) -> list[dict[str, str]]:
-    """Measured AP of an entry on the three splits, one mapping per setting whose rows match
-    ``test <split>`` followed by ``pattern``."""
-    groups: dict[str, dict[str, str]] = {}
-    for row in entry["results"]:
-        found = re.fullmatch(rf"test (seen|similar|novel)({pattern})", row["setting"])
-        if found and row["metric"] == "AP" and row["measured"] is not None:
-            groups.setdefault(found.group(2), {})[found.group(1)] = PAGES.result_cells(entry, row)[
-                1
-            ]
-    return [group for group in groups.values() if set(group) == set(SPLITS)]
-
-
-def comparable_ap(entries: list[dict]) -> list[dict]:
-    """Settings with a measured and a reported AP on each split, in entry order, released
-    weights with only a collision-filter setting first: ``{"weights", "measured"}`` each."""
-    found, standard = [], []
-    for entry in entries:
-        groups: dict[str, dict[str, tuple]] = {}
-        for row in entry["results"]:
-            hit = re.fullmatch(r"test (seen|similar|novel)(.*)", row["setting"])
-            if hit and row["metric"] == "AP" and None not in (row["measured"], row["reported"]):
-                cell = PAGES.result_cells(entry, row)[1]
-                groups.setdefault(hit.group(2), {})[hit.group(1)] = cell
-        for suffix, group in groups.items():
-            if set(group) == set(SPLITS):
-                item = {"weights": entry["weights"], "measured": [group[s] for s in SPLITS]}
-                found.append(item)
-                if entry["weights"] == "released" and re.fullmatch(
-                    r"(?:, collision filter (?:on|off))?", suffix
-                ):
-                    standard.append(item)
-    return standard + [item for item in found if item not in standard]
-
-
-def split_values(entry: dict, split: str) -> list[str]:
-    """Measured AP of an entry on one split, with any setting."""
-    return [
-        PAGES.result_cells(entry, row)[1]
-        for row in entry["results"]
-        if row["metric"] == "AP"
-        and row["measured"] is not None
-        and re.match(rf"test {split}\b", row["setting"])
-    ]
-
-
-def test_the_graspnet1b_table_has_a_row_per_method_and_implementation():
-    """A library method has the row of ``benchmark_pair``: its reported result and its
-    retrained result as the measured value. A method with an official implementation has the
-    first measured RealSense entry with released weights and AP on the three splits without
-    a setting other than the collision filter, else the first measured RealSense entry with
-    AP on each split. Rows are sorted by method name, the library row first."""
-    table = rows(block(ENGLISH, "graspnet1b"))
-    library = [cells for cells in table if cells[2] == "GraspPanda"]
-    official = [cells for cells in table if cells[2] == "official"]
-    assert len(library) + len(official) == len(table)
-    pairs = README.benchmark_pairs()
-    assert len(library) == len(pairs) == len(CHIPS.methods())
-    for info, pair in pairs:
-        page = info.page.removesuffix(".md")
-        (cells,) = [cells for cells in library if cells[0] == f"[{info.name}]({PAGES.SITE}{page}/)"]
-        assert cells[1] == info.venue
-        assert cells[3] == "retrained"
-        assert cells[4] == ("on" if pair.collision_filter else "off")
-        assert cells[5] == README.ap(pair.reported) + ("" if pair.stated else f" {README.UNSTATED}")
-        assert cells[6] == README.ap(pair.retrained)
-    shown = {}
-    for cells in official:
-        target = re.search(r"\]\(([^)]+)\)", cells[0]).group(1)
-        assert target not in shown, f"{target}: two official rows"
-        shown[target] = cells
-    expected = set()
-    for method in PAGES.methods("parallel_jaw"):
-        entries = realsense_entries(method)
-        standard = [
-            (entry, measured_ap(entry, r"(?:, collision filter (?:on|off))?"))
-            for entry in entries
-            if entry["weights"] == "released"
-        ]
-        standard = [(entry, groups[0]) for entry, groups in standard if groups]
-        loose = [entry for entry in entries if all(split_values(entry, s) for s in SPLITS)]
-        comparable = comparable_ap(entries)
-        target = f"{PAGES.SITE}reproductions/{method.family}/#{method.id}"
-        if not standard and not loose:
-            assert target not in shown, method.id
-            continue
-        expected.add(target)
-        cells = shown[target]
-        assert cells[1] == method.data["paper"]["venue"], method.id
-        measured = cells[6].split(" / ")
-        if comparable:
-            assert cells[3] == comparable[0]["weights"], method.id
-            assert measured == comparable[0]["measured"], method.id
-        elif standard:
-            assert measured == [standard[0][1][split] for split in SPLITS], method.id
-        else:  # the first entry with a measured AP on each split, with any setting
-            for split, value in zip(SPLITS, measured, strict=True):
-                assert value in split_values(loose[0], split), (method.id, split)
-    assert set(shown) == expected
-    names = [re.match(r"\[([^\]]+)\]", cells[0]).group(1) for cells in table]
-    order = [(name.casefold(), cells[2] != "GraspPanda") for name, cells in zip(names, table)]
-    assert order == sorted(order)
-    notes = block(ENGLISH, "graspnet1b")
-    assert README.TEXTS["en"]["library_note"] in notes
-    marked = any(cells[5].endswith(README.UNSTATED) for cells in table)
-    assert (f"{README.UNSTATED} {README.TEXTS['en']['unstated']}" in notes) == marked
-    assert any(cells[0].endswith(f" {README.SETTING}") for cells in table)
-    assert (
-        f"{README.SETTING} "
-        + README.TEXTS["en"]["setting"].format(page=f"{PAGES.SITE}benchmarks/graspnet1b/")
-        in notes
-    )
-
-
-def test_the_official_row_of_a_method_follows_the_rule():
-    """Released weights with AP on the three splits and no setting of the splits first, then
-    the first row with AP on the three splits; other metrics and incomplete rows are not
-    chosen."""
-    bench = README.benchmark_pages()
-
-    def line(weights: str, measured: tuple, split_setting: str = "", metric: str = "AP"):
-        return bench.Line(
-            "realsense",
-            "m",
-            False,
-            "m",
-            "x.md#m",
-            "v",
-            "official",
-            weights,
-            "off",
-            split_setting,
-            split_setting,
-            metric,
-            ("1",) * 3,
-            measured,
-            "measured",
-            ("", ""),
-        )
-
-    triple, partial = ("1.00", "2.00", "3.00"), ("—", "—", "3.00")
-    hpm = line("released", triple, metric="HPM mAP")
-    retrained = line("retrained", triple)
-    restricted = line("released", triple, "test novel, 29 scenes")
-    released = line("released", triple)
-    assert README.official_headline([hpm, retrained, restricted, released]) is released
-    assert README.official_headline([hpm, retrained, restricted]) is retrained
-    assert README.official_headline([restricted, retrained]) is restricted
-    assert README.official_headline([hpm, line("released", partial)]) is None
-    # A row with a reported value on each split comes before one without.
-    unreported = bench.Line(
-        *[*released.__dict__.values()][:12], ("—",) * 3, triple, "measured", ("", "")
-    )
-    assert README.official_headline([unreported, retrained]) is retrained
-    assert README.official_headline([unreported]) is unreported
-
-
 def test_the_family_table_links_the_tables_of_each_family():
     table = rows(block(ENGLISH, "reproduction-families"))
     assert len(table) == len(PAGES.FAMILIES)
@@ -538,7 +322,7 @@ def test_the_family_table_links_the_tables_of_each_family():
 
 def test_a_translated_readme_names_every_task_family():
     """A language other than English has its own title for each family folder, in the order
-    of the families. Both family tables of its README show these titles."""
+    of the families. The family table of its README shows these titles."""
     english = [title for title, _ in PAGES.FAMILIES.values()]
     translated = [texts for texts in README.TEXTS.values() if texts["file"] != ENGLISH]
     assert translated
@@ -546,8 +330,8 @@ def test_a_translated_readme_names_every_task_family():
         assert list(texts["families"]) == list(PAGES.FAMILIES), texts["file"]
         titles = list(texts["families"].values())
         assert len(set(titles)) == len(titles) and not set(titles) & set(english), texts["file"]
-        for which in ("supported-methods", "reproduction-families"):
-            assert [cells[0] for cells in rows(block(texts["file"], which))] == titles, which
+        table = rows(block(texts["file"], "reproduction-families"))
+        assert [cells[0] for cells in table] == titles, texts["file"]
 
 
 @pytest.mark.parametrize("name", READMES)
@@ -556,23 +340,7 @@ def test_the_result_links_of_a_family_stay_on_one_line(name):
     no space and no two adjacent CJK characters."""
     for cells in rows(block(name, "reproduction-families")):
         shown = re.sub(r"\]\([^)]*\)", "]", cells[2])
-        assert not re.search(r"\s|[\u4e00-\u9fff]{2}", shown), f"{name}: {cells[2]}"
-
-
-def test_the_collision_filter_settings_are_the_same_in_every_language():
-    """A row of the GraspNet-1Billion table has the implementation, the weights and the
-    collision-filter setting of the English row, in the words of its language. A filter named
-    by the setting of a row is not translated."""
-    english = README.TEXTS["en"]
-    keys = ("GraspPanda", "official", "released", "retrained", "on", "off", "not stated")
-    table = rows(block(ENGLISH, "graspnet1b"))
-    for texts in README.TEXTS.values():
-        assert len({texts[key] for key in keys}) == len(keys), texts["file"]
-        word = {english[key]: texts[key] for key in keys}
-        found = rows(block(texts["file"], "graspnet1b"))
-        assert [cells[2:5] for cells in found] == [
-            [word[cells[2]], word[cells[3]], word.get(cells[4], cells[4])] for cells in table
-        ], texts["file"]
+        assert not re.search(r"\s|[一-鿿]{2}", shown), f"{name}: {cells[2]}"
 
 
 def test_the_status_line_counts_the_methods_and_the_rows_of_the_family_tables():
@@ -599,13 +367,198 @@ def test_the_status_line_counts_the_methods_and_the_rows_of_the_family_tables():
     assert README.TEXTS["en"]["stages"][stage] in line
 
 
+# ------------------------------------------------------------------------- pictures
+
+
+@pytest.mark.parametrize("name", READMES)
+def test_the_pictures_of_a_readme_have_a_light_and_a_dark_version(name):
+    """The wordmark, the hero, the leaderboard and the reproductions figure, in this order.
+    Each has a dark source; the hero, the leaderboard and the reproductions figure have a
+    narrow one for windows narrower than 1280 px, the first source that fits."""
+    found = pictures(name)
+    assert len(found) == len(PICTURES), name
+    for (sources, image), stem in zip(found, PICTURES, strict=True):
+        assert image["src"].startswith(f"resources/{stem}"), (name, stem)
+        assert image["alt"], (name, stem)
+        if stem == "wordmark-animated":
+            assert sources == [(README.DARK, f"resources/{stem}-dark.svg")]
+            assert image["src"] == f"resources/{stem}.svg"
+        elif stem == "hero-board":
+            assert sources == README.hero_sources()
+            assert image["src"] == f"resources/{stem}-wide-light.svg"
+        else:
+            wide, narrow = NARROW_PICTURES[stem]
+            assert sources == [
+                (f"{README.DARK} and {README.NARROW}", f"resources/{stem}{narrow}-dark.svg"),
+                (README.NARROW, f"resources/{stem}{narrow}-light.svg"),
+                (README.DARK, f"resources/{stem}{wide}-dark.svg"),
+            ], (name, stem)
+            assert image["src"] == f"resources/{stem}{wide}-light.svg"
+    assert not re.search(r"<a [^>]*>\s*<picture>", text(name)), (
+        "GitHub drops the dark source in a link"
+    )
+
+
+@pytest.mark.parametrize("name", READMES)
+def test_the_size_of_a_picture_is_that_of_its_file(name):
+    """A picture with a width shows its file at the width of the file; the wordmark has a width
+    only, so it keeps the proportions of its file. A picture with a narrow source has no width:
+    each of its files keeps its own, and a narrow file is not stretched to the column."""
+    for sources, image in pictures(name):
+        path = REPO / image["src"]
+        width, height, box_width, box_height = svg_size(path)
+        for _, other in sources:
+            other_width, other_height, _, _ = svg_size(REPO / other)
+            if "narrow" not in other:
+                assert (other_width, other_height) == (width, height), other
+        narrow = any("narrow" in other for _, other in sources)
+        assert ("width" in image) != narrow, image["src"]
+        if narrow:
+            assert "height" not in image, image["src"]
+            continue
+        if "height" in image:
+            shown = float(image["width"]) * box_height / box_width
+            assert abs(shown - float(image["height"])) < 1, image["src"]
+        elif "wordmark" not in image["src"]:
+            assert float(image["width"]) == width, image["src"]
+
+
+def test_the_descriptions_of_the_pictures_are_those_of_the_generators():
+    english = dict(zip(PICTURES, (image["alt"] for _, image in pictures(ENGLISH)), strict=True))
+    assert english["wordmark-animated"] == "GraspPanda"
+    assert english["agreement"] == AGREEMENT.ALT
+    for texts in README.TEXTS.values():
+        hero = pictures(texts["file"])[1][1]["alt"]
+        assert hero == README.hero_description(texts), texts["file"]
+
+
+def test_the_hero_lists_the_ranked_rows_of_each_leaderboard():
+    """Each leaderboard of the hero is the leaderboard of the page: the first ranked rows,
+    with the measured value, in rank order. The description names each of them."""
+    bench = tool("make_benchmark_pages")
+    boards = HERO.boards()
+    assert [board.key for board in boards] == list(bench.TABLES)
+    description = README.hero_description(README.TEXTS["en"])
+    for board in boards:
+        leaders = bench.leaderboard(board.key)
+        ranked = [line for rank, line in zip(bench.ranks(leaders), leaders) if rank]
+        assert [(row.name, row.text.strip()) for row in board.rows] == [
+            (line.name, line.measured[0]) for line in ranked[: HERO.ROWS]
+        ]
+        shown = ", ".join(f"{row.name} {row.text.strip()}" for row in board.rows)
+        assert f"{README.TEXTS['en']['boards'][board.key]}: {shown}" in description
+        assert (HERO.TICK in board.caption) == any(row.reported is not None for row in board.rows)
+    for texts in README.TEXTS.values():
+        assert list(texts["boards"]) == [board.key for board in boards], texts["file"]
+
+
+def test_the_hero_pictures_are_current():
+    stale = [path.name for path in HERO.stale()]
+    assert not stale, f"stale: {stale}. Run `python -m tools.make_hero`."
+
+
+def test_the_reproductions_figure_is_current():
+    stale = [path.name for path in AGREEMENT.stale()]
+    assert not stale, f"stale: {stale}. Run `python -m tools.make_agreement_figure`."
+
+
+@pytest.mark.parametrize(
+    "path", [HERO.path(*names) for names in HERO.names()], ids=lambda path: path.name
+)
+def test_a_hero_picture_loops_in_step_and_has_no_text_or_script(path):
+    """Every animation of an animated hero has the duration of the loop and repeats; a still
+    hero has none. Text is drawn as outlines; the picture loads nothing."""
+    picture = path.read_text(encoding="utf-8")
+    animations = re.findall(r"<animate(?:Transform)? [^>]+>", picture)
+    if "-still" in path.name:
+        assert not animations
+    else:
+        loop = HERO.PERIOD * len(HERO.boards())
+        assert animations
+        for animation in animations:
+            assert f'dur="{HERO.num(loop, 3)}s" repeatCount="indefinite"' in animation
+    assert not re.search(r"<(?:text|script|image|foreignObject)\b", picture)
+    assert not re.search(r'href="(?!#)', picture)
+
+
+def test_the_narrow_pictures_apply_in_windows_narrower_than_1280_px():
+    """From a window of 1280 px, GitHub's README column is 838 px wide and holds the wide
+    pictures at their size. In a narrower window the column is narrower and the narrow
+    pictures apply."""
+    em = float(re.fullmatch(r"\(max-width: ([\d.]+)em\)", README.NARROW).group(1))
+    assert em * 16 == 1279
+    wide = [
+        HERO.path("wide", "light", False),
+        REPO / "resources" / "leaderboard-light.svg",
+        REPO / "resources" / "agreement-wide-light.svg",
+    ]
+    assert all(svg_size(path)[0] <= 838 for path in wide)
+
+
+def test_each_change_of_the_hero_comes_to_rest_and_the_loop_ends_as_it_starts():
+    """After each change of leaderboard, every row, digit and caption and the pill come to
+    rest within ``SETTLE`` seconds; the last change, back to the first leaderboard, before the
+    loop ends. The first frame, the frame of the still pictures, is then also the last."""
+    found = HERO.boards()
+    frames = HERO.loop_frames(len(found))
+    motion = HERO.simulate(found, [(100.0 * k, 100.0) for k in range(len(found))])
+    series = []  # (name, values, visibility or None, tolerance)
+    for row in motion.rows.values():
+        op = row.rec["op"]
+        series.append((f"{row.key} op", op, None, 0.008))
+        for name, tolerance in (("y", 1e-3), ("rise", 0.05), ("blur", 0.05), ("bar", 1e-3)):
+            series.append((f"{row.key} {name}", row.rec[name], op, tolerance))
+        tick = [min(a, b) for a, b in zip(op, row.rec["tickOp"])]
+        series.append((f"{row.key} tickOp", row.rec["tickOp"], op, 0.008))
+        series.append((f"{row.key} tick", row.rec["tick"], tick, 1e-3))
+        series.append((f"{row.key} tickY", row.rec["tickY"], tick, 1e-3))
+        for roller in (row.value, row.rank):
+            for slot in HERO.pool([layer for layer in roller.all if layer.ch]):
+                ops = HERO.fill(slot, frames, "op", 0.0)
+                shown = [min(a, b) for a, b in zip(ops, op)]
+                series.append((f"{slot[0].key} op", ops, op, 0.008))
+                series.append((f"{slot[0].key} y", HERO.fill(slot, frames, "y", None), shown, 1e-3))
+    for slot in HERO.pool(motion.captions):
+        ops = HERO.fill(slot, frames, "op", 0.0)
+        series.append((f"{slot[0].key} op", ops, None, 0.008))
+        series.append((f"{slot[0].key} dy", HERO.fill(slot, frames, "dy", None), ops, 0.05))
+    series += [("pill x", motion.pill_x, None, 0.05), ("pill w", motion.pill_w, None, 0.05)]
+
+    def apart(values, shown, tolerance, i, j):
+        if shown is not None and shown[i] < 0.002 and shown[j] < 0.002:
+            return False
+        return abs(values[i] - values[j]) > tolerance
+
+    changes = [
+        math.floor((HERO.FIRST + k * HERO.PERIOD) * HERO.FPS + 1e-6) for k in range(len(found))
+    ]
+    assert HERO.FIRST >= HERO.PERIOD - HERO.SETTLE - 1e-9
+    assert changes[-1] + HERO.SETTLE * HERO.FPS <= frames - 1
+    for start, end in zip(changes, [*changes[1:], frames - 1]):
+        rest = start + round(HERO.SETTLE * HERO.FPS)
+        moving = {
+            name
+            for name, values, shown, tolerance in series
+            for i in range(rest, end + 1)
+            if apart(values, shown, tolerance, i, end)
+        }
+        assert not moving, f"still moving {HERO.SETTLE} s after frame {start}: {sorted(moving)}"
+    for name, values, shown, tolerance in series:
+        assert not apart(values, shown, tolerance, 0, changes[0]), (
+            f"{name} moves before the first change"
+        )
+        assert not apart(values, shown, tolerance, 0, frames - 1), f"{name}: the loop jumps"
+
+
 # ------------------------------------------------------------------------- structure
 
 
 def test_the_english_readme_has_the_sections_of_the_layout():
     found = headings(ENGLISH)
     assert [title for level, title in found if level == 2] == list(SECTIONS)
-    assert found[0] == (3, TAGLINE)
+    assert all(level == 2 for level, _ in found)
+    introduction = preamble(ENGLISH).split("</picture>", 1)[1].lstrip()
+    assert introduction.startswith(f"**{TAGLINE}.**")
 
 
 def test_the_readmes_have_the_same_structure():
@@ -619,6 +572,7 @@ def test_the_readmes_have_the_same_structure():
             "headings": [level for level, _ in headings(name)],
             "tables": [table.count("\n") for table in tables],
             "pictures": re.findall(r'(?:src|srcset)="([^"]+)"', page),
+            "sizes": re.findall(r'<img [^>]*?((?: width="\d+")?(?: height="\d+")?)>', page),
             "commands": shell_blocks(name),
             "section links": sum(target.startswith("#") for target in links(prose(name))),
             "links": sorted(
@@ -647,7 +601,7 @@ def test_a_generated_block_has_the_same_numbers_and_links_in_every_language(whic
 
 @pytest.mark.parametrize("name", READMES)
 def test_the_header_of_a_readme_links_the_other_languages(name):
-    header = text(name).split("\n## ", 1)[0]
+    header = preamble(name)
     others = [other for other in READMES if other != name]
     assert others, "one README per language"
     for other in others:
@@ -657,6 +611,12 @@ def test_the_header_of_a_readme_links_the_other_languages(name):
 @pytest.mark.parametrize("name", READMES)
 def test_a_readme_holds_the_line_limit(name):
     assert len(text(name).splitlines()) <= MAX_LINES
+
+
+@pytest.mark.parametrize("name", READMES)
+def test_no_text_of_a_readme_is_set_small(name):
+    """GitHub sets ``<sub>`` and ``<sup>`` at 12 px, below the smallest size of the pages."""
+    assert not re.search(r"<(?:sub|sup|small)\b", prose(name)), name
 
 
 @pytest.mark.parametrize("name", READMES)
@@ -685,41 +645,6 @@ def test_every_link_to_the_documentation_names_a_page(name):
     assert not missing, f"{name} links pages that docs/ does not have: {missing}"
 
 
-@pytest.mark.parametrize("name", READMES)
-def test_the_pictures_of_a_readme_have_a_light_and_a_dark_variant(name):
-    page = text(name)
-    pictures = re.findall(r"<picture>\s*(.*?)\s*</picture>", page, re.S)
-    assert len(pictures) == len(PICTURES), name
-    for picture, stem in zip(pictures, PICTURES, strict=True):
-        dark = re.search(
-            r'<source media="\(prefers-color-scheme: dark\)" srcset="([^"]+)">', picture
-        )
-        light = re.search(r'<img src="([^"]+)" alt="([^"]+)" width="\d+">', picture)
-        assert dark and light, f"{name}: picture {stem}"
-        assert dark.group(1) == f"resources/{stem}-dark.png"
-        assert light.group(1) == f"resources/{stem}-light.png"
-    assert not re.search(r"<a [^>]*>\s*<picture>", page), "GitHub drops the dark source in a link"
-
-
-def test_the_overview_picture_has_the_description_of_its_tool():
-    """The alt text of the overview picture is the description that its tool prints. The tool
-    runs in its own process, because it reads the dataset registry and tests register
-    datasets."""
-    listed = subprocess.run(
-        [sys.executable, "-m", "tools.make_overview_figure", "--list"],
-        cwd=REPO,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    (alt,) = [
-        line.removeprefix("alt: ")
-        for line in listed.stdout.splitlines()
-        if line.startswith("alt: ")
-    ]
-    assert f'<img src="resources/overview-light.png" alt="{alt}"' in text(ENGLISH)
-
-
 # ------------------------------------------------------------------------- commands
 
 
@@ -740,107 +665,16 @@ def test_every_command_of_a_readme_is_valid(name, monkeypatch):
 
 @pytest.mark.parametrize("name", READMES)
 def test_every_option_and_subcommand_named_in_the_text_exists(name):
-    """An option in a code span is an option of a subcommand. A lower-case word in a code span
-    of the features is a subcommand."""
+    """An option in a code span is an option of a subcommand, and a code span that starts with
+    ``grasppanda`` names a subcommand."""
     known = subcommands()
     options = {option for parser in known.values() for option in parser._option_string_actions}
     spans = re.findall(r"`([^`\n]+)`", prose(name))
     named = {word for span in spans for word in span.split() if word.startswith("--")}
     assert named <= options, f"{name}: no such option: {sorted(named - options)}"
-    words = set(re.findall(r"`([a-z][a-z-]*)`", section(name, "Features")))
-    assert words - {"grasppanda"} <= set(known), f"{name}: {sorted(words - set(known))}"
     for span in spans:
         if span.startswith("grasppanda "):
             assert span.split()[1] in known, f"{name}: `{span}`"
-
-
-@pytest.mark.parametrize("name", READMES)
-def test_the_demo_runs_released_weights_of_a_metafile(name):
-    """The download, the conversion and the demo of the quick start name one model: the URL
-    and the conversion command of its released weights, and its config."""
-    found = all_commands(name)
-    (url,) = [words[2] for words in found if words[0] == "curl"]
-    (convert,) = [words for words in found if words[:2] == ["python", "-m"]]
-    (demo,) = [parsed(words) for words in found if words[:2] == ["grasppanda", "demo"]]
-    released = [
-        weights
-        for meta in load_metafiles()
-        for model in meta.models
-        for weights in (model.weights, model.author_weights)
-        if weights is not None and weights.url == url and model.config == f"{demo.config}.yaml"
-    ]
-    assert released, f"{name}: no model with the config {demo.config} and weights at {url}"
-    weights = released[0]
-    assert shlex.split(weights.convert) == convert
-    assert weights.downloaded_name == url.rsplit("/", 1)[1]
-    assert demo.weights == weights.converted_name and demo.example
-    outputs = re.findall(r"`(grasps\.\w+)`", section(name, "Quick start"))
-    assert outputs, name
-    for output in outputs:
-        assert output in (REPO / "grasppanda/cli/demo.py").read_text(encoding="utf-8"), output
-
-
-@pytest.mark.parametrize("name", READMES)
-def test_the_training_commands_prepare_the_assets_and_test_the_last_checkpoint(name):
-    """The ``prepare`` commands build the label assets that the training config reads. The
-    weights of the ``test`` command are the last checkpoint of the run of the ``train``
-    command."""
-    assets = {
-        "tolerance": "tolerance",
-        "graspness": "graspness",
-        "compact_labels": "compact_labels",
-        "view_grasps": "view_grasps",
-        "scale_statistic": "scale_statistic",
-    }
-    found = [parsed(words) for words in all_commands(name) if words[0] == "grasppanda"]
-    (train,) = [arguments for arguments in found if arguments.command == "train"]
-    (test,) = [arguments for arguments in found if arguments.command == "test"]
-    prepared = [arguments for arguments in found if arguments.command == "prepare"]
-    config = Config.load(train.config)
-    dataset = config["data"]["train"]["dataset"]
-    read = {"labels"} | {key for key in assets if dataset.get(key)}
-    built = {
-        key for arguments in prepared for key in ("labels", *assets) if getattr(arguments, key)
-    }
-    assert built == read, f"{name}: prepares {sorted(built)}, the config reads {sorted(read)}"
-    for arguments in prepared:
-        assert arguments.config in (None, train.config)
-        assert arguments.camera in (None, dataset["camera"])
-    (run,) = [value.split("=")[1] for value in train.opts if value.startswith("runtime.run_id=")]
-    last = f"epoch_{config['train']['epochs']:04d}.pth"
-    assert test.config == train.config
-    assert test.weights == f"{config['runtime']['work_dir']}/{run}/checkpoints/{last}"
-    assert {"raw", "cd"} <= set(config["evaluation"]["variants"])
-
-
-@pytest.mark.parametrize("name", READMES)
-def test_the_reproduction_of_the_quick_start_runs_released_weights_without_a_dataset(name):
-    (folder,) = [words[1] for words in all_commands(name) if words[0] == "cd" and "/" in words[1]]
-    (method,) = [method for method in PAGES.methods() if method.where == folder]
-    assert all(entry["weights"] == "released" for entry in method.entries)
-    assert all(entry["status"] == "measured" for entry in method.entries)
-    assert "data" not in script_stages(method.path / "run.sh")
-    assert method.name in section(name, "Quick start")
-
-
-@pytest.mark.parametrize("name", READMES)
-def test_the_composed_example_is_accepted_and_its_extras_are_installed(name):
-    """The quick start composes a config that compose accepts. The installation command
-    names an extra for each optional library that the composed model declares."""
-    from grasppanda.combine.compose import compose
-
-    from .test_repository import model_extras
-
-    found = [
-        parsed(words) for words in all_commands(name) if words[:2] == ["grasppanda", "compose"]
-    ]
-    assert found, name
-    (install,) = [words[3] for words in all_commands(name) if words[:3] == ["pip", "install", "-e"]]
-    installed = {re.sub(r"-(cu\d+|cpu)$", "", extra) for extra in install.strip(".[]").split(",")}
-    for arguments in found:
-        composed = compose(arguments.base, arguments.sets)
-        assert composed.accepted, arguments
-        assert model_extras(composed.merged["model"]) <= installed, arguments
 
 
 # ------------------------------------------------------------------------- text
@@ -868,7 +702,7 @@ def evaluator_parity_frames() -> int:
     """Frames that ``tests/integration/test_eval_parity.py`` compares with ``graspnetAPI``. A
     dump suite holds a whole scene, a label suite the frames it lists and the edge suite one
     frame per case of ``tools/make_eval_fixtures.edge_cases`` (10). Two dump frames with tied
-    scores are not compared."""
+    scores are not compared. The documentation states this number."""
     from grasppanda.evaluation.graspnet1b import GRASPNET1B_SV_V1
 
     from ..integration.test_eval_parity import RECORDINGS
@@ -888,49 +722,21 @@ def evaluator_parity_frames() -> int:
 
 
 @pytest.mark.parametrize("name", READMES)
-def test_the_numbers_of_the_text_are_those_of_the_repository(name):
-    """Python and PyTorch versions, the frames of the evaluator test and the number of task
-    families."""
-    page = text(name)
+def test_the_versions_of_the_text_are_those_of_the_project(name):
+    """The Python and PyTorch versions of the requirements after the installation commands."""
     python = PROJECT["requires-python"].removeprefix(">=")
     (torch,) = [item for item in PROJECT["dependencies"] if item.startswith("torch>=")]
     torch = torch.removeprefix("torch>=")
-    assert f"badge/python-%E2%89%A5{python}-" in page and f"badge/pytorch-%E2%89%A5{torch}-" in page
-    requirements = section(name, "Installation").split("```")[0]
+    after = section(name, "Installation").split("```")[-1]
+    requirements = after.split(README.BEGIN.format(name="status"))[0]
     assert re.findall(r"\d+\.\d+", requirements) == [python, torch], name
-    frames = f"{evaluator_parity_frames():,}"
-    feature = section(name, "Features")
-    assert frames in feature and "(tests/integration/test_eval_parity.py)" in feature
-    assert len(PAGES.FAMILIES) == 7
-    introduction = " ".join(section(name, "Introduction").split())
-    families = "seven task families" in introduction or re.search(ZH_FAMILIES, introduction)
-    assert families, f"{name}: the introduction does not give the number of task families"
 
 
-@pytest.mark.parametrize("name", READMES)
-def test_the_methods_that_need_sparse_convolution_are_those_of_the_configs(name):
-    """The installation section names the library methods whose config declares the extra
-    ``spconv``."""
-    from .test_repository import extras_of
-
-    sparse = {info.name for info in CHIPS.methods() if "spconv" in extras_of(info.config)}
-    paragraph = section(name, "Installation").split("```")[-1]
-    named = {info.name for info in CHIPS.methods() if info.name in paragraph}
-    assert named == sparse, name
-    builds = {extra for extra in PROJECT["optional-dependencies"] if extra.startswith("spconv-")}
-    assert set(re.findall(r"`(spconv-[a-z0-9]+)`", paragraph)) <= builds
-
-
-def test_the_tagline_and_the_citation_are_those_of_the_project_files():
+def test_the_tagline_and_the_license_are_those_of_the_project_files():
     assert PROJECT["description"] == TAGLINE
-    citation = text("CITATION.cff")
-    (title,) = re.findall(r'^title: "(.+)"$', citation, re.M)
-    (released,) = re.findall(r'^date-released: "(\d{4})-', citation, re.M)
+    (title,) = re.findall(r'^title: "(.+)"$', text("CITATION.cff"), re.M)
     assert title == f"GraspPanda: {TAGLINE}"
-    for name in READMES:
-        (bibtex,) = [code for language, code in FENCE.findall(text(name)) if language == "bibtex"]
-        assert f"title  = {{{title}}}" in bibtex and f"year   = {{{released}}}" in bibtex
-        assert f"url    = {{{PROJECT['urls']['Repository']}}}" in bibtex
-    for path in ("LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md", "CONTRIBUTING.md", "SECURITY.md"):
-        assert f"({path})" in text(ENGLISH), path
-    assert PROJECT["license"] == "Apache-2.0" and "badge/license-Apache--2.0-" in text(ENGLISH)
+    for path in ("LICENSE", "NOTICE", "CITATION.cff", "CONTRIBUTING.md"):
+        for name in READMES:
+            assert f"]({path})" in text(name), (name, path)
+    assert PROJECT["license"] == "Apache-2.0" and "[Apache License 2.0](LICENSE)" in text(ENGLISH)

@@ -54,10 +54,12 @@ Each method has a folder under [`reproductions/`](https://github.com/Dr-SCV/Gras
 
 ## Comparison with reported values
 
-![Measured against reported headline metric of each entry, as a difference in percent of the reported value, grouped by task family.](../assets/reproductions-light.png#only-light)
-![Measured against reported headline metric of each entry, as a difference in percent of the reported value, grouped by task family.](../assets/reproductions-dark.png#only-dark)
+[![Measured against reported headline metric of each entry, as a difference in percent of the reported value, grouped by task family.](../assets/reproductions-light.png#only-light)](../assets/reproductions-light.png)
+[![Measured against reported headline metric of each entry, as a difference in percent of the reported value, grouped by task family.](../assets/reproductions-dark.png#only-dark)](../assets/reproductions-dark.png)
 
 Headline metric of each entry with a reported and a measured value. The family pages list all entries.
+
+<small>Open the figure at full size: [light](../assets/reproductions-light.png) · [dark](../assets/reproductions-dark.png).</small>
 
 ## Table columns
 
@@ -77,4 +79,4 @@ Requirements, commands, environment variables, stages and licenses: [Running a r
 
 ## Library methods
 
-A reproduction runs the official implementation in its own conda environment. The [methods of the library](../methods/index.md) are implemented in GraspPanda, with results in the [model zoo](../model_zoo.md). The [GraspNet-1Billion](../benchmarks/graspnet1b.md) page lists the results of the library methods and of the official implementations.
+A reproduction runs the official implementation in its own conda environment. The [methods of the library](../methods/index.md) are implemented in GraspPanda, with results in the [model zoo](../model_zoo.md). The [leaderboard](../benchmarks/graspnet1b.md) lists the results of the library methods and of the official implementations.

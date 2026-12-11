@@ -83,7 +83,7 @@ healpix = ["healpix>=2024.1"]
 # Optimizers and schedules beyond torch.optim (TimmOptimizer, PytorchOptimizer, ScheduleFree,
 # TimmSchedule, AdaptiveGradClipHook): docs/slots/recipe.md.
 optim = ["timm>=1.0.20", "pytorch_optimizer>=3.5", "schedulefree>=1.4"]
-dev = ["pytest>=8", "pytest-cov", "ruff>=0.6", "codespell", "pre-commit", "build"]
+dev = ["pytest>=8", "pytest-cov", "ruff>=0.6", "codespell", "pre-commit", "build", "fonttools[woff]>=4.40"]
 docs = ["mkdocs>=1.6,<2", "mkdocs-material>=9.5", "mkdocstrings[python]>=0.25"]
 
 [project.urls]
