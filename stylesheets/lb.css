@@ -1,0 +1,395 @@
+/* Leaderboard page (docs/benchmarks/graspnet1b.md, tools/make_benchmark_pages.py).
+ * Three tabs choose the table; two hard-edged segmented controls choose the ranking split and
+ * the values, measured or measured minus reported. A ranked table of values and bars follows.
+ * Text uses the site font, numbers the code font (monospaced digits for the odometer columns).
+ * Ink, muted text, lines, surfaces and the page are the tokens of the site palette (extra.css).
+ * The sign of a difference has two hues: the link slate blue above reported, a hatched
+ * vermilion below it. Focus rings take the slate blue accent of the site.
+ * Sizes below the title: 1.1rem tabs, 0.8rem body, 0.7rem table and controls.
+ * Motion: lb.js drives every change with springs on transform, opacity, filter and
+ * clip-path. Without the script the radio inputs switch the static lists through :has(). */
+[data-md-color-scheme]:has(.lb) {
+  --lb-focus: var(--gp-accent-line);
+  --lb-band: var(--gp-surface);       /* the column of the ranking split */
+  --lb-fill-ink: var(--gp-ink);       /* bars of the ranking split */
+}
+[data-md-color-scheme="default"]:has(.lb) {
+  --lb-track: var(--gp-surface-2);
+  --lb-fill: #b9bec6;                 /* bars of the other splits: line and muted, 1.9:1 on the page */
+  --lb-pos: #3a5d84;                  /* measured above reported, 6.8:1 on the page, 5.8:1 on the track */
+  --lb-neg: #d8401c;                  /* measured below reported, 4.5:1 on the page, 3.8:1 on the track */
+  --lb-dim: 0.64;                     /* numbers of the other splits: 5.0:1 */
+}
+[data-md-color-scheme="slate"]:has(.lb) {
+  --lb-track: var(--gp-line-soft);
+  --lb-fill: #4f565e;                 /* 2.5:1 on the page */
+  --lb-pos: #8cb0d8;                  /* 8.4:1 on the page, 7.0:1 on the track */
+  --lb-neg: #f45d3a;                  /* 5.8:1 on the page, 4.8:1 on the track */
+  --lb-dim: 0.62;                     /* 6.4:1 */
+}
+
+.md-typeset:has(.lb) h1 { font-size: 2.2rem; margin-bottom: 0.4rem; }
+.md-typeset .lb-lede { max-width: 60ch; margin: 0; color: var(--gp-muted); }
+.md-typeset .lb-sr {
+  position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.md-typeset .lb a { color: var(--gp-ink); text-decoration: none; }
+.md-typeset .lb a:is(:hover, :focus-visible) { text-decoration: underline; }
+.md-typeset .lb code { font-size: 0.65rem; }
+.md-typeset .lb :focus-visible { outline: 2px solid var(--lb-focus); outline-offset: 2px; }
+.lb, .lb-after { overflow-anchor: none; }
+
+/* ------------------------------------------------------------ benchmark tabs */
+.md-typeset .lb { margin: 1.8rem 0 0; }
+.md-typeset .lb-tabs { position: relative; display: flex; gap: 2.4rem; border-bottom: 1px solid var(--gp-line); }
+.md-typeset .lb-tab { position: relative; cursor: pointer; }
+.md-typeset .lb :is(.lb-tab, .lb-seg) input {
+  position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer;
+}
+.md-typeset .lb-tab > span {
+  display: block; padding: 0 0 0.7rem; font-size: 1.1rem; font-weight: 600; letter-spacing: -0.015em;
+  line-height: 1.3; color: var(--gp-muted); white-space: nowrap;
+}
+.md-typeset .lb-tab b { font-weight: 400; color: inherit; }
+.md-typeset .lb-tab:hover > span { color: var(--gp-ink); }
+.md-typeset .lb-tab input:checked + span { color: var(--gp-ink); box-shadow: inset 0 -3px 0 var(--gp-ink); }
+.md-typeset .lb .lb-tab input:focus-visible + span { outline: 2px solid var(--lb-focus); outline-offset: 2px; }
+.md-typeset .lb-tabline { display: none; }
+/* With the script, one line slides between the tabs; the label colors cross-fade. */
+.md-typeset .lb.is-live .lb-tab input:checked + span { box-shadow: none; color: var(--gp-muted); }
+.md-typeset .lb.is-live .lb-tab > span { position: relative; }
+.md-typeset .lb-tab-ink {
+  position: absolute; inset: 0; padding: inherit; color: var(--gp-ink); opacity: 0; pointer-events: none;
+}
+.md-typeset .lb.is-live .lb-tabline {
+  display: block; position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--gp-ink);
+  transform-origin: 0 0; pointer-events: none;
+}
+
+/* ------------------------------------------------------------ segmented controls */
+.md-typeset .lb-sticky { position: relative; z-index: 4; background: var(--gp-bg); }
+.md-typeset .lb-bar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.4rem; padding: 1.2rem 0 0; }
+.md-typeset .lb-seg {
+  position: relative; display: inline-flex; border: 1px solid var(--gp-ink); background: var(--gp-bg);
+  contain: paint; isolation: isolate;
+}
+.md-typeset .lb-seg:has(input:focus-visible) { outline: 2px solid var(--lb-focus); outline-offset: 2px; }
+.md-typeset .lb-seg label { position: relative; display: block; cursor: pointer; }
+.md-typeset .lb-seg label + label > span { border-left: 1px solid var(--gp-ink); }
+.md-typeset .lb-seg span {
+  display: grid; padding: 0.3rem 0.85rem; font-size: 0.7rem; font-weight: 550; line-height: 1.5; color: var(--gp-ink);
+  white-space: nowrap; text-align: center;
+}
+.md-typeset .lb-seg span > i { grid-area: 1 / 1; font-style: normal; }
+.md-typeset .lb-seg label:hover > span { background: var(--gp-surface); }
+.md-typeset .lb-seg input:checked + span { color: var(--gp-bg); background: var(--gp-ink); }
+/* The thumb and the inverted copy of the labels (lb.js). */
+.md-typeset .lb-thumb, .md-typeset .lb-seg-ink { display: none; }
+.md-typeset .lb-seg.is-live input:checked + span { color: var(--gp-ink); background: none; }
+.md-typeset .lb-seg.is-live label:has(input:checked):hover > span { background: none; }
+.md-typeset .lb-seg.is-live .lb-thumb {
+  display: block; position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: var(--gp-ink);
+  transform-origin: 0 0; pointer-events: none;
+}
+.md-typeset .lb-seg.is-live .lb-seg-ink {
+  display: block; position: absolute; inset: 0; padding: 0; border: 0; pointer-events: none;
+}
+.md-typeset .lb-seg-ink > span { color: var(--gp-bg); border-left-color: transparent !important; }
+.md-typeset .lb-seg-ink > span + span { border-left: 1px solid transparent; }
+
+/* Labels of the two benchmark families share their place (the widest sets the width). */
+.lb .lb-gc6d { visibility: hidden; }
+.lb:has(#lb-b-graspclutter6d:checked) .lb-g1b { visibility: hidden; }
+.lb:has(#lb-b-graspclutter6d:checked) .lb-gc6d { visibility: visible; }
+.lb.is-live :is(.lb-g1b, .lb-gc6d) { visibility: visible; }
+
+/* ------------------------------------------------------------ caption and legend */
+.md-typeset .lb-caption { max-width: none; margin: 0.9rem 0 0; font-size: 0.7rem; color: var(--gp-muted); }
+.md-typeset .lb-caption > span { display: none; }
+.lb:has(#lb-m-measured:checked) .lb-cap--measured, .lb:has(#lb-m-compare:checked) .lb-cap--compare,
+.lb:has(#lb-b-realsense:checked) .lb-cap--realsense, .lb:has(#lb-b-kinect:checked) .lb-cap--kinect,
+.lb:has(#lb-b-graspclutter6d:checked) .lb-cap--graspclutter6d,
+.lb:not(:has(#lb-b-graspclutter6d:checked)):has(#lb-s0:checked) .lb-cap--g1b0,
+.lb:not(:has(#lb-b-graspclutter6d:checked)):has(#lb-s1:checked) .lb-cap--g1b1,
+.lb:not(:has(#lb-b-graspclutter6d:checked)):has(#lb-s2:checked) .lb-cap--g1b2,
+.lb:has(#lb-b-graspclutter6d:checked):has(#lb-s0:checked) .lb-cap--gc6d0,
+.lb:has(#lb-b-graspclutter6d:checked):has(#lb-s1:checked) .lb-cap--gc6d1,
+.lb:has(#lb-b-graspclutter6d:checked):has(#lb-s2:checked) .lb-cap--gc6d2 { display: inline; }
+.md-typeset .lb.is-live .lb-caption { position: relative; }
+.md-typeset .lb.is-live .lb-caption > span { display: inline-block; position: relative; vertical-align: top; }
+.md-typeset .lb.is-live .lb-caption > .lb-cap-old { position: absolute; left: 0; top: 0; pointer-events: none; }
+
+.md-typeset .lb-legend { display: grid; margin: 0; font-size: 0.7rem; color: var(--gp-muted); }
+.md-typeset .lb-leg { grid-area: 1 / 1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.3rem 1.3rem; }
+.md-typeset .lb-leg > span { display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
+.md-typeset .lb-leg--compare { visibility: hidden; }
+.lb:has(#lb-m-compare:checked) .lb-leg--measured { visibility: hidden; }
+.lb:has(#lb-m-compare:checked) .lb-leg--compare { visibility: visible; }
+.lb.is-live .lb-leg { visibility: visible !important; }
+.md-typeset .lb-key { display: inline-block; flex: none; width: 1.1rem; height: 8px; }
+.md-typeset .lb-key--fill { background: var(--lb-fill-ink); }
+.md-typeset .lb-key--pos { background: var(--lb-pos); }
+.md-typeset .lb-key--neg, .md-typeset .lb-gap--neg {
+  background: repeating-linear-gradient(-45deg, var(--lb-neg) 0 1.5px, transparent 1.5px 4px);
+  box-shadow: inset 0 0 0 1px var(--lb-neg);
+}
+.md-typeset .lb-key--tick { width: 2px; height: 16px; background: var(--gp-ink); }
+.md-typeset .lb-legend { margin-left: auto; }
+
+/* ------------------------------------------------------------ table */
+.md-typeset .lb-table { --lb-cols: 1.6rem minmax(11rem, 1.25fr) repeat(3, minmax(0, 1fr)); --lb-gap: 1.6rem; --lb-pad: 0.5rem; }
+.md-typeset :is(.lb-head, .lb-row) {
+  display: grid; grid-template-columns: var(--lb-cols); column-gap: var(--lb-gap); align-items: center;
+}
+.md-typeset .lb-sticky .lb-head { --lb-cols: 1.6rem minmax(11rem, 1.25fr) repeat(3, minmax(0, 1fr)); --lb-gap: 1.6rem; }
+.md-typeset .lb-head {
+  position: relative; margin-top: 0.7rem; padding: 0.5rem calc(var(--lb-gap) / 2) 0.45rem 0; font-size: 0.7rem; color: var(--gp-muted);
+  border-bottom: 1px solid var(--gp-ink);
+}
+.md-typeset .lb-hcell { position: relative; z-index: 1; display: grid; white-space: nowrap; }
+.md-typeset .lb-hcell[data-i] { justify-items: end; }
+.md-typeset .lb-hcell > i { grid-area: 1 / 1; font-style: normal; }
+.md-typeset .lb-hrank { text-align: right; }
+.md-typeset .lb-hcell[data-i] { color: var(--gp-ink); font-weight: 600; }
+.md-typeset .lb-hcell[data-i], .md-typeset .lb-live .lb-num { opacity: calc(var(--lb-dim) + (1 - var(--lb-dim)) * var(--e, 1)); }
+
+.md-typeset .lb-row, .md-typeset .lb-group {
+  position: relative; padding: var(--lb-pad) calc(var(--lb-gap) / 2) var(--lb-pad) 0; background: var(--gp-bg);
+  border-bottom: 1px solid var(--gp-line-soft);
+}
+/* Numbers: the code font, monospaced digits and signs, without its ligatures. */
+.md-typeset :is(.lb-rank, .lb-line) { font-feature-settings: "calt" 0, "liga" 0; }
+.md-typeset .lb-rank {
+  align-self: start; padding-top: 0.1rem; font-family: var(--md-code-font-family); font-size: 0.7rem; line-height: 1.4;
+  color: var(--gp-muted); text-align: right;
+}
+.md-typeset .lb-method { align-self: start; min-width: 0; }
+.md-typeset .lb-name { display: block; font-size: 0.8rem; font-weight: 600; line-height: 1.3; }
+.md-typeset .lb-name a { overflow-wrap: normal; word-break: normal; }
+.md-typeset .lb-mark { font-weight: 400; color: var(--gp-muted); }
+.md-typeset .lb-venue { display: block; margin-top: 0; font-size: 0.7rem; line-height: 1.3; color: var(--gp-muted); }
+.md-typeset .lb-cell { position: relative; align-self: start; display: grid; row-gap: 0.3rem; min-width: 0; }
+.md-typeset .lb-line {
+  display: flex; justify-content: flex-end; align-items: baseline; gap: 0.75rem;
+  font-family: var(--md-code-font-family); font-size: 0.7rem; line-height: 1.4; white-space: nowrap;
+}
+.md-typeset .lb-num { font-weight: 500; color: var(--gp-ink); }
+.md-typeset .lb-rep { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--gp-muted); }
+.md-typeset .lb-rep::before { content: ""; width: 2px; height: 0.8rem; background: var(--gp-ink); }
+.md-typeset .lb-why {
+  grid-column: 2 / -1; position: relative; z-index: 1; max-width: 72ch; margin: 0.45rem 0 0.1rem; padding-left: 0.7rem;
+  font-size: 0.7rem; line-height: 1.5; color: var(--gp-ink); border-left: 2px solid var(--gp-line);
+}
+.md-typeset .lb-group { padding-top: 1.5rem; font-size: 0.7rem; color: var(--gp-muted); border-bottom-color: var(--gp-ink); }
+.md-typeset .lb-group b { margin-right: 0.5rem; font-weight: 600; color: var(--gp-ink); }
+.md-typeset .lb-group > span { position: relative; z-index: 1; }
+
+/* Bars: a track, the measured fill (gray, and ink for the ranking split), the difference to
+ * the reported value (solid slate blue above it, hatched vermilion below it) and the reported
+ * tick. */
+.md-typeset .lb-bar {
+  position: relative; display: block; height: 8px; background: var(--lb-track);
+  overflow: clip; overflow-clip-margin: 2px; overflow-y: visible;
+}
+.md-typeset .lb-fill, .md-typeset .lb-gap, .md-typeset .lb-tick { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.md-typeset .lb-fill { background: var(--lb-fill); transform-origin: 0 50%; transform: scaleX(var(--m)); }
+.md-typeset .lb-fill--ink { background: var(--lb-fill-ink); opacity: 0; }
+.md-typeset .lb-gap { opacity: 0; clip-path: inset(0 100% 0 0); }
+.md-typeset .lb-gap--pos { background: var(--lb-pos); }
+.md-typeset .lb-tick { top: -5px; height: auto; bottom: -5px; transform: translateX(calc(var(--r) * 100%)); }
+.md-typeset .lb-tick::before {
+  content: ""; position: absolute; left: -1px; top: 0; bottom: 0; width: 2px; background: var(--gp-ink);
+  box-shadow: 0 0 0 1.5px var(--gp-bg);
+}
+.md-typeset .lb-num, .md-typeset .lb-rep { position: relative; }
+
+/* Column of the ranking split: a band behind it, darker bars and full-contrast numbers. */
+.md-typeset .lb-cell::before, .md-typeset .lb-hcell[data-i]::before {
+  content: ""; position: absolute; z-index: -1; left: calc(var(--lb-gap) / -2); right: calc(var(--lb-gap) / -2);
+  top: calc(var(--lb-pad) * -1 - 1px); bottom: calc(var(--lb-pad) * -1); background: var(--lb-band); opacity: 0;
+}
+.md-typeset .lb-hcell[data-i]::before { top: -0.5rem; bottom: -0.45rem; }
+.md-typeset .lb-cell { z-index: 0; }
+.md-typeset .lb-static .lb-cell { align-self: stretch; align-content: start; }
+.md-typeset .lb-static .lb-row:has(.lb-why) .lb-cell { grid-row: 1 / span 2; }
+.md-typeset .lb-static .lb-why { grid-row: 2; }
+.md-typeset .lb-static .lb-cell .lb-num { opacity: var(--lb-dim); }
+
+/* ------------------------------------------------------------ static lists (no script) */
+.md-typeset .lb-static { display: none; flex-direction: column; }
+.lb:has(#lb-b-realsense:checked) .lb-static--realsense,
+.lb:has(#lb-b-kinect:checked) .lb-static--kinect,
+.lb:has(#lb-b-graspclutter6d:checked) .lb-static--graspclutter6d { display: flex; }
+@supports not selector(:has(*)) { .lb-static--realsense { display: flex !important; } }
+.lb.is-live .lb-static { display: none !important; }
+.lb-static > * { order: var(--o0); }
+.lb:has(#lb-s1:checked) .lb-static > * { order: var(--o1); }
+.lb:has(#lb-s2:checked) .lb-static > * { order: var(--o2); }
+.lb-static .lb-rk { display: none; }
+.lb:has(#lb-s0:checked) .lb-static .lb-rk[data-i="0"], .lb:has(#lb-s1:checked) .lb-static .lb-rk[data-i="1"],
+.lb:has(#lb-s2:checked) .lb-static .lb-rk[data-i="2"] { display: inline; }
+.lb:has(#lb-s0:checked) .lb-static .lb-cell[data-i="0"], .lb:has(#lb-s1:checked) .lb-static .lb-cell[data-i="1"],
+.lb:has(#lb-s2:checked) .lb-static .lb-cell[data-i="2"] { --on: 1; }
+.lb:has(#lb-s0:checked) .lb-hcell[data-i="0"], .lb:has(#lb-s1:checked) .lb-hcell[data-i="1"],
+.lb:has(#lb-s2:checked) .lb-hcell[data-i="2"] { --on: 1; }
+.md-typeset .lb:not(.is-live) :is(.lb-cell, .lb-hcell[data-i])::before { opacity: var(--on, 0); }
+.md-typeset .lb-static .lb-cell .lb-num { opacity: calc(var(--lb-dim) + (1 - var(--lb-dim)) * var(--on, 0)); }
+.lb:not(.is-live) .lb-hcell[data-i] { --e: var(--on, 0); }
+.md-typeset .lb-static .lb-fill--ink { opacity: var(--on, 0); }
+.md-typeset .lb-static .lb-d, .md-typeset .lb-static .lb-rep { display: none; }
+/* The reported value sits on the baseline of its text. */
+.md-typeset .lb-static .lb-rep { align-items: baseline; }
+.md-typeset .lb-static .lb-rep::before { align-self: center; }
+.lb:has(#lb-m-compare:checked) .lb-static .lb-v { display: none; }
+.lb:has(#lb-m-compare:checked) .lb-static :is(.lb-d, .lb-rep) { display: inline-flex; }
+.lb:has(#lb-m-compare:checked) .lb-static .lb-fill--ink { opacity: 0; }
+.lb:has(#lb-m-compare:checked) .lb-static .lb-gap { opacity: 1; }
+/* The second state: 10 AP either side of the reported value (--z is 80 / (2 x 10)). */
+.lb:has(#lb-m-compare:checked) .lb-static .lb-bar { --z: 4; --xm: calc(0.5 + (var(--m) - var(--r, 0)) * var(--z)); }
+.lb:has(#lb-m-compare:checked) .lb-static .lb-fill {
+  transform: translateX(calc((0.5 - var(--r, 0) * var(--z)) * 100%)) scaleX(calc(var(--m) * var(--z)));
+}
+.lb:has(#lb-m-compare:checked) .lb-static .lb-bar:not(:has(.lb-tick)) .lb-fill { opacity: 0; }
+.lb:has(#lb-m-compare:checked) .lb-static .lb-tick { transform: translateX(50%); }
+.lb:has(#lb-m-compare:checked) .lb-static .lb-gap--pos {
+  clip-path: inset(0 calc((1 - min(1, max(0.5, var(--xm)))) * 100%) 0 50%);
+}
+.lb:has(#lb-m-compare:checked) .lb-static .lb-gap--neg {
+  clip-path: inset(0 50% 0 calc(max(0, min(0.5, var(--xm))) * 100%));
+}
+.lb:has(#lb-m-compare:checked) .lb-static .lb-bar:not(:has(.lb-tick)) .lb-gap { opacity: 0; }
+
+/* ------------------------------------------------------------ live list (lb.js) */
+.md-typeset .lb-live { position: relative; z-index: 0; }
+.md-typeset .lb-live > .lb-row, .md-typeset .lb-live > .lb-group {
+  position: absolute; left: 0; right: 0; top: 0; margin: 0;
+  background: var(--gp-bg); /* a row that travels covers the rows it passes */
+  box-shadow: 0 -1px 0 var(--gp-line-soft); /* at rest this line meets the rule of the row above */
+}
+.md-typeset .lb-band {
+  position: absolute; z-index: 0; left: 0; top: -1px; bottom: 0; width: 100px; background: var(--lb-band);
+  transform-origin: 0 0; pointer-events: none;
+}
+.md-typeset .lb-head > .lb-band { top: 0; bottom: 0; }
+.md-typeset .lb.is-live :is(.lb-cell, .lb-hcell)::before { display: none; }
+.md-typeset .lb-live :is(.lb-rank, .lb-method, .lb-cell, .lb-why) { position: relative; z-index: 1; }
+.md-typeset .lb-cell--focus { display: none; }
+
+/* Odometer: one wheel of digits per place, in the code font, one character wide. */
+.md-typeset .lb-odo { position: relative; display: inline-flex; white-space: pre; }
+.md-typeset .lb-slot {
+  position: relative; display: inline-block; width: 1ch; height: 1.4em; overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+}
+.md-typeset .lb-wheel { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; will-change: transform; }
+.md-typeset .lb-wheel > b { display: block; height: 1.4em; font-weight: inherit; line-height: 1.4; text-align: center; }
+.md-typeset .lb-glyph { position: absolute; top: 0; left: 0; width: 1ch; text-align: center; }
+.md-typeset .lb-dash { position: absolute; right: 0; top: 0; }
+.md-typeset .lb-num.lb-odo, .md-typeset .lb-rep .lb-odo { line-height: 1.4; }
+.md-typeset .lb-rank .lb-odo { justify-content: flex-end; }
+
+/* ------------------------------------------------------------ folds and reference */
+.md-typeset .lb-after { position: relative; z-index: 1; margin-top: 0; padding-top: 2.4rem; background: var(--gp-bg); }
+.md-typeset .lb-after > details.lb-fold[class*="lb-all-"] { display: none; }
+body:has(#lb-b-realsense:checked) .lb-after > .lb-all-realsense,
+body:has(#lb-b-kinect:checked) .lb-after > .lb-all-kinect,
+body:has(#lb-b-graspclutter6d:checked) .lb-after > .lb-all-graspclutter6d { display: block; }
+.md-typeset details.lb-fold {
+  margin: 0; padding: 0; font-size: 0.7rem; background: none; border: 0; border-top: 1px solid var(--gp-ink);
+  border-radius: 0; box-shadow: none;
+}
+.md-typeset details.lb-fold + details.lb-fold { border-top-color: var(--gp-line); }
+.md-typeset details.lb-fold > summary {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.8rem; margin: 0; padding: 0.85rem 2rem 0.85rem 0;
+  font-size: 0.8rem; font-weight: 600; color: var(--gp-ink); background: none; border: 0; cursor: pointer; list-style: none;
+}
+.md-typeset details.lb-fold > summary span { font-size: 0.7rem; font-weight: 400; color: var(--gp-muted); }
+.md-typeset details.lb-fold > summary::-webkit-details-marker { display: none; }
+.md-typeset details.lb-fold > summary::before { display: none; }
+.md-typeset details.lb-fold > summary::after {
+  content: "+"; position: absolute; top: 0.72rem; right: 0.2rem; width: auto; height: auto; font-size: 1.1rem;
+  font-weight: 400; line-height: 1; color: var(--gp-ink); background: none; -webkit-mask-image: none; mask-image: none;
+  transform: none; transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.md-typeset details.lb-fold[open] > summary::after { transform: rotate(45deg); }
+.md-typeset details.lb-fold > summary:focus-visible { outline: 2px solid var(--lb-focus); outline-offset: 2px; }
+.md-typeset details.lb-fold > :not(summary) { margin: 0 0 1.2rem; }
+.md-typeset .lb-scroll { overflow-x: auto; }
+.md-typeset .lb-scroll:focus-visible { outline: 2px solid var(--lb-focus); }
+.md-typeset .lb-all {
+  display: table; width: 100%; min-width: 52rem; margin: 0; border-collapse: collapse; font-size: 0.7rem; line-height: 1.45;
+}
+.md-typeset .lb-all :is(th, td) { padding: 0.45rem 0.6rem; text-align: left; vertical-align: top; }
+.md-typeset .lb-all thead th { font-weight: 500; color: var(--gp-muted); border-bottom: 1px solid var(--gp-ink); white-space: nowrap; }
+.md-typeset .lb-all .lb-r { text-align: right; white-space: nowrap; font-family: var(--md-code-font-family); font-feature-settings: "calt" 0, "liga" 0; }
+.md-typeset .lb-all th.lb-r { font-family: inherit; }
+.md-typeset .lb-all .lb-dim { color: var(--gp-muted); }
+.md-typeset .lb-all tbody { border-bottom: 1px solid var(--gp-line-soft); }
+.md-typeset .lb-all .lb-ahead th { padding-top: 0.9rem; padding-bottom: 0.25rem; font-weight: 600; }
+.md-typeset .lb-all .lb-ahead a { color: var(--gp-ink); text-decoration: none; }
+.md-typeset .lb-all .lb-ahead a:is(:hover, :focus-visible) { text-decoration: underline; }
+.md-typeset .lb-all .lb-ahead span { margin-left: 0.6rem; font-weight: 400; color: var(--gp-muted); }
+.md-typeset .lb-all td.lb-indent { position: relative; width: 34%; padding-left: 1.5rem; }
+.md-typeset .lb-all td.lb-indent::before {
+  content: ""; position: absolute; left: 0.75rem; top: 0; bottom: 0; border-left: 1px solid var(--gp-line);
+}
+.md-typeset .lb-variant { display: block; font-weight: 500; }
+.md-typeset .lb-set { display: block; color: var(--gp-muted); }
+.md-typeset .lb-status { padding: 0 0.35em; color: var(--gp-muted); background: var(--gp-surface); }
+.md-typeset .lb-all a, .md-typeset .lb-refbody a, .md-typeset .lb-related a {
+  color: var(--gp-ink); text-decoration: underline; text-decoration-color: var(--gp-accent-line); text-underline-offset: 0.2em;
+}
+.md-typeset .lb-all code, .md-typeset .lb-refbody code { font-size: 0.65rem; }
+.md-typeset .lb-refbody { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0 3rem; }
+.md-typeset .lb-refbody dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.5rem 1.4rem; margin: 0; }
+.md-typeset .lb-refbody dt { font-weight: 600; }
+.md-typeset .lb-refbody dd { margin: 0; color: var(--gp-muted); }
+[dir] .md-typeset .lb-refbody ul, [dir] .md-typeset .lb-related ul { margin: 0; padding: 0; list-style: none; }
+[dir] .md-typeset .lb-refbody li { margin: 0 0 0.5rem; color: var(--gp-muted); }
+.md-typeset .lb-related { border-top: 1px solid var(--gp-ink); }
+.md-typeset .lb-related h2 { margin: 1.2rem 0 0.6rem; font-size: 0.8rem; font-stretch: 100%; font-weight: 600; letter-spacing: 0; }
+.md-typeset .lb-related ul { display: flex; flex-wrap: wrap; gap: 0.3rem 1.8rem; }
+[dir] .md-typeset .lb-related li { margin: 0; }
+
+.md-typeset .lb-hcell--focus { display: none; color: var(--gp-ink); font-weight: 600; }
+
+/* ------------------------------------------------------------ wide screens: the controls stay */
+@media screen and (min-width: 60em) {
+  .md-typeset .lb-sticky { position: sticky; top: 2.4rem; }
+}
+
+/* ------------------------------------------------------------ phone: one split column */
+@media screen and (max-width: 44.9375em) {
+  .md-typeset:has(.lb) h1 { font-size: 1.8rem; }
+  .md-typeset .lb-tabs { flex-direction: column; gap: 0; border-bottom: 0; }
+  .md-typeset .lb-tab > span { padding: 0.55rem 0 0.55rem 0.8rem; font-size: 0.8rem; border-bottom: 1px solid var(--gp-line-soft); }
+  .md-typeset .lb-tab input:checked + span { box-shadow: inset 3px 0 0 var(--gp-ink); }
+  .md-typeset .lb.is-live .lb-tabline { top: 0; bottom: auto; width: 3px; height: 100%; }
+  .md-typeset .lb-bar-row { gap: 0.6rem; }
+  .md-typeset .lb-seg { display: flex; width: 100%; }
+  .md-typeset .lb-seg label { flex: 1 1 0; }
+  .md-typeset .lb-seg span { padding-left: 0.3rem; padding-right: 0.3rem; }
+  .md-typeset .lb-legend { margin-left: 0; }
+  .md-typeset .lb-leg { justify-content: flex-start; }
+  .md-typeset .lb-table, .md-typeset .lb-sticky .lb-head { --lb-cols: 1.2rem minmax(0, 1fr) 8.4rem; --lb-gap: 0.7rem; }
+  .md-typeset .lb-hcell[data-i], .md-typeset .lb-cell[data-i] { display: none; }
+  .md-typeset :is(.lb-head, .lb-row, .lb-group) { padding-right: 0; }
+  .lb:has(#lb-s0:checked) .lb-static .lb-cell[data-i="0"], .lb:has(#lb-s1:checked) .lb-static .lb-cell[data-i="1"],
+  .lb:has(#lb-s2:checked) .lb-static .lb-cell[data-i="2"] { display: grid; }
+  .lb:not(.is-live):has(#lb-s0:checked) .lb-hcell[data-i="0"], .lb:not(.is-live):has(#lb-s1:checked) .lb-hcell[data-i="1"],
+  .lb:not(.is-live):has(#lb-s2:checked) .lb-hcell[data-i="2"] { display: grid; }
+  .md-typeset .lb.is-live .lb-hcell--focus { display: grid; justify-items: end; }
+  .md-typeset .lb-cell--focus { display: grid; }
+  .md-typeset .lb-band { display: none; }
+  .md-typeset .lb :is(.lb-cell, .lb-hcell)::before { display: none; }
+  .md-typeset .lb-static .lb-cell .lb-num, .md-typeset .lb-live .lb-num { opacity: 1 !important; }
+  .md-typeset .lb-why { grid-column: 2 / -1; }
+  .md-typeset .lb-line { gap: 0.5rem; }
+  .md-typeset .lb-refbody, .md-typeset .lb-refbody dl { grid-template-columns: minmax(0, 1fr); }
+  .md-typeset .lb-refbody dl { gap: 0.1rem; }
+  .md-typeset .lb-refbody dd { margin-bottom: 0.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .md-typeset details.lb-fold > summary::after { transition: none; }
+}
