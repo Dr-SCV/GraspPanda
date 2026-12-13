@@ -52,4 +52,4 @@ class Hook:
         """``state.epoch`` already counts the epoch that just ended."""
 
     def after_run(self, state: TrainState) -> None:
-        """Once, after the last epoch."""
+        """Once, after the last epoch or when the epoch loop raises."""

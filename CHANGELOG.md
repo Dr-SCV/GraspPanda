@@ -6,6 +6,10 @@ The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Run training cleanup hooks after an epoch-loop failure without masking the original exception.
+
 ### Added
 
 #### Documentation and project files
