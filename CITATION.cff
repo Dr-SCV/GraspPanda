@@ -8,7 +8,9 @@ abstract: >-
   implementations of published methods in seven task families.
 type: software
 authors:
-  - name: "GraspPanda Contributors"
+  - family-names: "Li"
+    given-names: "Yiming"
+    affiliation: "Swansea University"
 license: Apache-2.0
 repository-code: "https://github.com/Dr-SCV/GraspPanda"
 url: "https://dr-scv.github.io/GraspPanda"
@@ -30,4 +32,3 @@ keywords:
   - GraspNet-1Billion
   - GraspClutter6D
   - PyTorch
-date-released: "2026-10-12"

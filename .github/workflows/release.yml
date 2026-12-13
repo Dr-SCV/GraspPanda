@@ -1,12 +1,15 @@
 name: release
 
-# A tag v* builds the package and publishes it to PyPI. hatch-vcs derives the version from
-# the tag.
+# A tag v* runs the tests, builds the package, publishes it to PyPI and creates the GitHub
+# release of the tag. hatch-vcs derives the version from the tag.
 on:
   push:
     tags: ["v*"]
 
 jobs:
+  tests:
+    uses: ./.github/workflows/test.yml
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -17,15 +20,16 @@ jobs:
         with:
           python-version: "3.12"
       - run: |
-          python -m pip install --upgrade pip build
+          python -m pip install --upgrade pip build twine
           python -m build
+          twine check --strict dist/*
       - uses: actions/upload-artifact@v4
         with:
           name: dist
           path: dist/
 
   publish:
-    needs: build
+    needs: [tests, build]
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
@@ -36,3 +40,23 @@ jobs:
           name: dist
           path: dist/
       - uses: pypa/gh-action-pypi-publish@release/v1
+
+  # The GitHub release of the tag, with the files that were published. Zenodo archives a
+  # GitHub release and assigns its DOI.
+  github-release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create "$GITHUB_REF_NAME" dist/*
+          --repo "$GITHUB_REPOSITORY"
+          --title "GraspPanda ${GITHUB_REF_NAME#v}"
+          --generate-notes
