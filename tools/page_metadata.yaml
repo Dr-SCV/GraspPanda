@@ -1,0 +1,352 @@
+# Search metadata of the pages of the documentation, read by tools/mkdocs_hooks.py.
+#
+# `title` is the text of the <title> element and of the link preview, followed by the name of
+# the site. `description` is the <meta name="description"> of the page. The heading of a page
+# and its label in the navigation stay as they are. The home page keeps the title of its
+# template (overrides/home.html). tests/unit/test_page_metadata.py holds the lengths, and
+# requires one entry per page of the navigation and no two equal titles or descriptions.
+
+index.md:
+  description: >-
+    GraspPanda is an open-source PyTorch toolbox and benchmark for robotic grasping: 6-DoF
+    grasp detectors, a GraspNet-1Billion leaderboard and reproduced methods.
+
+# Getting started
+get_started/index.md:
+  title: "Quick start: 6-DoF grasp detection in PyTorch"
+  description: >-
+    Install GraspPanda, predict 6-DoF grasps with the released weights of a method, then
+    train and evaluate it on GraspNet-1Billion. One command block per step.
+get_started/installation.md:
+  title: "Install GraspPanda: PyTorch, CUDA and spconv"
+  description: >-
+    Install GraspPanda from source on Linux with Python 3.10 or later and PyTorch 2.1 or
+    later, select the spconv build of your CUDA version and add extras.
+get_started/run_a_method.md:
+  title: "Run a 6-DoF grasp detector with released weights"
+  description: >-
+    Download the released weights of GraspNet-baseline, GSNet, Scale-Balanced-Grasp,
+    EconomicGrasp, FineGrasp or HGGD, convert them and predict grasps.
+get_started/train_test.md:
+  title: "Train and evaluate a grasp detector on GraspNet-1Billion"
+  description: >-
+    Train EconomicGrasp on GraspNet-1Billion with grasppanda train and compute its AP on the
+    test split with grasppanda test.
+get_started/swap.md:
+  title: "Replace a component of a grasp detector"
+  description: >-
+    Replace the scene encoder, grouper or head of a grasp-detection method with one option,
+    check the composed config and probe it with a few training iterations.
+get_started/quickstart.md:
+  title: "Configuration tour: YAML configs of GraspPanda"
+  description: >-
+    Validate a YAML config and print it with inheritance, overrides and defaults resolved,
+    on a toy detector that requires no dataset.
+
+# Library methods
+methods/index.md:
+  title: "6-DoF grasp detection methods in PyTorch"
+  description: >-
+    PyTorch implementations of GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp,
+    FineGrasp and HGGD, each with configs, weights and measured AP.
+methods/graspnet_baseline.md:
+  title: "GraspNet-baseline in PyTorch: weights, config and AP"
+  description: >-
+    GraspNet-baseline (CVPR 2020) for 6-DoF parallel-jaw grasp detection: architecture,
+    released weights, config, and reported and measured AP on GraspNet-1Billion.
+methods/gsnet.md:
+  title: "GSNet (graspness) in PyTorch: weights, config and AP"
+  description: >-
+    GSNet (ICCV 2021), 6-DoF grasp detection with point-wise graspness: architecture,
+    weights, config, and reported and measured AP on GraspNet-1Billion.
+methods/scale_balanced_grasp.md:
+  title: "Scale-Balanced-Grasp in PyTorch: weights, config and AP"
+  description: >-
+    Scale-Balanced-Grasp (CoRL 2022) for 6-DoF grasp detection across grasp widths:
+    architecture, released weights, config, and reported and measured AP.
+methods/economicgrasp.md:
+  title: "EconomicGrasp in PyTorch: weights, config and AP"
+  description: >-
+    EconomicGrasp (ECCV 2024) for 6-DoF grasp detection: architecture, released weights,
+    config, and AP on GraspNet-1Billion and GraspClutter6D.
+methods/finegrasp.md:
+  title: "FineGrasp in PyTorch: weights, config and AP"
+  description: >-
+    FineGrasp (arXiv 2025) for 6-DoF grasp detection from point clouds with surface normals:
+    architecture, released weights, config, and reported and measured AP.
+methods/hggd.md:
+  title: "HGGD in PyTorch: weights, config and AP"
+  description: >-
+    HGGD (RA-L 2023), heatmap-guided 6-DoF grasp detection from RGB-D images: architecture,
+    released weights, config, and measured AP for both cameras.
+
+# Reproductions
+reproductions/index.md:
+  title: "Reproductions of published robotic grasping methods"
+  description: >-
+    Scripts that run the official code of published grasping methods at pinned commits. The
+    measured results are recorded next to the values reported in each paper.
+reproductions/run.md:
+  title: "How to run a reproduction script"
+  description: >-
+    Requirements, commands, stages, environment variables and outputs of the run.sh of a
+    reproduction, and the format of its results.json.
+reproductions/parallel_jaw.md:
+  title: "6-DoF grasp detection in clutter: reproduced AP"
+  description: >-
+    Reported and measured AP of parallel-jaw grasp detectors on GraspNet-1Billion and
+    GraspClutter6D, each run with its official implementation at a pinned commit.
+reproductions/clutter_removal.md:
+  title: "Clutter removal in simulation: reproduced results"
+  description: >-
+    Reported and measured grasp success and declutter rates of clutter-removal methods on
+    packed and pile scenes in PyBullet, such as VGN, GIGA and EdgeGrasp.
+reproductions/grasp_generation.md:
+  title: "Grasp generation on ACRONYM and DA2: reproduced results"
+  description: >-
+    Reported and measured results of generative grasp models for single objects on ACRONYM
+    and DA2: success rate in simulation, EMD and precision-coverage AUC.
+reproductions/suction.md:
+  title: "Suction grasping on SuctionNet-1Billion: reproduced AP"
+  description: >-
+    Reported and measured top-50 and top-1 AP of suction-grasp methods on the RealSense test
+    split of SuctionNet-1Billion.
+reproductions/dexterous.md:
+  title: "Dexterous grasping: reproduced success rates"
+  description: >-
+    Reported and measured lift-test success rates of grasping methods for multi-fingered
+    hands, including the DexGraspNet 2.0 benchmark.
+reproductions/planar_language.md:
+  title: "Planar and language-conditioned grasping: reproductions"
+  description: >-
+    Reported and measured results of planar and language-conditioned grasp detectors on
+    Cornell, Jacquard, OCID-Grasp, Grasp-Anything and further benchmarks.
+reproductions/depth_restoration.md:
+  title: "Depth restoration for transparent objects: reproductions"
+  description: >-
+    Reported and measured RMSE, MAE and REL of depth-restoration methods for transparent and
+    specular objects on ClearGrasp, TransCG, STD, DREDS, HISS and HAMMER.
+
+# Benchmarks
+benchmarks/graspnet1b.md:
+  title: "GraspNet-1Billion and GraspClutter6D leaderboard"
+  description: >-
+    Leaderboard of 6-DoF grasp detection: measured and reported AP on GraspNet-1Billion
+    (RealSense, Kinect) and GraspClutter6D, with the setting of each result.
+benchmarks/submit.md:
+  title: "Add your method to the grasp detection leaderboard"
+  description: >-
+    How to add a grasp-detection method or a measured result to the GraspPanda leaderboard:
+    what a submission needs and how it is checked and listed.
+model_zoo.md:
+  title: "Model zoo: grasp detectors on GraspNet-1Billion"
+  description: >-
+    Reported and measured AP of each library method on GraspNet-1Billion and GraspClutter6D,
+    with released and retrained weights and both collision-filter settings.
+model_zoo_backbones.md:
+  title: "Verification of the point-cloud scene encoders"
+  description: >-
+    How each scene encoder is verified against its official implementation: output
+    differences, forward time, memory and the released weights that load into it.
+evidence/index.md:
+  title: "Component combinations: verification levels"
+  description: >-
+    The verification levels of a combination of a component option and a method: config
+    check, probe, training comparison and trained AP.
+advanced_guides/measured_combinations.md:
+  title: "Measured component combinations"
+  description: >-
+    Config-check and probe results of every component option under every grasp-detection
+    method it applies to.
+advanced_guides/learns_like_reference.md:
+  title: "Training comparison of component combinations"
+  description: >-
+    Loss terms of composed configs against those of their method configs, for every
+    component option whose probe completed.
+advanced_guides/trained_swaps.md:
+  title: "Trained combinations: AP with one replaced component"
+  description: >-
+    AP on GraspNet-1Billion of grasp detectors trained with one replaced component, such as
+    another scene encoder or another training recipe.
+advanced_guides/swapping.md:
+  title: "Composition rules of the detector stages"
+  description: >-
+    The contract rules that state which scene encoder, seed proposal, view, assigner,
+    grouper and head stages of a seed-based grasp detector can be combined.
+
+# Components
+slots/index.md:
+  title: "Components of a grasp detector"
+  description: >-
+    The slots of a GraspPanda detector, from scene encoder to post-processing and training
+    recipe, and how an option replaces a component from the command line.
+slots/scene_encoders.md:
+  title: "Scene encoders for point clouds"
+  description: >-
+    Overview of the scene encoders of the seed-based grasp detectors: point-based networks,
+    sparse-voxel networks, transformers and sequence models.
+slots/scene_encoders_point.md:
+  title: "Point-based scene encoders"
+  description: >-
+    Point-based networks as scene encoders of the seed-based grasp detectors, selected with
+    --set backbone=.
+slots/scene_encoders_sparse.md:
+  title: "Sparse-voxel scene encoders"
+  description: >-
+    Sparse-convolution networks as scene encoders of the seed-based grasp detectors,
+    selected with --set backbone=.
+slots/scene_encoders_transformer.md:
+  title: "Transformer and sequence-model scene encoders"
+  description: >-
+    Point transformers and sequence models as scene encoders of the seed-based grasp
+    detectors, selected with --set backbone=.
+slots/image_encoders.md:
+  title: "Image encoders of HGGD"
+  description: >-
+    Image encoders of the RGB-D grasp detector HGGD, selected with --set image_encoder=,
+    including bridges to timm, torchvision and transformers.
+slots/proposal.md:
+  title: "Seed proposal options"
+  description: >-
+    Options of the seed-proposal stage, which selects the seed points of a grasp detector,
+    selected with --set proposal=.
+slots/view.md:
+  title: "Approach view options"
+  description: >-
+    Options of the view stage, which selects the approach direction at each seed point,
+    selected with --set view=.
+slots/grouper.md:
+  title: "Grouper options"
+  description: >-
+    Options of the grouper stage, which gathers the scene points around each seed for the
+    grasp heads, selected with --set grouper=.
+slots/head_loss.md:
+  title: "Grasp heads and label assigners"
+  description: >-
+    Options of the head bundle, which predicts the grasp parameters of each seed, and of the
+    assigner, which matches seeds to grasp labels.
+slots/losses.md:
+  title: "Loss functions of the grasp heads"
+  description: >-
+    Loss options for the outputs of the grasp heads, including bridges to the losses of
+    kornia.
+slots/post.md:
+  title: "Post-processing of predicted grasps"
+  description: >-
+    Post-processing options for predicted grasps of all methods, such as the collision
+    filter, selected with --set post=.
+slots/recipe.md:
+  title: "Training recipes: optimizer, schedule and hooks"
+  description: >-
+    Optimizer, learning-rate schedule, hook and augmentation options for all methods,
+    selected from the command line.
+
+# Guides
+user_guides/index.md:
+  title: "User guides"
+  description: >-
+    Guides on configuration, datasets, training, evaluation, inference, result analysis,
+    config composition and custom components of GraspPanda.
+user_guides/config.md:
+  title: "Configuration guide"
+  description: >-
+    The config format of GraspPanda: one YAML file per run with inheritance, command-line
+    overrides, validation, interpolation and a config hash.
+user_guides/datasets.md:
+  title: "Preparing GraspNet-1Billion and GraspClutter6D"
+  description: >-
+    Folder layouts of GraspNet-1Billion and GraspClutter6D, and how grasppanda prepare
+    verifies a dataset folder and builds the label assets for training.
+user_guides/train_test.md:
+  title: "Training and evaluation guide"
+  description: >-
+    Options of grasppanda train, test and infer: resuming a run, weight loading, multi-GPU
+    training, parallel runs and the run directory.
+user_guides/cross_dataset.md:
+  title: "Cross-dataset evaluation on GraspClutter6D"
+  description: >-
+    Evaluate a grasp detector trained on GraspNet-1Billion on the test split of
+    GraspClutter6D with a transfer config.
+user_guides/inference.md:
+  title: "Inference on depth images and point clouds"
+  description: >-
+    Predict 6-DoF grasps on a depth image, a point cloud or a dataset frame from the command
+    line, from Python with GraspInferencer or in a browser page.
+user_guides/analysis.md:
+  title: "Result analysis"
+  description: >-
+    Break down the AP of an evaluation by friction threshold, split, scene and object with
+    grasppanda analyze, and compare two results.
+user_guides/combinations.md:
+  title: "Config composition with compose and probe"
+  description: >-
+    Write a child config that replaces a component of a method with grasppanda compose, and
+    train it for a few iterations with grasppanda probe.
+advanced_guides/add_component.md:
+  title: "Custom components"
+  description: >-
+    Register a scene encoder, stage, head bundle, post-processor, transform, hook or
+    evaluator of your own and name it in a config.
+
+# Explorer
+explorer/index.md:
+  title: "Explorer of component combinations"
+  description: >-
+    Interactive page with the probe results and config checks of the component combinations
+    of each method.
+
+# Reference
+components.md:
+  title: "Registered classes"
+  description: >-
+    The classes that a config names with type:, by registry, generated from the registries
+    and the configs of the repository.
+advanced_guides/data_flow.md:
+  title: "Data contracts"
+  description: >-
+    The dataclasses that carry data between datasets, detector stages, post-processors and
+    evaluators, and the shape checks of each.
+advanced_guides/data_loading.md:
+  title: "Data loading of grasp labels"
+  description: >-
+    How a training frame samples its grasp labels, and where the dense label grids are read:
+    in the data-loader worker or during label matching.
+advanced_guides/operators.md:
+  title: "Operators and compiled backends"
+  description: >-
+    The geometric operators of the models: pure-PyTorch reference implementations, and
+    compiled C++/OpenMP and CUDA kernels for sampling and neighbor queries.
+api/config.md:
+  title: "API reference: Config"
+  description: >-
+    API reference of the Config object, the loading and validation of configs and the schema
+    of the top-level keys.
+api/registry.md:
+  title: "API reference: Registry"
+  description: >-
+    API reference of the registries that resolve the type nodes of a config, the slot
+    annotation Cfg and the default INJECTED.
+api/structures.md:
+  title: "API reference: Structures"
+  description: >-
+    API reference of the data structures exchanged between datasets, detector stages,
+    post-processors and evaluators.
+api/ops.md:
+  title: "API reference: Operators"
+  description: >-
+    API reference of the geometric operators of the models in their pure-PyTorch reference
+    implementation.
+design/ARCHITECTURE.md:
+  title: "Architecture"
+  description: >-
+    The design of GraspPanda: one config file per run, registered components and typed
+    structures between datasets, models, post-processors and evaluators.
+faq.md:
+  title: "FAQ"
+  description: >-
+    Answers on platforms, GPUs and CUDA versions, dataset folders, weights, licenses and
+    results of GraspPanda.
+changelog.md:
+  title: "Changelog"
+  description: >-
+    Changes of the GraspPanda library, the reproductions and the documentation, by release.

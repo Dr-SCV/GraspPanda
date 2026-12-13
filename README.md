@@ -35,7 +35,8 @@ their reported results.
 
 ‡ The setting differs from the default and the row is not ranked. The
 [leaderboard](https://dr-scv.github.io/GraspPanda/benchmarks/graspnet1b/) lists every result
-with its setting, for both cameras and for GraspClutter6D.
+with its setting, for both cameras and for GraspClutter6D. To add a method or a result, see
+[Adding a method](https://dr-scv.github.io/GraspPanda/benchmarks/submit/).
 
 ## Reproductions
 

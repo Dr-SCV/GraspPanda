@@ -1,0 +1,81 @@
+name: Leaderboard submission
+description: Request that a published method is added to the leaderboard or to a reproduction table.
+labels: [leaderboard]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [Adding a method](https://dr-scv.github.io/GraspPanda/benchmarks/submit/) describes what is listed and the content of a submission. A pull request with a folder under `reproductions/` needs no issue.
+  - type: input
+    id: method
+    attributes:
+      label: Method
+      description: Name of the method, and the venue and year of the paper.
+      placeholder: "<method> (<venue> <year>)"
+    validations:
+      required: true
+  - type: input
+    id: paper
+    attributes:
+      label: Paper
+      description: URL of the paper or the preprint.
+    validations:
+      required: true
+  - type: input
+    id: code
+    attributes:
+      label: Code
+      description: URL of the implementation, the commit to run and the license of the repository.
+      placeholder: "https://github.com/<owner>/<repository> @ <commit>, <license>"
+    validations:
+      required: true
+  - type: textarea
+    id: weights
+    attributes:
+      label: Weights
+      description: URL and SHA-256 of the released weights, or the training command if no weights are released.
+    validations:
+      required: true
+  - type: dropdown
+    id: family
+    attributes:
+      label: Task family
+      options:
+        - Parallel-jaw grasp detection in clutter
+        - Clutter removal in simulation
+        - Object-level grasp generation
+        - Suction grasping
+        - Dexterous grasping
+        - Planar and language-conditioned grasping
+        - Depth restoration for transparent objects
+    validations:
+      required: true
+  - type: textarea
+    id: values
+    attributes:
+      label: Reported values
+      description: The values of the paper with their source. State the benchmark, the metric, the split, the camera and the collision-filter setting.
+      placeholder: |
+        Benchmark: <dataset, split, camera>
+        Metric: <metric, collision filter on or off>
+        Reported: <value> (<table of the paper>)
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Evaluation command
+      description: The commands that produce the reported values from the code and the weights above.
+      render: shell
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Settings that the paper does not state, required data, and known differences between the code and the paper.
+  - type: checkboxes
+    id: role
+    attributes:
+      label: Role
+      options:
+        - label: I am an author of the method.
+        - label: I can open a pull request with the reproduction folder.

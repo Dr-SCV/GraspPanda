@@ -1,13 +1,28 @@
 {#- Base template of all pages. It adds the Open Graph and Twitter card metadata
     (tools/make_social_card.py draws the card image), draws no bar of tabs (the header holds
     the sections, overrides/partials/header.html) and marks the header once the page
-    scrolls. -#}
+    scrolls. The title of a page is its search title (`seo_title`, set from
+    tools/page_metadata.yaml by tools/mkdocs_hooks.py) where it has one. The home page
+    carries the verification tag of Google Search Console and the description of the
+    project as structured data. -#}
 {% extends "base.html" %}
+
+{% block htmltitle %}
+  {%- if page and page.meta and page.meta.seo_title %}
+  <title>{{ page.meta.seo_title }} · {{ config.site_name }}</title>
+  {%- elif page and page.title and not page.is_homepage %}
+  <title>{{ page.title | striptags }} · {{ config.site_name }}</title>
+  {%- else %}
+  <title>{{ config.site_name }}</title>
+  {%- endif %}
+{% endblock %}
 
 {% block extrahead %}
   {{ super() }}
   {%- if page and page.is_homepage -%}
     {%- set title = config.site_name ~ " · " ~ config.site_description -%}
+  {%- elif page and page.meta and page.meta.seo_title -%}
+    {%- set title = page.meta.seo_title ~ " · " ~ config.site_name -%}
   {%- elif page and page.title -%}
     {%- set title = page.title | striptags ~ " · " ~ config.site_name -%}
   {%- else -%}
@@ -15,6 +30,26 @@
   {%- endif -%}
   {%- set description = (page.meta.description if page and page.meta and page.meta.description else config.site_description) -%}
   {%- set card = config.site_url.rstrip("/") ~ "/assets/social-card.png" -%}
+  {%- if page and page.is_homepage %}
+  {%- if config.extra.google_site_verification %}
+  <meta name="google-site-verification" content="{{ config.extra.google_site_verification }}">
+  {%- endif %}
+  <script type="application/ld+json">
+  {{ {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": config.site_name,
+    "description": description,
+    "url": config.site_url,
+    "codeRepository": config.repo_url,
+    "license": "https://www.apache.org/licenses/LICENSE-2.0",
+    "programmingLanguage": "Python",
+    "runtimePlatform": "PyTorch",
+    "keywords": "robotic grasping, 6-DoF grasp detection, GraspNet-1Billion, GraspClutter6D, benchmark, PyTorch",
+    "image": card
+  } | tojson }}
+  </script>
+  {%- endif %}
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="{{ config.site_name }}">
   <meta property="og:title" content="{{ title }}">
