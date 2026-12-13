@@ -1,16 +1,16 @@
 [build-system]
-requires = ["hatchling>=1.27", "hatch-vcs"]
+requires = ["hatchling>=1.27", "hatch-vcs", "hatch-fancy-pypi-readme>=24.1"]
 build-backend = "hatchling.build"
 
 [project]
 name = "grasppanda"
-dynamic = ["version"]
+dynamic = ["version", "readme"]
 description = "An open-source toolbox and benchmark for robotic grasping"
-readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
-authors = [{ name = "GraspPanda Contributors" }]
+authors = [{ name = "Yiming Li" }]
+maintainers = [{ name = "GraspPanda Contributors" }]
 keywords = [
     "robotics",
     "robotic grasping",
@@ -101,6 +101,22 @@ source = "vcs"
 
 [tool.hatch.version.raw-options]
 fallback_version = "0.1.0.dev0"
+
+# The description on PyPI is README.md. PyPI resolves no relative paths, so the pictures and
+# the links to files of the repository are written as absolute URLs.
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+path = "README.md"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '(src|srcset)="resources/'
+replacement = '\1="https://raw.githubusercontent.com/Dr-SCV/GraspPanda/main/resources/'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\]\((?!https?://|#)([^)]+)\)'
+replacement = '](https://github.com/Dr-SCV/GraspPanda/blob/main/\1)'
 
 [tool.hatch.build.hooks.vcs]
 version-file = "grasppanda/_version.py"

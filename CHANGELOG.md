@@ -51,3 +51,7 @@ The format follows
 - `CONTRIBUTING.md`, `SECURITY.md`, issue forms and a pull-request template.
 - `NOTICE` and `THIRD_PARTY_NOTICES.md` with the license, commit and copyright line of adapted code and of every repository cloned by a reproduction.
 - Continuous integration on Python 3.10 and 3.12: unit tests, lint, documentation build and a wheel installation test.
+- Search metadata of the documentation: a title and a description per page in `tools/page_metadata.yaml`, the verification tag of Google Search Console and structured data on the home page.
+- Page [Adding a method](https://dr-scv.github.io/GraspPanda/benchmarks/submit/) and the issue form `Leaderboard submission` for requests to list a published method.
+- Release workflow: a tag `v*` runs the tests, checks the built package, publishes it to PyPI and creates the GitHub release. The description on PyPI is `README.md` with absolute URLs.
+- `CITATION.cff` and the package metadata name the author.
