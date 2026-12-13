@@ -104,6 +104,7 @@ KINDS: dict[str, str] = {
     "advanced_guides/add_component.md": "guide",
     "evidence/index.md": "benchmark",
     "benchmarks/graspnet1b.md": "benchmark",  # tools/make_benchmark_pages.py
+    "benchmarks/submit.md": "guide",
     "model_zoo.md": "benchmark",
     "advanced_guides/measured_combinations.md": "benchmark",
     "advanced_guides/learns_like_reference.md": "benchmark",

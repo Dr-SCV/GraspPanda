@@ -41,6 +41,9 @@ theme:
 
 extra:
   generator: false
+  # Ownership of the site in Google Search Console (overrides/main.html prints it on the
+  # home page). The token is public: it is part of the page.
+  google_site_verification: 7M_MSBGH0IybzYAJWRfdjH2gie2ysp9RMAsg_uJV_kw
 
 extra_css:
   - stylesheets/extra.css
@@ -120,6 +123,7 @@ nav:
       - Depth restoration for transparent objects: reproductions/depth_restoration.md
   - Benchmarks:
       - Leaderboard: benchmarks/graspnet1b.md
+      - Adding a method: benchmarks/submit.md
       - Model zoo: model_zoo.md
       - Encoder verification: model_zoo_backbones.md
       - Component combinations:

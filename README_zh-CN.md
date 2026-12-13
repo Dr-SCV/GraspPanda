@@ -31,7 +31,7 @@
   <img src="resources/leaderboard-light.svg" alt="GraspNet-1Billion 排行榜（RealSense 相机）。各方法在 test seen、test similar 和 test novel 上的 AP 实测值及报告值，按 test seen 排名。">
 </picture>
 
-‡ 表示该行的设置与默认设置不同，不参与排名。[排行榜](https://dr-scv.github.io/GraspPanda/benchmarks/graspnet1b/)列出全部结果及其设置，涵盖两种相机和 GraspClutter6D。
+‡ 表示该行的设置与默认设置不同，不参与排名。[排行榜](https://dr-scv.github.io/GraspPanda/benchmarks/graspnet1b/)列出全部结果及其设置，涵盖两种相机和 GraspClutter6D。添加方法或结果，见[添加方法](https://dr-scv.github.io/GraspPanda/benchmarks/submit/)。
 
 ## 复现
 
