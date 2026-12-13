@@ -137,8 +137,22 @@ class Trainer:
     # ------------------------------------------------------------------ the loop
 
     def train(self) -> TrainState:
-        state, device = self.state, self.run.device
         self._call("before_run")
+        try:
+            self._train_epochs()
+        except BaseException:
+            # Close every hook without replacing the original training failure.
+            for hook in self.hooks:
+                try:
+                    hook.after_run(self.state)
+                except BaseException:
+                    self.run.log.exception("after_run failed in %s", type(hook).__name__)
+            raise
+        self._call("after_run")
+        return self.state
+
+    def _train_epochs(self) -> None:
+        state, device = self.state, self.run.device
         for epoch in range(state.epoch, state.max_epochs):
             state.inner = 0
             set_epoch(self.loader, epoch)
@@ -170,8 +184,6 @@ class Trainer:
                     scheduler.step()
             state.epoch = epoch + 1
             self._call("after_epoch")
-        self._call("after_run")
-        return state
 
     def step(self) -> None:
         """Apply the accumulated gradients: clip, update, average, schedule."""
