@@ -10,6 +10,7 @@ from torch import nn
 
 from grasppanda.config import ConfigError
 from grasppanda.engine.errors import EngineError, NonFiniteLossError
+from grasppanda.engine.hooks import Hook
 from grasppanda.engine.optim import (
     ModelEMA,
     build_optimizers,
@@ -374,3 +375,52 @@ def test_log_reports_losses_metrics_rate_timings_and_eta(tmp_path):
         assert token in progress[0], (token, progress[0])
     assert sum("iter 4/4" in line for line in lines) == 2  # the last batch of every epoch
     assert "mem " not in progress[0]  # GPU memory is reported on CUDA only
+
+@pytest.mark.parametrize("failure_type", [RuntimeError, KeyboardInterrupt])
+@pytest.mark.parametrize("cleanup_fails", [False, True])
+def test_after_run_on_training_failure(tmp_path, failure_type, cleanup_fails):
+    events = []
+    failure = failure_type("training failed")
+
+    class ClosingHook(Hook):
+        def __init__(self, name, fail=False):
+            self.name, self.fail = name, fail
+
+        def before_run(self, state):
+            events.append(("open", self.name))
+
+        def after_run(self, state):
+            events.append(("close", self.name))
+            if self.fail:
+                raise RuntimeError("cleanup failed")
+
+    def fail_loss(*args):
+        events.append(("loss", None))
+        raise failure
+
+    config = tiny_config(tmp_path, {"evaluation.interval": 0})
+    with start_run(config, "train") as run:
+        trainer = Trainer(run)
+        trainer.hooks = [ClosingHook("first", cleanup_fails), ClosingHook("second")]
+        trainer.compute_loss = fail_loss
+        with pytest.raises(failure_type) as caught:
+            trainer.train()
+        assert caught.value is failure
+    assert events == [
+        ("open", "first"),
+        ("open", "second"),
+        ("loss", None),
+        ("close", "first"),
+        ("close", "second"),
+    ]
+
+
+def test_after_run_once_on_success(tmp_path):
+    events = []
+
+    class ClosingHook(Hook):
+        def after_run(self, state):
+            events.append(state.epoch)
+
+    state = run_training(tiny_config(tmp_path, {"evaluation.interval": 0}), ClosingHook())
+    assert events == [state.max_epochs]
