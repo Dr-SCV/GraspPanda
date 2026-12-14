@@ -1,0 +1,30 @@
+# The build context of docker/Dockerfile is the repository without its history, local
+# builds, caches, runs, data and weights. Weights are never part of the image.
+.git
+.venv
+.venv-*
+venv
+**/__pycache__
+**/*.py[cod]
+**/*.egg-info
+.pytest_cache
+.ruff_cache
+.coverage
+htmlcov
+build
+dist
+site
+grasppanda/_version.py
+
+work_dirs
+data
+**/*.pth
+**/*.pt
+**/*.tar
+**/*.ckpt
+**/*.safetensors
+
+.vscode
+.idea
+.DS_Store
+.env.local

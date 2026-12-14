@@ -1,0 +1,130 @@
+name: docker
+
+# Builds docker/Dockerfile for the CPU and for CUDA 12.6 and pushes the images to
+# ghcr.io/dr-scv/grasppanda (docs/get_started/docker.md).
+#
+# A tag v* builds the images of that release. A manual run builds the ref given as input, or
+# the ref the workflow runs on: a release tag gives the tags of a release, any other ref the
+# tags edge-cpu and edge-cu126. The Docker files are those of the ref the workflow runs on, so
+# a manual run on main builds a release that is older than docker/Dockerfile.
+#
+#   ref           tags of the cpu image              tags of the cu126 image
+#   v0.1.0        0.1.0-cpu, 0.1.0, cpu, latest      0.1.0-cu126, cu126
+#   v0.2.0rc1     0.2.0rc1-cpu, 0.2.0rc1             0.2.0rc1-cu126
+#   main          edge-cpu                           edge-cu126
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Tag or branch to build (default: the ref the workflow runs on)"
+        required: false
+        default: ""
+      latest:
+        description: "For a release tag: also move the tags cpu, cu126 and latest"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  packages: write          # push to ghcr.io with GITHUB_TOKEN
+
+env:
+  IMAGE: ghcr.io/dr-scv/grasppanda
+
+defaults:
+  run:
+    shell: bash          # with `-eo pipefail`: a failed check in a pipe fails the step
+
+jobs:
+  image:
+    name: ${{ matrix.variant }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [cpu, cu126]
+    steps:
+      # The cu126 image has 7.5 GB, of which PyTorch with its CUDA libraries is one layer of
+      # 6.7 GB. The runner starts with about 14 GB of free disk; the toolchains removed here are
+      # not used by this job.
+      - name: Free disk space
+        if: matrix.variant != 'cpu'
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+      - name: Check out the Docker files
+        uses: actions/checkout@v4
+        with:
+          path: recipe
+      - name: Check out the sources of the image
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          path: source
+      - name: Put the Docker files into the sources
+        run: |
+          mkdir -p source/docker
+          cp recipe/docker/Dockerfile recipe/docker/quickstart.sh source/docker/
+          cp recipe/.dockerignore source/
+      - name: Version and tags
+        id: meta
+        env:
+          REF: ${{ inputs.ref || github.ref_name }}
+          VARIANT: ${{ matrix.variant }}
+          LATEST: ${{ inputs.latest }}
+        run: |
+          tags=()
+          version=""
+          if [[ "$REF" =~ ^v[0-9]+\.[0-9]+\.[0-9]+[0-9a-z.]*$ ]]; then
+            version="${REF#v}"
+            tags+=("$IMAGE:$version-$VARIANT")
+            if [[ "$VARIANT" == "cpu" ]]; then tags+=("$IMAGE:$version"); fi
+            # A final release moves the tags without a version, unless a manual run says no.
+            if [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$LATEST" != "false" ]]; then
+              tags+=("$IMAGE:$VARIANT")
+              if [[ "$VARIANT" == "cpu" ]]; then tags+=("$IMAGE:latest"); fi
+            fi
+          else
+            tags+=("$IMAGE:edge-$VARIANT")
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tags=${tags[*]}" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "version: ${version:-fallback version of pyproject.toml}" "${tags[@]}"
+      - name: Build
+        env:
+          VARIANT: ${{ matrix.variant }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          arguments=()
+          for tag in $TAGS; do arguments+=(--tag "$tag"); done
+          docker build source --file source/docker/Dockerfile \
+            --build-arg "VARIANT=$VARIANT" \
+            --build-arg "VERSION=$VERSION" \
+            --label "org.opencontainers.image.version=$VERSION" \
+            --label "org.opencontainers.image.revision=$(git -C source rev-parse HEAD)" \
+            "${arguments[@]}"
+          docker image ls "$IMAGE"
+      # The default command, `grasppanda env`, imports PyTorch and spconv. The runner has no
+      # GPU, so the cu126 image reports the CPU here.
+      - name: Run the image
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          image="${TAGS%% *}"
+          docker run --rm "$image"
+          if [[ -n "$VERSION" ]]; then
+            docker run --rm "$image" grasppanda --version | grep --fixed-strings "GraspPanda $VERSION "
+          fi
+          docker run --rm "$image" grasppanda print-config \
+            economicgrasp/economicgrasp_sunet14_g1b-realsense_10e --check
+      - name: Push
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          for tag in $TAGS; do docker push "$tag"; done
