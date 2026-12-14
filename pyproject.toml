@@ -83,7 +83,7 @@ healpix = ["healpix>=2024.1"]
 # Optimizers and schedules beyond torch.optim (TimmOptimizer, PytorchOptimizer, ScheduleFree,
 # TimmSchedule, AdaptiveGradClipHook): docs/slots/recipe.md.
 optim = ["timm>=1.0.20", "pytorch_optimizer>=3.5", "schedulefree>=1.4"]
-dev = ["pytest>=8", "pytest-cov", "ruff>=0.6", "codespell", "pre-commit", "build", "fonttools[woff]>=4.40"]
+dev = ["pytest>=8", "pytest-cov", "pytest-xdist>=3.5", "ruff>=0.6", "codespell", "pre-commit", "build", "fonttools[woff]>=4.40"]
 docs = ["mkdocs>=1.6,<2", "mkdocs-material>=9.5", "mkdocstrings[python]>=0.25"]
 
 [project.urls]
@@ -165,6 +165,7 @@ markers = [
     "slow: takes more than a few seconds",
     "dataset: needs a real dataset on disk",
     "oracle: compares against values recorded from an upstream implementation",
+    "serial: starts processes that wait for each other, or asserts a time; CI runs it alone",
 ]
 
 [tool.ruff]

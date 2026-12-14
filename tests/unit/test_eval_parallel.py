@@ -56,6 +56,7 @@ def test_no_tasks_and_bad_arguments():
         run(square, [1], num_workers=0)
 
 
+@pytest.mark.serial  # asserts a time
 def test_first_error_is_raised_at_once_with_the_worker_traceback():
     started = time.monotonic()
     with pytest.raises(WorkerError, match="ValueError: three is not allowed") as caught:
@@ -71,6 +72,7 @@ def test_a_worker_that_dies_is_an_error_not_a_hang():
     assert caught.value.task_index == 1
 
 
+@pytest.mark.serial  # a time limit of 3 s that the tasks beside the stalled one must keep
 @pytest.mark.filterwarnings("ignore:This process .* is multi-threaded:DeprecationWarning")
 def test_time_limit():
     # Forked workers start at once. Under forkserver a worker's start-up counts against the

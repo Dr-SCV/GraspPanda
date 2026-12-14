@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import textwrap
+from pathlib import Path
 
 import pytest
 import torch
@@ -29,7 +30,7 @@ from grasppanda.engine.builders import (
 from grasppanda.engine.errors import EngineError
 from grasppanda.engine.run import resolve_device
 
-from .conftest import REPO
+from .conftest import REPO, run_program
 from .test_engine_tiny import (
     single_thread,  # noqa: F401  (autouse fixture)
     tiny_config,
@@ -178,6 +179,7 @@ print(json.dumps({"problem": worker_socket_problem() is not None, "delivered": d
 
 
 @pytest.mark.slow
+@pytest.mark.serial  # a worker has 8 s to deliver a batch
 def test_the_refusal_says_what_workers_do(tmp_path):
     """The check against what a real worker does, below a deep and a shallow TMPDIR."""
     deep = tmp_path / ("deep-" * 16)
@@ -185,17 +187,11 @@ def test_the_refusal_says_what_workers_do(tmp_path):
     outcomes = []
     for directory in (deep, None):
         environment = {**os.environ, "OMP_NUM_THREADS": "1", "PYTHONPATH": str(REPO)}
+        environment["PYTHONFAULTHANDLER"] = "1"  # a program that hangs says where (run_program)
         environment.pop("TMPDIR", None)
         if directory is not None:
             environment["TMPDIR"] = str(directory)
-        done = subprocess.run(
-            [sys.executable, "-c", WORKERS],
-            cwd=REPO,
-            env=environment,
-            capture_output=True,
-            text=True,
-            timeout=300,
-        )
+        done = run_program([sys.executable, "-c", WORKERS], cwd=REPO, env=environment)
         assert done.returncode == 0, done.stderr
         outcomes.append(json.loads(done.stdout.splitlines()[-1]))
     for outcome in outcomes:
@@ -203,6 +199,32 @@ def test_the_refusal_says_what_workers_do(tmp_path):
     assert outcomes[1] == {"problem": False, "delivered": True}
     if not hasattr(multiprocessing.util, "_get_base_temp_dir"):  # no fallback in this Python
         assert outcomes[0] == {"problem": True, "delivered": False}
+
+
+HANGS = """
+import subprocess, sys, time
+child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(600)"])
+print(child.pid, flush=True)
+time.sleep(600)
+"""
+
+
+@pytest.mark.serial  # the program has 5 s to start its child
+def test_a_program_that_hangs_is_stopped_with_what_it_started_and_says_where():
+    environment = {**os.environ, "PYTHONFAULTHANDLER": "1"}
+    with pytest.raises(pytest.fail.Exception, match="did not end within 5 s") as failure:
+        run_program([sys.executable, "-c", HANGS], env=environment, timeout=5.0)
+    message = str(failure.value)
+    child = int(message.split("standard output\n")[1].split()[0])
+    try:  # ended; at most an entry of the process table that nobody has collected yet
+        state = Path(f"/proc/{child}/stat").read_text().rsplit(")", 1)[1].split()[0]
+    except OSError:
+        state = "gone"
+    assert state in ("gone", "Z")
+    # the stack of the program and the stack of its child, printed when they were stopped
+    assert 'File "<string>", line 5 in <module>' in message
+    assert 'File "<string>", line 1 in <module>' in message
+    assert run_program([sys.executable, "-c", "print(1)"], timeout=600.0).stdout == "1\n"
 
 
 CONFIG = """
@@ -234,18 +256,24 @@ def _free_port() -> int:
 
 def torchrun(*arguments: str) -> subprocess.CompletedProcess:
     """``torchrun --nproc_per_node=2 -m grasppanda.cli.main ...`` with the CPU (gloo) backend."""
-    command = [sys.executable, "-m", "torch.distributed.run", "--nproc_per_node=2"]
-    command.append(f"--master_port={_free_port()}")
-    command += ["-m", "grasppanda.cli.main", *arguments]
     environment = {**os.environ, "PYTHONPATH": str(REPO), "OMP_NUM_THREADS": "1"}
+    environment["PYTHONFAULTHANDLER"] = "1"  # a run that hangs says where (run_program)
     for name in ("RANK", "LOCAL_RANK", "WORLD_SIZE"):
         environment.pop(name, None)
-    return subprocess.run(
-        command, cwd=REPO, env=environment, capture_output=True, text=True, timeout=300, check=False
-    )
+    for _ in range(3):
+        command = [sys.executable, "-m", "torch.distributed.run", "--nproc_per_node=2"]
+        command.append(f"--master_port={_free_port()}")
+        command += ["-m", "grasppanda.cli.main", *arguments]
+        done = run_program(command, cwd=REPO, env=environment)
+        # The launcher binds the port a moment after the probe released it. A program that
+        # took the port in between makes the launcher stop at once: launch on another port.
+        if done.returncode == 0 or "address already in use" not in done.stderr.lower():
+            break
+    return done
 
 
 @pytest.mark.slow
+@pytest.mark.serial  # two launches of two processes, which wait for each other
 def test_two_processes_train_and_test_with_plain_torchrun(tmp_path):
     """Rank detection, gradient averaging, sharded evaluation and main-only writing, for real."""
     config = tmp_path / "ddp.yaml"
