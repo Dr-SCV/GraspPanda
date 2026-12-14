@@ -55,12 +55,12 @@ ENGLISH = "README.md"
 READMES = sorted(path.name for path in REPO.glob("README*.md"))
 #: Level-2 sections of the English README, in order. The Chinese README has the same sections
 #: at the same positions.
-SECTIONS = ("Leaderboard", "Reproductions", "Installation")
+SECTIONS = ("Leaderboard", "Reproductions", "Installation", "Quick start")
 #: The pictures of a README in order: the stem of their files in ``resources/``.
 PICTURES = ("wordmark-animated", "hero-board", "leaderboard", "agreement")
 #: Pictures with a narrow version for phones and narrow windows: stem → ``(wide, narrow)`` infixes of the files.
 NARROW_PICTURES = {"leaderboard": ("", "-narrow"), "agreement": ("-wide", "-narrow")}
-MAX_LINES = 120
+MAX_LINES = 135
 #: Chinese words of the patterns below, as code points: the numerals 2 to 10 and 100, measure
 #: words, and the nouns method, reproduction, paper, model and detector.
 ZH_NUMERALS = "二两三四五六七八九十百"

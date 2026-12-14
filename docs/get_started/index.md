@@ -3,6 +3,11 @@
 The commands run from the root of a clone of the repository. Each section links the page with
 the options and the commands of each method.
 
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Dr-SCV/GraspPanda/blob/main/notebooks/quickstart.ipynb)
+
+The Colab notebook runs the installation and the inference with released weights in a
+browser. [Docker](docker.md) describes images that hold the installation.
+
 ## Installation
 
 ```bash
@@ -16,7 +21,8 @@ grasppanda env    # installed versions, visible GPUs, optional backends
 ```
 
 GraspPanda requires Linux, Python 3.10 or later and PyTorch 2.1 or later. The `spconv-*` extra
-installs sparse convolution, which GSNet, EconomicGrasp and FineGrasp require.
+installs sparse convolution, which GSNet, EconomicGrasp and FineGrasp require. On a machine without a
+GPU, replace `cu126` with `cpu` in both commands.
 [Installation](installation.md) lists the extra of each CUDA version and all optional extras.
 
 ## Inference with released weights
@@ -29,9 +35,12 @@ grasppanda demo economicgrasp/economicgrasp_sunet14_g1b-realsense_10e \
     --weights economicgrasp_realsense.pth --example --collision-filter
 ```
 
+![Point cloud of the example scene with the 30 grasps of highest score, colored from red to green by score](../assets/quickstart-grasps.png){ width="560" }
+
 The commands download the released weights of EconomicGrasp, convert them to a GraspPanda
-checkpoint and predict grasps on the bundled synthetic example scene. `demo` writes
-`grasps.npy`, `grasps.png` and `grasps.gif` to `work_dirs/<config name>/demo/`.
+checkpoint and predict grasps on the bundled synthetic example scene. `demo` reports 1024
+predicted grasps and 725 after the collision filter. It writes `grasps.npy`, `grasps.gif` and
+`grasps.png`, the picture above, to `work_dirs/<config name>/demo/`.
 [Inference with released weights](run_a_method.md) covers the other methods, depth images,
 point clouds and the Python API.
 

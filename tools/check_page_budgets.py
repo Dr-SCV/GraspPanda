@@ -57,6 +57,7 @@ KINDS: dict[str, str] = {
     "index.md": "home",
     "get_started/index.md": "get-started",
     "get_started/installation.md": "get-started",
+    "get_started/docker.md": "get-started",
     "get_started/quickstart.md": "get-started",
     "get_started/run_a_method.md": "get-started",
     "get_started/swap.md": "get-started",
