@@ -6,10 +6,6 @@ The format follows
 
 ## [Unreleased]
 
-### Fixed
-
-- Run training cleanup hooks after an epoch-loop failure without masking the original exception.
-
 ### Added
 
 #### Documentation and project files
@@ -41,6 +37,7 @@ The format follows
 
 ### Fixed
 
+- Run training cleanup hooks after an epoch-loop failure without masking the original exception.
 - `grasppanda.engine.distributed.shutdown` keeps the gloo backend of the process group until the process exits. With PyTorch 2.1, a run of several CPU processes could otherwise wait forever at its end.
 - HGGD: the reported rows "In repo" are listed under the collision filter on, the setting of the test script of the official implementation. The metafile and `results.json` stated different settings. EconomicGrasp: the reported rows state that the setting is that of the released test command.
 - SuctionNet-1Billion baseline: a note that Table IV of the paper prints 28.31 for both RGB-D rows on test seen; the values are recorded as printed.
