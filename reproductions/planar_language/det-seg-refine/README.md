@@ -17,6 +17,8 @@ on the released test fold of OCID-Grasp.
 | OCID-Grasp, test fold 0 | Grasp accuracy (class-level Jaccard index) (%) | 89.02 | 88.98 |
 | OCID-Grasp, test fold 0 | Segmentation IoU (%) | 94.05 | 93.93 |
 
+Comparison with the reported values: **different setting**. Evaluated on test fold 0, the fold in the dataset archive (paper: mean of 5-fold cross-validation).
+
 <!-- results:end -->
 
 Reported values: Table V of the paper, row Det Seg.

@@ -21,6 +21,8 @@ depth noise, and 100 rounds for each of seeds 0-4.
 | pile | Grasp success rate (%) | 69.3 | 71.6 |
 | pile | Declutter rate (%) | 49.8 | 51.4 |
 
+Comparison with the reported values: **like-for-like**. Released weights with the evaluation command of the README, one process per scene type and seed.
+
 <!-- results:end -->
 
 Reported values: Table I of the paper. Measured values are means over seeds 0-4.

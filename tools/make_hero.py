@@ -2,9 +2,11 @@
 
 The picture cycles through three leaderboards: GraspNet-1Billion with the RealSense camera,
 GraspNet-1Billion with the Kinect camera, and GraspClutter6D. Each shows the first
-:data:`ROWS` ranked rows of :func:`tools.make_benchmark_pages.leaderboard` (the leaderboard
-page): the measured AP on test seen (on GraspClutter6D, the AP) as a bar and a number, and the
-reported value as a tick. Rows that are not ranked are not shown.
+:data:`ROWS` rows of :func:`tools.make_benchmark_pages.ranked` for the first collision-filter
+setting of the leaderboard page (the filter off): the measured AP on test seen (on
+GraspClutter6D, the AP) as a bar and a number, and the reported value of a like-for-like row
+as a tick. Every row of a board has the same collision-filter setting, which its caption
+names. Rows that are not ranked are not shown.
 
 GitHub shows a README picture as an image, which runs no script and loads no font. The motion
 is SMIL: springs are stepped offline at :data:`STEP` over one loop of :data:`PERIOD` seconds
@@ -61,17 +63,22 @@ ROWS = 6
 #: Caption of each leaderboard (key of ``TABLES`` in ``tools/make_benchmark_pages.py``).
 #: :data:`TICK` follows when a row of the leaderboard has a reported value.
 CAPTIONS = {
-    "realsense": "Measured AP (%) on test seen of GraspNet-1Billion, RealSense camera.",
-    "kinect": "Measured AP (%) on test seen of GraspNet-1Billion, Kinect camera.",
+    "realsense": (
+        "Measured AP (%) on test seen of GraspNet-1Billion, RealSense camera, collision filter off."
+    ),
+    "kinect": (
+        "Measured AP (%) on test seen of GraspNet-1Billion, Kinect camera, collision filter off."
+    ),
     "graspclutter6d": (
-        "Measured AP (%) on the GraspClutter6D test split, RealSense D435. The library models "
-        "are trained on GraspNet-1Billion, RealSense."
+        "Measured AP (%) on the GraspClutter6D test split, RealSense D435, collision filter "
+        "off. The library models are trained on GraspNet-1Billion, RealSense."
     ),
 }
 TICK = "A tick marks the reported value."
 TITLE = (
-    "Measured AP of each method on GraspNet-1Billion with the RealSense camera, with the "
-    "Kinect camera, and on GraspClutter6D. A tick marks the reported value."
+    "Measured AP of each method without the collision filter on GraspNet-1Billion with the "
+    "RealSense camera, with the Kinect camera, and on GraspClutter6D. A tick marks the "
+    "reported value."
 )
 LEGEND = ("Measured", "Reported")
 
@@ -202,14 +209,13 @@ def slug(name: str) -> str:
 
 
 def boards() -> list[Board]:
-    """The leaderboards in the order of the leaderboard page, each with its first
-    :data:`ROWS` ranked rows."""
+    """The leaderboards in the order of the leaderboard page, each with the first
+    :data:`ROWS` rows of its ranking without the collision filter. The reported value is
+    that of a like-for-like row."""
     bench = tool("make_benchmark_pages")
-    dash = bench.pages().DASH
     found = []
     for key, (heading, _, _) in bench.TABLES.items():
-        leaders = bench.leaderboard(key)
-        ranked = [line for rank, line in zip(bench.ranks(leaders), leaders) if rank][:ROWS]
+        ranked = bench.ranked(key, bench.FILTERS[0])[:ROWS]
         rows = tuple(
             Entry(
                 key=slug(line.name),
@@ -217,7 +223,7 @@ def boards() -> list[Board]:
                 venue=line.venue,
                 value=float(line.measured[0]),
                 text=f"{line.measured[0]:>5}",
-                reported=None if line.reported[0] == dash else float(line.reported[0]),
+                reported=float(line.reported[0]) if bench.compared(line) else None,
             )
             for line in ranked
         )

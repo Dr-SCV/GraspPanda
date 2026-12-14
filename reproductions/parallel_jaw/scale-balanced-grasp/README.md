@@ -25,6 +25,8 @@ collision filter and without object-balanced sampling (`command_test.sh`).
 | test novel, collision filter off | AP0.8 (%) | — | 27.77 |
 | test novel, collision filter off | AP0.4 (%) | — | 11.64 |
 
+Comparison with the reported values: **different setting**. Inference with `command_test.sh`, without object-balanced sampling, which the repository provides as `command_test_obs.sh`; recorded as a difference from the paper.
+
 <!-- results:end -->
 
 Reported values: Table 2 of the paper ([arXiv 2212.05275](https://arxiv.org/abs/2212.05275)),

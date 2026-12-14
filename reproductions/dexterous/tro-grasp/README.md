@@ -26,6 +26,8 @@ cloud.
 | XHand | Success rate (%) | 86.03 | 85.32 |
 | mean of the eight hands | Success rate (%) | 87.96 | 85.83 |
 
+Comparison with the reported values: **different setting**. The Ability hand is evaluated on the 4,000 released scenes (paper: 20,000 scenes per hand), and 740 scenes whose mesh simplification fails are excluded.
+
 <!-- results:end -->
 
 Reported values: Table 2 of the paper.

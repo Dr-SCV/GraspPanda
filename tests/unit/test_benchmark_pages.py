@@ -1,13 +1,17 @@
 """Tests of ``docs/benchmarks/graspnet1b.md`` (``tools/make_benchmark_pages.py``).
 
 Covered: the page is current, each result of a metafile and each result of a ``results.json``
-on GraspNet-1Billion or GraspClutter6D is in All results, the leaderboard of each table and
-the rule that chooses its rows, the order of the rows on each split, the differences to the
-reported values, the data of the script, the links, the navigation and the budget of the page.
+on GraspNet-1Billion or GraspClutter6D is in All results with its comparison class, the
+leaderboards of each table (one ranking per collision-filter setting, no rank across settings,
+no rank for a row measured in a different setting) and the rule that chooses their rows, the
+order of the rows on each split, the differences to the reported values of like-for-like rows,
+the rules as the page states them, the data of the script, the links, the navigation and the
+budget of the page.
 """
 
 from __future__ import annotations
 
+import dataclasses
 import importlib.util
 import json
 import re
@@ -15,6 +19,7 @@ import sys
 from decimal import Decimal
 from html.parser import HTMLParser
 
+import pytest
 import yaml
 
 from grasppanda.hub import load_metafiles
@@ -41,6 +46,7 @@ DASH = PAGES.DASH
 MINUS = "−"
 SPLITS = ("seen", "similar", "novel")
 METRICS = ("AP", "AP0.8", "AP0.4")
+FILTERS = ("off", "on")
 #: A value of a leaderboard cell: two integer places and two decimals at most (the odometer
 #: of the script has no more places), and a difference with its sign.
 VALUE = re.compile(r"\d{1,2}(?:\.\d{1,2})?")
@@ -140,62 +146,97 @@ def results() -> dict[str, list[dict[str, str]]]:
                 cells = line.all("td")
                 assert len(cells) == len(BENCH.RESULT_HEADERS)
                 label = cells[0]
-                variant, setting = label.first(cls="lb-variant"), label.first(cls="lb-set")
+                variant, reason = label.first(cls="lb-variant"), label.first(cls="lb-reason")
+                setting = [
+                    node for node in label.all(cls="lb-set") if "lb-reason" not in node.classes
+                ]
+                assert len(setting) <= 1
                 rows.append(
                     {
                         "link": link,
                         "variant": variant.text() if variant else "",
-                        "setting": setting.text() if setting else "",
+                        "setting": setting[0].text() if setting else "",
+                        "reason": reason.text() if reason else "",
                         "implementation": cells[1].text(),
                         "weights": cells[2].text(),
                         "filter": cells[3].text(),
                         "reported": cells[4].text(),
                         "measured": cells[5].text(),
-                        "source": cells[6].one("a").attrs["href"],
+                        "comparison": cells[6].text(),
+                        "source": cells[7].one("a").attrs["href"],
                     }
                 )
         found[table] = rows
     return found
 
 
-def leaders() -> dict[str, list[dict]]:
-    """Table of :data:`BENCH.TABLES` → the rows of its static list, in page order, and the
-    place of the header of the rows that are not ranked."""
+def leaders() -> dict[tuple[str, str], list[dict]]:
+    """``(table, collision-filter setting)`` → the rows of its static list, in page order, and
+    the place of the header of the rows that are not ranked."""
     root = document()
     found = {}
     for table in BENCH.TABLES:
-        rows = []
-        for row in root.one("div", f"lb-static--{table}").all("div"):
-            places = dict(re.findall(r"--o(\d):(\d+)", row.attrs["style"]))
-            order = [int(places[str(split)]) for split in range(3)]
-            if "lb-group" in row.classes:
-                rows.append({"group": True, "order": order})
-                continue
-            if "lb-row" not in row.classes:
-                continue
-            cells = row.all("span", "lb-cell")
-            reported = [cell.first(cls="lb-rep") for cell in cells]
-            why = row.first(cls="lb-why")
-            rows.append(
-                {
-                    "group": False,
-                    "order": order,
-                    "name": row.one("span", "lb-name").one("a").text(),
-                    "href": row.one("span", "lb-name").one("a").attrs["href"],
-                    "venue": row.one("span", "lb-venue").text(),
-                    "marked": row.first(cls="lb-mark") is not None,
-                    "rank": [cell.text() for cell in row.all("span", "lb-rk")],
-                    "m": [cell.one(cls="lb-v").text() for cell in cells],
-                    "r": [node.text() if node else None for node in reported],
-                    "d": [cell.one(cls="lb-d").text() for cell in cells],
-                    "sign": [cell.classes for cell in cells],
-                    "bar": [cell.one(cls="lb-bar").attrs["style"] for cell in cells],
-                    "why": why.text() if why else "",
-                    "ranked": "lb-row--other" not in row.classes,
-                }
-            )
-        found[table] = rows
+        panels = root.all("div", f"lb-static--{table}")
+        assert len(panels) == len(FILTERS), table
+        for collision in FILTERS:
+            (panel,) = [node for node in panels if f"lb-filter--{collision}" in node.classes]
+            rows = []
+            for row in panel.all("div"):
+                places = dict(re.findall(r"--o(\d):(\d+)", row.attrs["style"]))
+                order = [int(places[str(split)]) for split in range(3)]
+                if "lb-group" in row.classes:
+                    rows.append({"group": True, "ranked": False, "order": order})
+                    continue
+                if "lb-row" not in row.classes:
+                    continue
+                cells = row.all("span", "lb-cell")
+                reported = [cell.first(cls="lb-rep") for cell in cells]
+                why = row.first(cls="lb-why")
+                rows.append(
+                    {
+                        "group": False,
+                        "order": order,
+                        "name": row.one("span", "lb-name").one("a").text(),
+                        "href": row.one("span", "lb-name").one("a").attrs["href"],
+                        "venue": row.one("span", "lb-venue").text(),
+                        "tags": row.one("span", "lb-tags").text(),
+                        "marked": row.first(cls="lb-mark") is not None,
+                        "rank": [cell.text() for cell in row.all("span", "lb-rk")],
+                        "m": [cell.one(cls="lb-v").text() for cell in cells],
+                        "r": [node.text() if node else None for node in reported],
+                        "d": [cell.one(cls="lb-d").text() for cell in cells],
+                        "sign": [cell.classes for cell in cells],
+                        "bar": [cell.one(cls="lb-bar").attrs["style"] for cell in cells],
+                        "why": why.text() if why else "",
+                        "ranked": "lb-row--other" not in row.classes,
+                    }
+                )
+            found[table, collision] = rows
     return found
+
+
+def is_paired(row: dict[str, str]) -> bool:
+    """Whether a row of All results has a reported value beside each measured value."""
+    return (
+        DASH not in row["reported"]
+        and DASH not in row["measured"]
+        and row["measured"] not in ("pending", "unavailable")
+        and len(row["reported"].split(" / ")) == len(row["measured"].split(" / "))
+    )
+
+
+def tags_of(result: dict[str, str]) -> str:
+    """The tags of the leaderboard row of a row of All results."""
+    collision = result["filter"]
+    if collision in (*FILTERS, BENCH.NOT_STATED):
+        collision = f"collision filter {collision}"
+    return " · ".join(
+        [
+            BENCH.IMPLEMENTATION_TAGS.get(result["implementation"], ""),
+            BENCH.WEIGHT_TAGS.get(result["weights"], ""),
+            collision,
+        ]
+    )
 
 
 def value_at(cell: str, position: int | None) -> str | None:
@@ -220,7 +261,9 @@ def test_the_page_is_current():
 def test_every_result_of_a_metafile_is_on_the_page():
     """A measured result has one row of its method with its weights and collision-filter
     setting, the record as its source and the reported result of the setting. A reported
-    result is the Reported cell of a row of its method and setting."""
+    result is the Reported cell of a row of its method and setting. A row with a reported
+    value is like-for-like with released and retrained with retrained weights, or has no
+    class (:func:`test_a_reported_value_has_one_class_on_the_page`)."""
     found = results()
     checked = 0
     for meta in load_metafiles():
@@ -257,8 +300,19 @@ def test_every_result_of_a_metafile_is_on_the_page():
                 (row,) = matches
                 assert row["implementation"] == "GraspPanda"
                 assert row["source"].endswith(f"/configs/{meta.path.parent.name}/{result.record}")
+                label = {"released": "like-for-like", "retrained": "retrained"}[weights]
+                assert row["comparison"] in ((label, DASH) if is_paired(row) else (DASH,)), row
+                not_compared = is_paired(row) and row["comparison"] == DASH
+                assert row["reason"] == (BENCH.NOT_COMPARED if not_compared else ""), row
                 checked += 1
     assert checked > 50
+    # The reported rows of these two have the setting of the test command of the official
+    # implementation, because their sources state none.
+    for folder, expected in (("hggd", "on"), ("economicgrasp", "off")):
+        link = f"../../methods/{folder}/"
+        rows = [row for row in found["realsense"] if row["link"] == link and is_paired(row)]
+        assert {row["filter"] for row in rows} == {expected}, folder
+        assert {row["comparison"] for row in rows} == {"like-for-like", "retrained"}, folder
 
 
 def official_entries() -> list[tuple[object, dict, str]]:
@@ -284,11 +338,13 @@ def test_every_result_of_a_reproduction_is_on_the_page():
     """Each measured value of an entry on the test split of GraspNet-1Billion (AP, or the
     metric of an entry without AP) or of GraspClutter6D (AP, AP0.8, AP0.4) is in a row of its
     method in the table of its camera, at the position of its split or metric, with its
-    reported value. An entry without measured values has a row with its status."""
+    reported value. An entry without measured values has a row with its status. A row with a
+    reported value beside each measured value has the comparison class of its entry, and its
+    reason unless it is like-for-like."""
     found = results()
     entries = official_entries()
     assert {method.id for method, _, _ in entries} >= {"pcr", "m2t2", "grare", "gsnet"}
-    checked = 0
+    checked, classes = 0, set()
     for method, entry, table in entries:
         link = f"../../reproductions/{method.family}/#{method.id}"
         rows = [row for row in found[table] if row["link"] == link]
@@ -310,13 +366,33 @@ def test_every_result_of_a_reproduction_is_on_the_page():
                 split = re.match(r"test (seen|similar|novel)\b", result["setting"])
                 position = SPLITS.index(split.group(1)) if split else None
             reported, measured = PAGES.result_cells(entry, result)
-            assert any(
-                value_at(row["measured"], position) == measured
-                and value_at(row["reported"], position) == reported
+            shown = [
+                row
                 for row in rows
-            ), (method.id, entry["name"], result["setting"], result["metric"])
+                if value_at(row["measured"], position) == measured
+                and value_at(row["reported"], position) == reported
+            ]
+            assert shown, (method.id, entry["name"], result["setting"], result["metric"])
+            if entry["comparison"] is not None:
+                found_class = entry["comparison"]["class"]
+                label = PAGES.COMPARISONS[found_class]
+                assert any(
+                    row["comparison"] == (label if is_paired(row) else DASH)
+                    and bool(row["reason"]) == (is_paired(row) and found_class != "like_for_like")
+                    for row in shown
+                ), (method.id, entry["name"], result["setting"])
+                classes.add(found_class)
             checked += 1
     assert checked > 50
+    assert classes == set(PAGES.COMPARISONS)
+    for rows in found.values():
+        for row in rows:
+            assert (row["comparison"] != DASH) <= is_paired(row), row
+            if row["reason"] == BENCH.NOT_COMPARED:
+                assert row["implementation"] == "GraspPanda" and row["comparison"] == DASH, row
+            elif row["reason"]:
+                assert row["comparison"] in ("retrained", "different setting"), row
+                assert row["reason"].startswith(f"{row['comparison'].capitalize()}: "), row
 
 
 def test_a_row_with_a_setting_names_it():
@@ -346,7 +422,9 @@ def test_the_rows_follow_the_leaderboard_with_the_library_first():
     lines = BENCH.lines()
     found = results()
     for table in BENCH.TABLES:
-        rank = {line.name: index for index, line in enumerate(BENCH.leaderboard(table))}
+        rank: dict[str, int] = {}
+        for line in BENCH.leaderboard(table):
+            rank.setdefault(line.name, len(rank))
         shown = [line for line in lines if line.table == table]
         order = [
             (rank.get(line.name, len(rank)), line.name.casefold(), not line.library)
@@ -386,98 +464,332 @@ def line(weights: str, measured: tuple, split_setting: str = "", metric: str = "
 TRIPLE, PARTIAL = ("1.00", "2.00", "3.00"), (DASH, DASH, "3.00")
 
 
-def test_the_official_row_of_a_method_follows_the_rule():
-    """Rows with a reported value on each split first; among them released weights with AP on
-    the three splits and no setting of the splits, then the first row with AP on the three
-    splits. Other metrics, incomplete rows and library rows are not chosen."""
+def library_line(weights: str, measured: tuple = TRIPLE, **kw):
+    return line(weights, measured, library=True, implementation=BENCH.LIBRARY, **kw)
+
+
+def test_the_ranked_row_of_a_method_follows_the_rule():
+    """Within one collision-filter setting: released weights before retrained ones, the
+    official code before GraspPanda, a row with reported values before one without. A row of
+    the other setting is never taken, so no rank compares two collision-filter settings."""
+    released, retrained = line("released", TRIPLE), line("retrained", TRIPLE)
+    own_released, own_retrained = library_line("released"), library_line("retrained")
+    rows = [own_retrained, retrained, own_released, released]
+    assert BENCH.choose_ranked(rows, "off") is released
+    assert BENCH.choose_ranked(rows[:3], "off") is own_released
+    assert BENCH.choose_ranked(rows[:2], "off") is retrained
+    assert BENCH.choose_ranked(rows[:1], "off") is own_retrained
+    unreported = library_line("released", reported=(DASH,) * 3)
+    assert BENCH.choose_ranked([unreported, own_released], "off") is own_released
+    assert BENCH.choose_ranked([unreported, own_retrained], "off") is unreported
+    on = line("released", TRIPLE, collision_filter="on")
+    assert BENCH.choose_ranked([on, own_retrained], "off") is own_retrained
+    assert BENCH.choose_ranked([on, own_retrained], "on") is on
+    assert BENCH.choose_ranked([on], "off") is None
+    assert BENCH.choose_ranked(rows, "on") is None
+    with pytest.raises(ValueError, match="collision filter"):
+        BENCH.ranked("realsense", BENCH.NOT_STATED)
+
+
+def test_a_row_outside_the_default_setting_has_no_rank():
+    """Not rankable: another metric, a setting of its own, no value on each split, a collision
+    filter that is neither off nor on, a run that is not measured, a reported value without
+    an implementation, and a row that its reproduction classes as measured in a different
+    setting. A retrained row is rankable."""
+    assert BENCH.rankable(line("released", TRIPLE))
+    assert BENCH.rankable(line("retrained", TRIPLE, comparison=BENCH.RETRAINED))
+    assert BENCH.rankable(line("released", TRIPLE, comparison=BENCH.LIKE_FOR_LIKE))
+    others = [
+        line("released", TRIPLE, metric="HPM mAP"),
+        line("released", TRIPLE, "test novel, 29 scenes"),
+        line("released", PARTIAL),
+        line("released", TRIPLE, collision_filter=BENCH.NOT_STATED),
+        line("released", TRIPLE, collision_filter="model-free collision detection"),
+        line("released", TRIPLE, status="pending"),
+        line(DASH, TRIPLE, implementation=DASH),
+        line("released", TRIPLE, comparison=BENCH.DIFFERENT, reason="Another protocol."),
+    ]
+    for other in others:
+        assert not BENCH.rankable(other), other
+        for collision in FILTERS:
+            assert BENCH.choose_ranked([other, other], collision) is None
+
+
+def test_the_row_of_a_method_that_is_not_ranked_follows_the_rule():
+    """A measured row with AP on the three splits: the official code before GraspPanda,
+    released before retrained weights, a reported value before none, no setting of the splits
+    before one. Other metrics and incomplete rows are not chosen."""
     hpm = line("released", TRIPLE, metric="HPM mAP")
-    retrained = line("retrained", TRIPLE)
-    restricted = line("released", TRIPLE, "test novel, 29 scenes")
-    released = line("released", TRIPLE)
-    assert BENCH.choose_official([hpm, retrained, restricted, released]) is released
-    assert BENCH.choose_official([hpm, retrained, restricted]) is retrained
-    assert BENCH.choose_official([restricted, retrained]) is restricted
-    assert BENCH.choose_official([hpm, line("released", PARTIAL)]) is None
+    different = line("released", TRIPLE, comparison=BENCH.DIFFERENT, reason="Another protocol.")
+    retrained = line("retrained", TRIPLE, comparison=BENCH.DIFFERENT, reason="Another protocol.")
+    restricted = line("released", TRIPLE, "test novel, 29 scenes", comparison=BENCH.DIFFERENT)
     unreported = line("released", TRIPLE, reported=(DASH,) * 3)
-    assert BENCH.choose_official([unreported, retrained]) is retrained
-    assert BENCH.choose_official([unreported]) is unreported
-    library = line("retrained", TRIPLE, library=True, implementation=BENCH.LIBRARY)
-    assert BENCH.choose_official([library]) is None
+    own = library_line("released", collision_filter=BENCH.NOT_STATED)
+    assert BENCH.choose_unranked([own, hpm, retrained, restricted, different]) is different
+    assert BENCH.choose_unranked([own, hpm, retrained, restricted]) is restricted
+    assert BENCH.choose_unranked([own, hpm, retrained]) is retrained
+    assert BENCH.choose_unranked([own, hpm]) is own
+    assert BENCH.choose_unranked([unreported, restricted]) is restricted
+    assert BENCH.choose_unranked([hpm, line("released", PARTIAL)]) is None
 
 
-def test_the_library_row_of_a_method_follows_the_rule():
-    """Retrained before released weights, a reported value before none, the collision filter
-    off before on; rows without a value on each split are not chosen."""
-
-    def library(weights: str, measured: tuple = TRIPLE, **kw):
-        return line(weights, measured, library=True, implementation=BENCH.LIBRARY, **kw)
-
-    released = library("released")
-    on = library("retrained", collision_filter="on")
-    off = library("retrained")
-    unreported = library("retrained", reported=(DASH,) * 3)
-    assert BENCH.choose_library([released, on, off]) is off
-    assert BENCH.choose_library([released, on]) is on
-    assert BENCH.choose_library([unreported, on]) is on
-    assert BENCH.choose_library([released]) is released
-    assert BENCH.choose_library([library("retrained", PARTIAL)]) is None
+def test_a_reported_value_has_one_class_on_the_page():
+    """A library row with a reported value beside each measured value is like-for-like with
+    released weights and retrained with retrained weights. Where the reproduction of the
+    method with the official code is classed as a different setting in the table, and has no
+    like-for-like entry there, the library rows of the method have no class: they show no
+    reported value and no difference on a leaderboard, in either collision-filter setting,
+    and All results says why. Such a row keeps its rank."""
+    official = line("released", TRIPLE, comparison=BENCH.DIFFERENT, reason="Another protocol.")
+    off = library_line("released", ("4.00",) * 3, comparison=BENCH.LIKE_FOR_LIKE)
+    on = dataclasses.replace(off, reported=("2",) * 3, collision_filter="on")
+    retrained = library_line("retrained", comparison=BENCH.RETRAINED)
+    elsewhere = dataclasses.replace(off, table="kinect")
+    unreported = library_line("released", reported=(DASH,) * 3)
+    rows = [off, on, retrained, elsewhere, unreported]
+    kept = BENCH._consistent(rows, [official])
+    assert [found.comparison for found in kept] == ["", "", "", BENCH.LIKE_FOR_LIKE, ""]
+    assert [found.reason for found in kept] == [*[BENCH.NOT_COMPARED] * 3, "", ""]
+    assert not BENCH.compared(kept[0]) and BENCH.compared(kept[3])
+    assert BENCH.rankable(kept[0]) and BENCH.paired(kept[0])
+    like = line("released", TRIPLE, comparison=BENCH.LIKE_FOR_LIKE, reason="Released weights.")
+    assert BENCH._consistent(rows, [official, like]) == rows
+    assert BENCH._consistent(rows, [dataclasses.replace(official, name="other")]) == rows
+    lines = BENCH.all_lines()
+    classes: dict[tuple[str, str], set[str]] = {}
+    for found in lines:
+        if not found.library and found.comparison:
+            classes.setdefault((found.table, found.name), set()).add(found.comparison)
+    expected = {"released": BENCH.LIKE_FOR_LIKE, "retrained": BENCH.RETRAINED}
+    blanked = set()
+    for found in lines:
+        official_classes = classes.get((found.table, found.name), set())
+        different = BENCH.DIFFERENT in official_classes
+        different = different and BENCH.LIKE_FOR_LIKE not in official_classes
+        if found.library and BENCH.paired(found):
+            assert found.comparison == ("" if different else expected[found.weights]), found
+            assert found.reason == (BENCH.NOT_COMPARED if different else ""), found
+            if different:
+                blanked.add((found.name, found.collision_filter))
+        elif found.library:
+            assert not found.comparison and not found.reason, found
+        assert (found.comparison == BENCH.LIKE_FOR_LIKE) <= (found.weights != "retrained"), found
+        assert BENCH.compared(found) == (
+            BENCH.paired(found) and found.comparison == BENCH.LIKE_FOR_LIKE
+        )
+    assert blanked == {("Scale-Balanced-Grasp", "off"), ("Scale-Balanced-Grasp", "on")}
 
 
 def test_a_leaderboard_has_one_row_per_method():
-    """Each method of a table with a value on each split (or metric) has one row. The rows in
-    the default setting come first, the rows with a setting of their own follow under one
-    header, with the mark, no rank and the setting. On each split each group is ordered by
-    the value of the split, highest first, and the ranks count the first group. The row
-    repeats the measured and the reported values of a row of All results of the method."""
+    """Each collision-filter setting of a table has its own list: the ranked rows of the
+    setting, one per method, then under one header the rows that are not ranked, with the
+    mark, no rank and the setting. A method with AP on each split (or metric) has a row in at
+    least one list, and a method with a ranked row is not listed as not ranked. On each split
+    each group is ordered by the value of the split, highest first, and the ranks count the
+    first group. The row repeats the measured values of a row of All results of the method
+    with the same implementation, weights and collision filter, and its reported values only
+    if that row is like-for-like."""
     found, boards = results(), leaders()
+    assert list(boards) == [(table, collision) for table in BENCH.TABLES for collision in FILTERS]
     for table in BENCH.TABLES:
-        board = boards[table]
-        rows = [row for row in board if not row["group"]]
-        names = [row["name"] for row in rows]
-        assert names == [line.name for line in BENCH.leaderboard(table)], table
-        assert len(set(names)) == len(names), table
-        complete = {line.name for line in BENCH.lines() if line.table == table and line.triple}
-        assert set(names) == complete, table
-        ranked = [row for row in rows if row["ranked"]]
-        assert rows[: len(ranked)] == ranked, table
-        groups = [row for row in board if row["group"]]
-        assert len(groups) == (len(ranked) < len(rows)), table
-        others = len(rows) - len(ranked)
-        for split in range(3):
-            ordered = sorted(board, key=lambda row, split=split: row["order"][split])
-            assert [row["order"][split] for row in ordered] == list(range(1, len(board) + 1))
-            kinds = [row["group"] for row in ordered]
-            assert kinds == [False] * len(ranked) + [True] * len(groups) + [False] * others
-            for group in (ordered[: len(ranked)], ordered[len(ranked) + len(groups) :]):
-                values = [float(row["m"][split]) for row in group]
-                assert values == sorted(values, reverse=True), (table, split)
-            assert [row["rank"][split] for row in ordered[: len(ranked)]] == [
-                str(rank) for rank in range(1, len(ranked) + 1)
+        listed: set[str] = set()
+        for collision in FILTERS:
+            board = boards[table, collision]
+            rows = [row for row in board if not row["group"]]
+            names = [row["name"] for row in rows]
+            expected = [*BENCH.ranked(table, collision), *BENCH.unranked(table)]
+            assert names == [line.name for line in expected], (table, collision)
+            assert len(set(names)) == len(names), (table, collision)
+            listed |= set(names)
+            ranked = [row for row in rows if row["ranked"]]
+            assert rows[: len(ranked)] == ranked, (table, collision)
+            assert len(ranked) == len(BENCH.ranked(table, collision))
+            groups = [row for row in board if row["group"]]
+            assert len(groups) == (len(ranked) < len(rows)), (table, collision)
+            others = len(rows) - len(ranked)
+            for split in range(3):
+                ordered = sorted(board, key=lambda row, split=split: row["order"][split])
+                assert [row["order"][split] for row in ordered] == list(range(1, len(board) + 1))
+                kinds = [row["group"] for row in ordered]
+                assert kinds == [False] * len(ranked) + [True] * len(groups) + [False] * others
+                for group in (ordered[: len(ranked)], ordered[len(ranked) + len(groups) :]):
+                    values = [float(row["m"][split]) for row in group]
+                    assert values == sorted(values, reverse=True), (table, collision, split)
+                assert [row["rank"][split] for row in ordered[: len(ranked)]] == [
+                    str(rank) for rank in range(1, len(ranked) + 1)
+                ]
+            for row in rows:
+                assert row["marked"] == (not row["ranked"]) == bool(row["why"]), row["name"]
+                if not row["ranked"]:
+                    assert row["rank"] == ["", "", ""], row["name"]
+                matches = [
+                    result
+                    for result in found[table]
+                    if result["link"] == row["href"]
+                    and result["measured"] == " / ".join(row["m"])
+                    and tags_of(result) == row["tags"]
+                ]
+                assert matches, (table, collision, row["name"], row["tags"])
+                like = [result for result in matches if result["comparison"] == "like-for-like"]
+                if any(row["r"]):
+                    reported = " / ".join(value or DASH for value in row["r"])
+                    assert any(result["reported"] == reported for result in like), row["name"]
+                else:
+                    assert not like, (table, row["name"])
+                if row["why"] and not row["why"].startswith("Different setting: "):
+                    assert any(
+                        result["setting"] and row["why"].startswith(result["setting"])
+                        for result in matches
+                    ), row["name"]
+        not_ranked = {line.name for line in BENCH.unranked(table)}
+        in_a_ranking = {line.name for c in FILTERS for line in BENCH.ranked(table, c)}
+        assert not not_ranked & in_a_ranking, table
+        complete = {
+            line.name
+            for line in BENCH.lines()
+            if line.table == table
+            and line.triple
+            and line.metric == "AP"
+            and line.implementation in BENCH.IMPLEMENTATION_TAGS
+        }
+        assert listed == complete == not_ranked | in_a_ranking, table
+        same = [
+            [
+                {key: value for key, value in row.items() if key != "order"}
+                for row in boards[table, collision]
+                if not row["ranked"]
             ]
-        for row in rows:
-            assert row["marked"] == (not row["ranked"]) == bool(row["why"]), row["name"]
-            if not row["ranked"]:
-                assert row["rank"] == ["", "", ""], row["name"]
-            reported = " / ".join(value or DASH for value in row["r"]) if any(row["r"]) else DASH
-            matches = [
-                result
-                for result in found[table]
-                if result["link"] == row["href"]
-                and result["measured"] == " / ".join(row["m"])
-                and result["reported"] == reported
-            ]
-            assert matches, (table, row["name"])
-            if row["why"]:
-                assert any(result["setting"] == row["why"] for result in matches), row["name"]
+            for collision in FILTERS
+        ]
+        assert same[0] == same[1], table  # the rows that are not ranked are in both lists
+
+
+def test_a_rank_is_assigned_among_rows_with_the_same_collision_filter_setting():
+    """No rank across settings: every ranked row of the list of a collision-filter setting is
+    measured with that setting, and every row names its implementation, its weights and its
+    collision filter. A method has retrained weights in a ranking only if it has no rankable
+    row with released weights in that setting. Both settings have a ranking, a method
+    measured in both has a row in both, and its values differ between them."""
+    assert BENCH.FILTERS == FILTERS
+    boards = leaders()
+    for (table, collision), board in boards.items():
+        for row in (row for row in board if not row["group"]):
+            implementation, weights, setting = row["tags"].split(" · ")
+            assert implementation in BENCH.IMPLEMENTATION_TAGS.values(), row
+            assert weights in BENCH.WEIGHT_TAGS.values(), row
+            if row["ranked"]:
+                assert setting == f"collision filter {collision}", (table, row["name"])
+                assert all(row["rank"]), row
+        for line in BENCH.ranked(table, collision):
+            assert line.collision_filter == collision and BENCH.rankable(line), line
+            if line.weights != "released":
+                same = [
+                    other
+                    for other in BENCH.all_lines()
+                    if (other.table, other.name) == (table, line.name)
+                    and other.collision_filter == collision
+                    and BENCH.rankable(other)
+                ]
+                assert all(other.weights != "released" for other in same), line.name
+        assert [row for row in board if row["ranked"]], (table, collision)
+    off = {row["name"]: row for row in boards["realsense", "off"] if row["ranked"]}
+    on = {row["name"]: row for row in boards["realsense", "on"] if row["ranked"]}
+    both = set(off) & set(on)
+    assert len(both) >= 4 and set(off) - set(on) and set(on) - set(off)
+    assert all(off[name]["m"] != on[name]["m"] for name in both)
+    assert BENCH.leaderboard("realsense") == [
+        *BENCH.ranked("realsense", "off"),
+        *BENCH.ranked("realsense", "on"),
+        *BENCH.unranked("realsense"),
+    ]
+
+
+def test_a_row_measured_in_a_different_setting_is_not_ranked():
+    """A row whose reproduction is classed as ``different_setting`` has no rank in any list.
+    Where it is the row of its method, each list states the reason and shows no reported
+    value."""
+    different = [line for line in BENCH.all_lines() if line.comparison == BENCH.DIFFERENT]
+    assert len(different) >= 5 and not any(BENCH.rankable(line) for line in different)
+    assert all(line.reason.endswith(".") and not line.library for line in different)
+    boards, stated = leaders(), 0
+    for table in BENCH.TABLES:
+        for collision in FILTERS:
+            assert not set(BENCH.ranked(table, collision)) & set(different), (table, collision)
+        for line in BENCH.unranked(table):
+            if line.comparison != BENCH.DIFFERENT:
+                continue
+            for collision in FILTERS:
+                (row,) = [
+                    row
+                    for row in boards[table, collision]
+                    if not row["group"] and row["name"] == line.name
+                ]
+                assert not row["ranked"] and row["marked"], row
+                assert "Different setting: " in row["why"], row
+                assert row["r"] == [None] * 3 and row["d"] == [DASH] * 3, row
+            stated += 1
+    assert stated >= 2
+
+
+def test_the_page_states_how_the_rows_are_chosen():
+    """The rules are on the page in plain words, outside any fold: one ranking per
+    collision-filter setting, which rows are ranked, released before retrained weights, what
+    is not ranked, where a difference to the reported value is shown and the run-to-run
+    variation. The spread is the larger one of the notes of the model zoo. The control of
+    the collision filter has a button per setting, and the stylesheet hides the list of the
+    other setting without the script."""
+    root = document()
+    section = root.one("section", "lb-rules")
+    assert section.one("h2").text() == "How the rows are chosen"
+    items = [" ".join(item.text().split()) for item in section.all("li")]
+    assert len(items) == len(BENCH.RULES) == 6
+    for item, rule in zip(items, BENCH.RULES, strict=True):
+        title = re.match(r"\*\*(.+?)\*\*", rule).group(1)
+        assert item.startswith(title), title
+    text = " ".join(items)
+    for words in (
+        "A rank compares rows with the same collision-filter setting only.",
+        "released weights with the official code, released weights with GraspPanda, retrained "
+        "weights with the official code and retrained weights with GraspPanda",
+        "Weights released by the authors therefore come before retrained weights.",
+        "Each row names its implementation, its weights and its collision-filter setting",
+        "classed as different setting",
+        "Reported values and differences are shown for like-for-like rows only",
+        f"differ by up to {BENCH.RUN_TO_RUN} AP",
+        "is within run-to-run variation",
+    ):
+        assert words in text, words
+    assert not any(node.all("section", "lb-rules") for node in root.all("details"))
+    zoo = " ".join((REPO / "docs" / "model_zoo.md").read_text(encoding="utf-8").split())
+    spreads = re.findall(r"differ by up to ([\d.]+) AP", zoo)
+    assert len(spreads) == 2 and max(spreads, key=float) == BENCH.RUN_TO_RUN
+    radios = [node for node in root.all("input") if node.attrs.get("name") == "lb-filter"]
+    assert [node.attrs["value"] for node in radios] == list(FILTERS)
+    assert ["checked" in node.attrs for node in radios] == [True, False]
+    buttons = [label.text() for label in root.one("div", "lb-seg-filter").all("label")]
+    assert buttons == [BENCH.FILTER_BUTTONS[collision] for collision in FILTERS]
+    caption = root.one("p", "lb-caption")
+    assert [node.text() for node in caption.all("span", "lb-cap-filter")] == [
+        BENCH.FILTER_CAPTIONS[collision] for collision in FILTERS
+    ]
+    assert "like-for-like" in BENCH.VALUES["compare"]
+    assert "Comparison" in [node.text() for node in root.all("dt")]
+    style = (REPO / "docs/stylesheets/lb.css").read_text(encoding="utf-8")
+    for collision, other in (FILTERS, FILTERS[::-1]):
+        assert f"#lb-f-{collision}:checked) .lb-static.lb-filter--{other}" in style, collision
 
 
 def test_the_differences_are_exact_and_fit_the_odometer():
     """A difference is measured minus reported, exact to 0.01, with its sign; a cell without
     a reported value has a dash. Every value has at most two integer places and two decimals,
-    and a bar places the measured value and the reported tick on 0 to 80 AP."""
-    for table, board in leaders().items():
+    and a bar places the measured value and the reported tick on 0 to 80 AP. A row with
+    retrained weights shows no reported value and no difference."""
+    for (table, _), board in leaders().items():
         rows = [row for row in board if not row["group"]]
         assert len(rows) < 100, table
+        for row in rows:
+            if "retrained" in row["tags"]:
+                assert row["r"] == [None] * 3, (table, row["name"])
         for row in rows:
             for split in range(3):
                 measured, reported = row["m"][split], row["r"][split]
@@ -505,17 +817,22 @@ def test_the_script_has_the_rows_of_the_static_lists():
     assert found["order"] == list(BENCH.TABLES)
     assert (found["scale"], found["span"], found["dash"]) == (BENCH.SCALE, BENCH.SPAN, DASH)
     assert found["values"] == BENCH.VALUES
+    assert found["filterOrder"] == list(FILTERS) and found["filters"] == BENCH.FILTER_CAPTIONS
     assert "</" not in document().one("script", "lb-data").text()
-    for table, board in boards.items():
+    for (table, collision), board in boards.items():
         bench = found["benches"][table]
         assert bench["tab"] == " ".join(BENCH.TAB[table])
         assert bench["labels"] == list(BENCH.LABELS[table])
+        assert list(bench["rows"]) == list(FILTERS)
+        listed = bench["rows"][collision]
         rows = [row for row in board if not row["group"]]
-        assert len({row["id"] for row in bench["rows"]}) == len(bench["rows"])
-        assert len(bench["rows"]) == len(rows), table
-        for script, shown in zip(bench["rows"], rows, strict=True):
+        assert len({row["id"] for row in listed}) == len(listed)
+        assert len(listed) == len(rows), table
+        for script, shown in zip(listed, rows, strict=True):
+            assert list(script) == list(BENCH.ROW_KEYS)
             assert script["name"] == shown["name"] and script["href"] == shown["href"]
             assert script["venue"] == shown["venue"] and script["ranked"] == shown["ranked"]
+            assert script["tags"] == shown["tags"]
             assert script["m"] == shown["m"]
             reported = [None if value == DASH else value for value in script["r"] or [DASH] * 3]
             assert reported == shown["r"], table
@@ -547,15 +864,31 @@ def test_every_link_of_the_page_resolves():
 
 
 def test_the_leaderboard_figure_draws_the_realsense_leaderboard():
-    """The figure of the README and the home page lists the rows of the RealSense leaderboard
-    in order, with their measured values."""
+    """The figure of the README and the home page lists the rows of the RealSense
+    leaderboards in order, with their measured values: a section per collision-filter
+    setting with its own ranks, then the rows that are not ranked. Each row names its weights
+    and its code, and a reported value is drawn for a like-for-like row only."""
     figure = tool("make_leaderboard_figure")
     rows = figure.rows()
-    board = BENCH.leaderboard("realsense")
-    assert [row.name for row in rows] == [line.name for line in board]
-    for row, shown in zip(rows, board, strict=True):
+    assert figure.filters() == FILTERS and list(figure.SECTIONS) == list(FILTERS)
+    board = [
+        *((line, c) for c in FILTERS for line in BENCH.ranked("realsense", c)),
+        *((line, "") for line in BENCH.unranked("realsense")),
+    ]
+    assert [row.name for row in rows] == [line.name for line, _ in board]
+    for row, (shown, collision) in zip(rows, board, strict=True):
         assert [f"{value:.2f}" for value in row.measured] == list(shown.measured)
-        assert row.setting == bool(shown.setting)
+        assert row.group == collision and row.setting == (not collision)
+        assert row.note == f"{figure.WEIGHTS[shown.weights]} · {figure.CODE[shown.implementation]}"
+        assert any(row.reported_text) == BENCH.compared(shown), row.name
+    for collision in FILTERS:
+        values = [row.measured[0] for row in rows if row.group == collision]
+        assert values and values == sorted(values, reverse=True), collision
+    assert "within each collision-filter setting" in figure.SUBTITLE
+    assert "one per collision-filter setting" in figure.ALT and "like-for-like" in figure.ALT
+    alt = figure.alt_text(rows)
+    assert all(f"ollision filter {collision}" in alt for collision in FILTERS)
+    assert all(row.note.replace(" · ", ", ") in alt for row in rows)
 
 
 def test_the_page_is_the_first_page_of_the_benchmarks():

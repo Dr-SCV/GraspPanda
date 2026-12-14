@@ -30,16 +30,18 @@ Protocol `graspnet1b-sv-v1`.
 |  | on | Measured | released | 63.72 | 52.91 | 24.16 | [record](records/hggd_r34w8_g1b-realsense_15e_author-ckpt_test_cd.json) |
 |  | on | Measured | retrained | 63.61 | 54.31 | 24.95 | [record](records/hggd_r34w8_g1b-realsense_15e_reproduced_test_cd.json) |
 |  | not stated | Reported | — | 59.36 | 51.20 | 22.17 | README of the official implementation, row "In paper" |
-|  | not stated | Reported | — | 64.45 | 53.59 | 24.59 | README of the official implementation, row "In repo" |
+|  | on | Reported | — | 64.45 | 53.59 | 24.59 | README of the official implementation, row "In repo" |
 | [`hggd_r34w8_g1b-kinect_15e`](hggd_r34w8_g1b-kinect_15e.yaml) | off | Measured | released | 56.98 | 43.97 | 18.56 | [record](records/hggd_r34w8_g1b-kinect_15e_author-ckpt_test_raw.json) |
 |  | off | Measured | retrained | 59.08 | 46.05 | 17.13 | [record](records/hggd_r34w8_g1b-kinect_15e_reproduced_test_raw.json) |
 |  | on | Measured | released | 60.30 | 46.85 | 19.22 | [record](records/hggd_r34w8_g1b-kinect_15e_author-ckpt_test_cd.json) |
 |  | on | Measured | retrained | 62.77 | 49.45 | 18.28 | [record](records/hggd_r34w8_g1b-kinect_15e_reproduced_test_cd.json) |
 |  | not stated | Reported | — | 60.26 | 48.59 | 18.43 | README of the official implementation, row "In paper" |
-|  | not stated | Reported | — | 61.17 | 47.02 | 19.37 | README of the official implementation, row "In repo" |
+|  | on | Reported | — | 61.17 | 47.02 | 19.37 | README of the official implementation, row "In repo" |
 
-The README of the official implementation does not state the collision-filter setting of its
-results.
+The README of the official implementation and the paper do not state the collision-filter
+setting of their results. The rows "In repo" are listed under `on`, the setting of the
+released test script: `test_graspnet.py` applies its collision filter to every prediction. No
+script is released for the rows "In paper", which stay `not stated`.
 
 ### GraspClutter6D
 

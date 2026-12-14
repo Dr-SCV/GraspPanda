@@ -21,6 +21,8 @@ One grasp at the target is executed per scene, and it succeeds if the target is 
 | occlusion \[0.6, 0.9) | Target grasp success rate (%) | 80.07 | 80.10 |
 | average of the three ranges | Target grasp success rate (%) | 81.68 | 81.41 |
 
+Comparison with the reported values: **like-for-like**. Released weights on the released test set with the evaluation script of the repository.
+
 <!-- results:end -->
 
 Reported values: Table III of the paper, TARGO-Net trained on the full data. Measured values cover

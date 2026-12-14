@@ -24,6 +24,8 @@ The single-view VGN weights released with GIGA are evaluated on the GIGA protoco
 | pile | Success rate (%) | 62.3 | 62.5 |
 | pile | Percent cleared (%) | 46.4 | 45.1 |
 
+Comparison with the reported values: **like-for-like**. Released weights with `scripts/sim_grasp.py`, its default seed 42 and its default threshold 0.90.
+
 <!-- results:end -->
 
 Reported values: Table 1 of the paper, rows with ε = 0.90, the default threshold of the official

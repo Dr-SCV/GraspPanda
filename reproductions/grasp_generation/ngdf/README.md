@@ -21,6 +21,8 @@ weights on the grasp level set benchmark of the paper, on a bottle, a bowl and a
 | Bowl | Train set error (m) | 0.033 | 0.033 |
 | Mug | Train set error (m) | 0.035 | 0.035 |
 
+Comparison with the reported values: **different setting**. Learning rate 1e-3, the default of the released `evaluate.py` and `perobj.sh` (paper: 1e-4).
+
 <!-- results:end -->
 
 Reported values: Table I of the paper.

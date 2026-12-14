@@ -1,14 +1,15 @@
 """Draw the reproductions figure of the README, measured against reported values per task family.
 
-Each entry of a ``reproductions/<family>/<method>/results.json`` whose headline has a reported
-and a measured value is one mark at
+Each like-for-like entry of a ``reproductions/<family>/<method>/results.json`` whose headline has
+a reported and a measured value is one mark at
 
     (measured - reported) / |reported| * 100
 
 with the sign reversed where lower is better. The entries and their placement come from
-``tools/render_reproduction_figure.py`` (:func:`load` and :func:`swarm`). A filled circle
-marks released weights, a ring retrained weights and a diamond a method without weights. Marks
-closer than their size share a hexagonal grid. An entry beyond +-100 % is drawn at the end of
+``tools/render_reproduction_figure.py`` (:func:`load` and :func:`swarm`): retrained entries
+and entries measured in a different setting are not drawn. A filled circle marks released
+weights and a diamond a method without weights. Marks closer than their size share a
+hexagonal grid. An entry beyond +-100 % is drawn at the end of
 the axis with an arrowhead and its value. The legend names the kinds of mark that occur.
 
     python -m tools.make_agreement_figure           # requires fontTools
@@ -34,8 +35,8 @@ REPO = Path(__file__).resolve().parents[1]
 FOLDER = REPO / "resources"
 STEM = "agreement"
 ALT = (
-    "Difference between the measured and the reported headline value of each reproduction "
-    "entry, in % of the reported value, one strip per task family."
+    "Difference between the measured and the reported headline value of each like-for-like "
+    "reproduction entry, in % of the reported value, one strip per task family."
 )
 MINUS = "\N{MINUS SIGN}"
 #: Title of the axis in the narrow layout; the wide one takes that of

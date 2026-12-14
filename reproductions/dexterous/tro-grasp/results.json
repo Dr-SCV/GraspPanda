@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "tro-grasp",
   "family": "dexterous",
   "method": "T(R,O) Grasp++",
@@ -26,6 +26,7 @@
       "measured_on": "2026-11-28",
       "reported_source": "Table 2 of the paper",
       "headline": {"label": "mean of the eight hands, success rate (%)", "higher_is_better": true, "reported": 87.96, "measured": 85.83},
+      "comparison": {"class": "different_setting", "reason": "The Ability hand is evaluated on the 4,000 released scenes (paper: 20,000 scenes per hand), and 740 scenes whose mesh simplification fails are excluded."},
       "results": [
         {"setting": "Allegro", "metric": "success rate", "unit": "%", "higher_is_better": true, "reported": 88.79, "measured": 87.53},
         {"setting": "Ability", "metric": "success rate", "unit": "%", "higher_is_better": true, "reported": 88.28, "measured": 81.92},

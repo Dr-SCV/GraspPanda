@@ -11,18 +11,18 @@ hide:
 
 Generative models that sample grasps for a single object. The benchmarks use objects of ACRONYM and DA2. The metrics include grasp success rate in simulation (Isaac Gym, PyBullet or Isaac Sim), earth mover's distance (EMD) to reference grasps and precision-coverage AUC.
 
-| Method | Venue | Weights | Headline metric | Reported | Measured |
-|---|---|---|---|---:|---:|
-| [6-DoF GraspNet, full point clouds](#6dof-graspnet) | <span class="gp-nowrap">ICCV 2019</span> | released | Laptop, success rate (%) | 59.11 | 28.03 |
-| [6-DoF GraspNet, partial point clouds](#6dof-graspnet) | <span class="gp-nowrap">ICCV 2019</span> | released | Laptop, success rate (%) | 17.18 | 28.10 |
-| [CGDF, DA2](#cgdf) | <span class="gp-nowrap">IROS 2024</span> | released | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> |
-| [EquiGraspFlow, full point clouds](#equigraspflow) | <span class="gp-nowrap">CoRL 2024</span> | released | Laptop, EMD | 0.3417 | 0.3422 |
-| [EquiGraspFlow, partial point clouds](#equigraspflow) | <span class="gp-nowrap">CoRL 2024</span> | released | Laptop, EMD | 0.3032 | 0.3028 |
-| [GraspGen, Franka](#graspgen) | <span class="gp-nowrap">ICRA 2026</span> | released | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> |
-| [GraspGen-X, zero-shot](#graspgen-x) | <span class="gp-nowrap">CVPR 2026</span> | released | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> |
-| [GraspLDM, full point clouds](#graspldm) | <span class="gp-nowrap">IEEE Access 2024</span> | released | test objects kept by the ground-truth filter, success rate, median over objects | 0.792 | 0.480 |
-| [NGDF, per-object models](#ngdf) | <span class="gp-nowrap">ICRA 2023</span> | released | Bottle, grasp success | 0.88 | 0.88 |
-| [SE(3)-DiffusionFields, mugs](#se3dif) | <span class="gp-nowrap">ICRA 2023</span> | released | ACRONYM mugs, success rate, median over mugs | 0.84 | 0.93 |
+| Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
+|---|---|---|---|---:|---:|---|---|
+| [6-DoF GraspNet, full point clouds](#6dof-graspnet) | <span class="gp-nowrap">ICCV 2019</span> | released | Laptop, success rate (%) | 59.11 | 28.03 | — | **different setting**: The reported value is from the EquiGraspFlow paper, for a PyTorch port retrained on four categories with a VAE sampler; the measured value uses the released GAN checkpoint trained on all ACRONYM categories, in Isaac Gym without the shaking step. |
+| [6-DoF GraspNet, partial point clouds](#6dof-graspnet) | <span class="gp-nowrap">ICCV 2019</span> | released | Laptop, success rate (%) | 17.18 | 28.10 | — | **different setting**: The reported value is from the EquiGraspFlow paper, for a PyTorch port retrained on four categories with a VAE sampler; the measured value uses the released GAN checkpoint in Isaac Gym without the shaking step, with 100 grasps per input (reported: 25). |
+| [CGDF, DA2](#cgdf) | <span class="gp-nowrap">IROS 2024</span> | released | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> | — | — |
+| [EquiGraspFlow, full point clouds](#equigraspflow) | <span class="gp-nowrap">CoRL 2024</span> | released | Laptop, EMD | 0.3417 | 0.3422 | +0.0005 | like-for-like |
+| [EquiGraspFlow, partial point clouds](#equigraspflow) | <span class="gp-nowrap">CoRL 2024</span> | released | Laptop, EMD | 0.3032 | 0.3028 | −0.0004 | like-for-like |
+| [GraspGen, Franka](#graspgen) | <span class="gp-nowrap">ICRA 2026</span> | released | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> | — | — |
+| [GraspGen-X, zero-shot](#graspgen-x) | <span class="gp-nowrap">CVPR 2026</span> | released | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> | — | — |
+| [GraspLDM, full point clouds](#graspldm) | <span class="gp-nowrap">IEEE Access 2024</span> | released | test objects kept by the ground-truth filter, success rate, median over objects | 0.792 | 0.480 | — | **different setting**: 230 test objects of 21 categories (paper: 400 objects of 63 categories), the success test of SE(3)-DiffusionFields in place of the test of the paper, and a recomputed ground-truth filter. |
+| [NGDF, per-object models](#ngdf) | <span class="gp-nowrap">ICRA 2023</span> | released | Bottle, grasp success | 0.88 | 0.88 | — | **different setting**: Learning rate 1e-3, the default of the released `evaluate.py` and `perobj.sh` (paper: 1e-4). |
+| [SE(3)-DiffusionFields, mugs](#se3dif) | <span class="gp-nowrap">ICRA 2023</span> | released | ACRONYM mugs, success rate, median over mugs | 0.84 | 0.93 | — | **different setting**: All 101 ACRONYM mug grasp files (paper: 90 mugs) with meshes rebuilt from ShapeNetSem; the reported medians are read from a figure. |
 
 - Column definitions: [Table columns](index.md#table-columns)
 - Scripts: [`reproductions/grasp_generation`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/grasp_generation)
@@ -40,6 +40,7 @@ Generative models that sample grasps for a single object. The benchmarks use obj
     - Benchmark: ACRONYM Laptop, Mug, Bowl and Pencil test split of EquiGraspFlow, full point clouds, 3 rotations per object, 100 grasps per point cloud
     - Evaluator: Isaac Gym grasp success evaluator of SE(3)-DiffusionFields
     - Reported values: Table 1b of the EquiGraspFlow paper (CoRL 2024), 6-DoF GraspNet trained with SO(3) augmentation
+    - Comparison with the reported values: **different setting**. The reported value is from the EquiGraspFlow paper, for a PyTorch port retrained on four categories with a VAE sampler; the measured value uses the released GAN checkpoint trained on all ACRONYM categories, in Isaac Gym without the shaking step.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -54,6 +55,7 @@ Generative models that sample grasps for a single object. The benchmarks use obj
     - Benchmark: ACRONYM Laptop, Mug, Bowl and Pencil test split of EquiGraspFlow, partial point clouds from 3 viewpoints, 3 rotations per object, 100 grasps per point cloud
     - Evaluator: Isaac Gym grasp success evaluator of SE(3)-DiffusionFields
     - Reported values: Table 5b of the EquiGraspFlow paper (CoRL 2024), App. C.2, 6-DoF GraspNet trained with SO(3) augmentation
+    - Comparison with the reported values: **different setting**. The reported value is from the EquiGraspFlow paper, for a PyTorch port retrained on four categories with a VAE sampler; the measured value uses the released GAN checkpoint in Isaac Gym without the shaking step, with 100 grasps per input (reported: 25).
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -130,6 +132,7 @@ Generative models that sample grasps for a single object. The benchmarks use obj
     - Benchmark: ACRONYM Laptop, Mug, Bowl and Pencil test split, full point clouds, 3 rotations per object (Table 1 of the paper)
     - Evaluator: Isaac Gym grasp success evaluator of SE(3)-DiffusionFields (success rate), `test_full.py` of the official implementation (EMD)
     - Reported values: Table 1 of the paper, SO(3)-aug rows
+    - Comparison with the reported values: **like-for-like**. Released weights with `test_full.py` for the EMD rows; the success rates are not like-for-like: they use the Isaac Gym evaluator of SE(3)-DiffusionFields without the shaking step of the paper.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -148,6 +151,7 @@ Generative models that sample grasps for a single object. The benchmarks use obj
     - Benchmark: ACRONYM Laptop, Mug, Bowl and Pencil test split, partial point clouds from 3 viewpoints, 3 rotations per object (App. C.2, Table 5 of the paper)
     - Evaluator: Isaac Gym grasp success evaluator of SE(3)-DiffusionFields (success rate), `test_partial.py` of the official implementation (EMD)
     - Reported values: Table 5 of the paper, SO(3)-aug rows
+    - Comparison with the reported values: **like-for-like**. Released weights with `test_partial.py` for the EMD rows; the success rates are not like-for-like: they use the Isaac Gym evaluator of SE(3)-DiffusionFields without the shaking step of the paper, on 100 grasps per input (paper: 25).
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -262,6 +266,7 @@ Generative models that sample grasps for a single object. The benchmarks use obj
     - Benchmark: ACRONYM test objects of the 63-category set, 3 rotated point clouds with 100 grasps each per object, grasp success in Isaac Gym (Sec. IV, Fig. 5a and Table 1 of the paper)
     - Evaluator: Isaac Gym grasp success evaluator of SE(3)-DiffusionFields
     - Reported values: Table 1 of the paper, 63 categories, DDPM, median over the objects whose ground-truth grasps succeed at least 25% of the time
+    - Comparison with the reported values: **different setting**. 230 test objects of 21 categories (paper: 400 objects of 63 categories), the success test of SE(3)-DiffusionFields in place of the test of the paper, and a recomputed ground-truth filter.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -302,6 +307,7 @@ Generative models that sample grasps for a single object. The benchmarks use obj
     - Benchmark: Grasp level set optimization on ACRONYM Bottle, Bowl and Mug, 50 query poses optimized for 3000 steps, train set error and grasp success in PyBullet (Table I of the paper)
     - Evaluator: official implementation
     - Reported values: Table I of the paper
+    - Comparison with the reported values: **different setting**. Learning rate 1e-3, the default of the released `evaluate.py` and `perobj.sh` (paper: 1e-4).
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -339,6 +345,7 @@ Generative models that sample grasps for a single object. The benchmarks use obj
     - Benchmark: ACRONYM mugs, 200 generated grasps per mug, grasp success in Isaac Gym and EMD to the ACRONYM grasps (Sec. IV-A and App. III-A of the paper)
     - Evaluator: official implementation
     - Reported values: Fig. 12 of the paper in arXiv v4 (Fig. 11 in the arXiv HTML version), App. III-D, medians of PoiNt-SE(3)-DiF read from the figure
+    - Comparison with the reported values: **different setting**. All 101 ACRONYM mug grasp files (paper: 90 mugs) with meshes rebuilt from ShapeNetSem; the reported medians are read from a figure.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|

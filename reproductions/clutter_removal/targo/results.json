@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "targo",
   "family": "clutter_removal",
   "method": "TARGO-Net",
@@ -30,6 +30,10 @@
         "higher_is_better": true,
         "reported": 81.68,
         "measured": 81.41
+      },
+      "comparison": {
+        "class": "like_for_like",
+        "reason": "Released weights on the released test set with the evaluation script of the repository."
       },
       "results": [
         {

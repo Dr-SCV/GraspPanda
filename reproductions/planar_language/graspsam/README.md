@@ -31,6 +31,8 @@ Requires GraspSAM weights, which are not released.
 | New (unseen objects) | Success rate, top-1 | 0.81 | 0.745 |
 | Base and New | H, harmonic mean | 0.82 | 0.786 |
 
+Comparison with the reported values: **different setting**. Retrained for 50 epochs on the instances of the public Grasp-Anything release, a subset of the split files; Base is measured on training samples.
+
 <!-- results:end -->
 
 Reported values: Table I of the paper, row GraspSAM-t (EfficientSAM ViT-t).

@@ -46,6 +46,8 @@ RealSense test split of SuctionNet-1Billion and evaluates the predictions with
 | test novel | Top-1 AP0.8 (%) | 0.38 | 0.25 |
 | test novel | Top-1 AP0.4 (%) | 19.95 | 17.64 |
 
+Comparison with the reported values: **like-for-like**. Released weights with `inference.py` and suctionnetAPI as released.
+
 **SuctionNet-1Billion baseline, DeepLabV3+, depth**
 
 | Setting | Metric | Reported | Measured |
@@ -69,6 +71,8 @@ RealSense test split of SuctionNet-1Billion and evaluates the predictions with
 | test novel | Top-1 AP0.8 (%) | — | 0.36 |
 | test novel | Top-1 AP0.4 (%) | — | 13.41 |
 
+Comparison with the reported values: **like-for-like**. Released weights with `inference.py` and suctionnetAPI as released.
+
 **SuctionNet-1Billion baseline, FCN, RGB-D**
 
 | Setting | Metric | Reported | Measured |
@@ -91,6 +95,8 @@ RealSense test split of SuctionNet-1Billion and evaluates the predictions with
 | test novel | Top-1 AP (%) | 13.15 | 14.38 |
 | test novel | Top-1 AP0.8 (%) | 0.12 | 0.13 |
 | test novel | Top-1 AP0.4 (%) | 19.80 | 21.28 |
+
+Comparison with the reported values: **like-for-like**. Released weights with `inference.py` and suctionnetAPI as released.
 
 <!-- results:end -->
 

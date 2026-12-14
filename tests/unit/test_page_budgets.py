@@ -98,3 +98,27 @@ def test_what_a_reader_sees_is_counted_apart_from_what_is_folded(monkeypatch):
     assert counted.longest_code == 2
     monkeypatch.setitem(tool.BUDGETS, "no-rows", (300, 0, 600, 10))
     assert tool.over("no-rows", counted) == ["visible rows 1 > 0"]
+
+
+def test_the_data_of_a_script_is_not_counted():
+    """The JSON of a ``<script type="application/json">`` element is read by a script and not
+    by a reader: its words count neither as visible nor in the total. Any other script
+    element and the text around the data are counted as before."""
+    tool = budgets()
+    data = '{"rows":[{"name":"Method one","why":"words inside the data"}],"note":"more words"}'
+    page = "\n".join(
+        [
+            "# Title words",  # 2
+            "",
+            f'<div><p>seen text</p><script type="application/json" class="lb-data">{data}'
+            "</script></div>",  # 2
+            "",
+            "closing words",  # 2
+        ]
+    )
+    counted = tool.count(page)
+    assert (counted.visible_words, counted.total_words) == (6, 6)
+    assert tool.count(page.replace(' type="application/json"', "")).visible_words > 6
+    leaderboard = (tool.DOCS / "benchmarks" / "graspnet1b.md").read_text(encoding="utf-8")
+    assert tool.DATA.search(leaderboard), "the leaderboard page has no data for its script"
+    assert len(tool.DATA.findall(leaderboard)) == 1

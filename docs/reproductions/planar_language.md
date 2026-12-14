@@ -11,26 +11,26 @@ hide:
 
 Methods that predict planar grasps (oriented rectangles in the image) from RGB or RGB-D images, and methods that condition the grasp on a language instruction. The benchmarks are Cornell, Jacquard, OCID-Grasp, OCID-VLG, Grasp-Anything, Grasp-Anything++, Grasp-Anything-6D, VCoT-GraspSet and PRISM. The main metric is grasp accuracy under the rectangle metric (angle difference and Jaccard index).
 
-| Method | Venue | Weights | Headline metric | Reported | Measured |
-|---|---|---|---|---:|---:|
-| [CROG, released weights](#crog) | <span class="gp-nowrap">CoRL 2023</span> | released | OCID-VLG test, J@1 (%) | 77.2 | 81.69 |
-| [CROG, retrained](#crog) | <span class="gp-nowrap">CoRL 2023</span> | retrained | OCID-VLG test, J@1 (%) | 77.2 | 86.43 |
-| [Det-Seg-Refine, Det-Seg variant](#det-seg-refine) | <span class="gp-nowrap">ICRA 2021</span> | released | OCID-Grasp, grasp accuracy (%) | 89.02 | 88.98 |
-| [GR-ConvNet, Cornell](#grconvnet) | <span class="gp-nowrap">IROS 2020</span> | released | Cornell, image-wise split, grasp accuracy (%), 32-channel checkpoint | 97.7 | 86.52 |
-| [GR-ConvNet, Jacquard](#grconvnet) | <span class="gp-nowrap">IROS 2020</span> | released | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> |
-| [GraspMamba, released weights](#graspmamba) | <span class="gp-nowrap">IROS 2025</span> | none | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> |
-| [GraspMamba, retrained](#graspmamba) | <span class="gp-nowrap">IROS 2025</span> | retrained | H, arithmetic mean of seen and unseen | 0.59 | 0.5061 |
-| [GraspMolmo](#graspmolmo) | <span class="gp-nowrap">CoRL 2025</span> | released | PRISM-Test, top-1 accuracy (%) | 62.5 | 63.54 |
-| [GraspSAM-t, released weights](#graspsam) | <span class="gp-nowrap">ICRA 2025</span> | none | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> |
-| [GraspSAM-t, retrained](#graspsam) | <span class="gp-nowrap">ICRA 2025</span> | retrained | H, harmonic mean of Base and New | 0.82 | 0.786 |
-| [LGD](#lgd) | <span class="gp-nowrap">CVPR 2024</span> | released | H, harmonic mean of seen and unseen | 0.45 | 0.3439 |
-| [LGrasp6D](#lgrasp6d) | <span class="gp-nowrap">ECCV 2024</span> | none | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> |
-| [MapleGrasp](#maplegrasp) | <span class="gp-nowrap">WACV 2026</span> | none | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> |
-| [SSG + CLIP](#ssg) | <span class="gp-nowrap">ICRA 2023</span> | none | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> |
-| [VCoT-Grasp, LM head, pretrained token](#vcot-grasp) | <span class="gp-nowrap">IROS 2026</span> | released | Avg., harmonic mean of seen and unseen (%) | 69.16 | 69.59 |
-| [VCoT-Grasp, MLP head](#vcot-grasp) | <span class="gp-nowrap">IROS 2026</span> | released | Avg., harmonic mean of seen and unseen (%) | 61.03 | 61.15 |
-| [VCoT-Grasp, diffusion head](#vcot-grasp) | <span class="gp-nowrap">IROS 2026</span> | released | Avg., harmonic mean of seen and unseen (%) | 48.07 | 47.69 |
-| [VCoT-Grasp, LM head, new token](#vcot-grasp) | <span class="gp-nowrap">IROS 2026</span> | none | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> |
+| Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
+|---|---|---|---|---:|---:|---|---|
+| [CROG, released weights](#crog) | <span class="gp-nowrap">CoRL 2023</span> | released | OCID-VLG test, J@1 (%) | 77.2 | 81.69 | — | **different setting**: The checkpoint is linked from an issue of the repository, which states that it may differ from the checkpoint of the paper; expressions are truncated at 17 tokens (paper: 20). |
+| [CROG, retrained](#crog) | <span class="gp-nowrap">CoRL 2023</span> | retrained | OCID-VLG test, J@1 (%) | 77.2 | 86.43 | — | **retrained**: Weights trained by `run.sh` with the released config (expressions truncated at 17 tokens; paper: 20), the batch of 24 as micro-batches of 8 with gradient accumulation. |
+| [Det-Seg-Refine, Det-Seg variant](#det-seg-refine) | <span class="gp-nowrap">ICRA 2021</span> | released | OCID-Grasp, grasp accuracy (%) | 89.02 | 88.98 | — | **different setting**: Evaluated on test fold 0, the fold in the dataset archive (paper: mean of 5-fold cross-validation). |
+| [GR-ConvNet, Cornell](#grconvnet) | <span class="gp-nowrap">IROS 2020</span> | released | Cornell, image-wise split, grasp accuracy (%), 32-channel checkpoint | 97.7 | 86.52 | — | **different setting**: Each checkpoint is evaluated once on one split of 89 images (paper: image-wise accuracy cross-validated over three seeds). |
+| [GR-ConvNet, Jacquard](#grconvnet) | <span class="gp-nowrap">IROS 2020</span> | released | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> | — | — |
+| [GraspMamba, released weights](#graspmamba) | <span class="gp-nowrap">IROS 2025</span> | none | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> | — | — |
+| [GraspMamba, retrained](#graspmamba) | <span class="gp-nowrap">IROS 2025</span> | retrained | H, arithmetic mean of seen and unseen | 0.59 | 0.5061 | — | **different setting**: Retrained and evaluated on the public Grasp-Anything release, which holds 9137 of the 15089 seen and 4198 of the 8009 unseen instances, with learning rate 1e-4 (paper: 1e-3). |
+| [GraspMolmo](#graspmolmo) | <span class="gp-nowrap">CoRL 2025</span> | released | PRISM-Test, top-1 accuracy (%) | 62.5 | 63.54 | — | **different setting**: The repository has no PRISM-Test evaluation script; the scoring script is written for the reproduction from the rule that the authors state in an issue. |
+| [GraspSAM-t, released weights](#graspsam) | <span class="gp-nowrap">ICRA 2025</span> | none | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> | — | — |
+| [GraspSAM-t, retrained](#graspsam) | <span class="gp-nowrap">ICRA 2025</span> | retrained | H, harmonic mean of Base and New | 0.82 | 0.786 | — | **different setting**: Retrained for 50 epochs on the instances of the public Grasp-Anything release, a subset of the split files; Base is measured on training samples. |
+| [LGD](#lgd) | <span class="gp-nowrap">CVPR 2024</span> | released | H, harmonic mean of seen and unseen | 0.45 | 0.3439 | — | **different setting**: Evaluated on the public Grasp-Anything++ release; the README of the repository states that the paper used a larger dataset. |
+| [LGrasp6D](#lgrasp6d) | <span class="gp-nowrap">ECCV 2024</span> | none | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> | — | — |
+| [MapleGrasp](#maplegrasp) | <span class="gp-nowrap">WACV 2026</span> | none | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> | — | — |
+| [SSG + CLIP](#ssg) | <span class="gp-nowrap">ICRA 2023</span> | none | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> | — | — |
+| [VCoT-Grasp, LM head, pretrained token](#vcot-grasp) | <span class="gp-nowrap">IROS 2026</span> | released | Avg., harmonic mean of seen and unseen (%) | 69.16 | 69.59 | +0.43 | like-for-like |
+| [VCoT-Grasp, MLP head](#vcot-grasp) | <span class="gp-nowrap">IROS 2026</span> | released | Avg., harmonic mean of seen and unseen (%) | 61.03 | 61.15 | +0.12 | like-for-like |
+| [VCoT-Grasp, diffusion head](#vcot-grasp) | <span class="gp-nowrap">IROS 2026</span> | released | Avg., harmonic mean of seen and unseen (%) | 48.07 | 47.69 | −0.38 | like-for-like |
+| [VCoT-Grasp, LM head, new token](#vcot-grasp) | <span class="gp-nowrap">IROS 2026</span> | none | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> | — | — |
 
 - Column definitions: [Table columns](index.md#table-columns)
 - Scripts: [`reproductions/planar_language`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/planar_language)
@@ -48,6 +48,7 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
     - Benchmark: OCID-VLG test set, multiple split (17,749 expressions)
     - Evaluator: official implementation
     - Reported values: Table 2 of the paper
+    - Comparison with the reported values: **different setting**. The checkpoint is linked from an issue of the repository, which states that it may differ from the checkpoint of the paper; expressions are truncated at 17 tokens (paper: 20).
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -66,6 +67,7 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
     - Benchmark: OCID-VLG test set, multiple split (17,749 expressions)
     - Evaluator: official implementation
     - Reported values: Table 2 of the paper
+    - Comparison with the reported values: **retrained**. Weights trained by `run.sh` with the released config (expressions truncated at 17 tokens; paper: 20), the batch of 24 as micro-batches of 8 with gradient accumulation.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -106,6 +108,7 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
     - Benchmark: OCID-Grasp, released test fold (data_split/validation_0.txt, 352 images)
     - Evaluator: official implementation
     - Reported values: Table V of the paper, row Det Seg
+    - Comparison with the reported values: **different setting**. Evaluated on test fold 0, the fold in the dataset archive (paper: mean of 5-fold cross-validation).
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -139,6 +142,7 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
     - Benchmark: Cornell, last 10% of the 885 images (89 images)
     - Evaluator: official implementation
     - Reported values: Table III of the paper (RGB-D, image-wise)
+    - Comparison with the reported values: **different setting**. Each checkpoint is evaluated once on one split of 89 images (paper: image-wise accuracy cross-validated over three seeds).
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -202,6 +206,7 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
     - Benchmark: Grasp-Anything, seen and unseen objects (public release)
     - Evaluator: official implementation
     - Reported values: Table I of the IROS 2025 camera-ready paper (<https://www.csc.liv.ac.uk/~anguyen/assets/pdfs/2025_IROS_GraspMamba.pdf>), row GraspMamba + SigLIP
+    - Comparison with the reported values: **different setting**. Retrained and evaluated on the public Grasp-Anything release, which holds 9137 of the 15089 seen and 4198 of the 8009 unseen instances, with learning rate 1e-4 (paper: 1e-3).
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -247,6 +252,7 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
     - Benchmark: PRISM-Test (33,456 rows, 969 scenes, 5880 views)
     - Evaluator: written from the rule stated in <https://github.com/abhaybd/GraspMolmo/issues/4>
     - Reported values: Table 1 of the paper
+    - Comparison with the reported values: **different setting**. The repository has no PRISM-Test evaluation script; the scoring script is written for the reproduction from the rule that the authors state in an issue.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -296,6 +302,7 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
     - Benchmark: Grasp-Anything, Base (seen) and New (unseen) objects (public release)
     - Evaluator: official implementation
     - Reported values: Table I of the paper, row GraspSAM-t (EfficientSAM ViT-t)
+    - Comparison with the reported values: **different setting**. Retrained for 50 epochs on the instances of the public Grasp-Anything release, a subset of the split files; Base is measured on training samples.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -333,6 +340,7 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
     - Benchmark: Grasp-Anything++ test split, seen and unseen objects (public release)
     - Evaluator: official implementation
     - Reported values: Table 2 of the paper, row LGD with CLIP
+    - Comparison with the reported values: **different setting**. Evaluated on the public Grasp-Anything++ release; the README of the repository states that the paper used a larger dataset.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -448,6 +456,7 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
     - Benchmark: VCoT-GraspSet, test seen (3000 samples) and test unseen (1487 samples)
     - Evaluator: official implementation
     - Reported values: Tables III and IV of the paper
+    - Comparison with the reported values: **like-for-like**. Released weights with `eval_cli.py` on the test sets of the paper.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -461,6 +470,7 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
     - Benchmark: VCoT-GraspSet, test seen (3000 samples) and test unseen (1487 samples)
     - Evaluator: official implementation
     - Reported values: Tables III and IV of the paper
+    - Comparison with the reported values: **like-for-like**. Released weights with `eval_cli.py` on the test sets of the paper.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -474,6 +484,7 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
     - Benchmark: VCoT-GraspSet, test seen (3000 samples) and test unseen (1487 samples)
     - Evaluator: official implementation
     - Reported values: Tables III and IV of the paper
+    - Comparison with the reported values: **like-for-like**. Released weights with `eval_cli.py` on the test sets of the paper.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|

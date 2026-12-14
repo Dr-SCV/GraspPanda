@@ -95,9 +95,9 @@ AP (%) on the test split of GraspNet-1Billion, RealSense, for `hggd_r34w8_g1b-re
 | Collision filter | Result | Weights | Test seen | Test similar | Test novel | Source |
 |---|---|---|---|---|---|---|
 | not stated | Reported | — | 59.36 | 51.20 | 22.17 | Paper |
-| not stated | Reported | — | 64.45 | 53.59 | 24.59 | Repository README, row 'In repo' (also the arXiv version) |
 | off | Measured | released | 58.36 | 47.95 | 22.08 | [record](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/hggd/records/hggd_r34w8_g1b-realsense_15e_author-ckpt_test_raw.json) |
 | off | Measured | retrained | 57.83 | 48.53 | 22.71 | [record](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/hggd/records/hggd_r34w8_g1b-realsense_15e_reproduced_test_raw.json) |
+| on | Reported | — | 64.45 | 53.59 | 24.59 | Repository README, row 'In repo' (also the arXiv version) |
 | on | Measured | released | 63.72 | 52.91 | 24.16 | [record](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/hggd/records/hggd_r34w8_g1b-realsense_15e_author-ckpt_test_cd.json) |
 | on | Measured | retrained | 63.61 | 54.31 | 24.95 | [record](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/hggd/records/hggd_r34w8_g1b-realsense_15e_reproduced_test_cd.json) |
 

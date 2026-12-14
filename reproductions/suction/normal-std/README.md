@@ -39,6 +39,8 @@ the CPU.
 | test novel | Top-1 AP0.8 (%) | 0.52 | 0.52 |
 | test novel | Top-1 AP0.4 (%) | 5.96 | 5.96 |
 
+Comparison with the reported values: **like-for-like**. The method has no weights; `normal_std/inference.py` and suctionnetAPI as released.
+
 <!-- results:end -->
 
 Reported values: Table IV of the paper, row "Normal STD", RealSense. Metric and evaluation

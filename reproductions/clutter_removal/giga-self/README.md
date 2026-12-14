@@ -23,6 +23,8 @@ depth noise, and 100 rounds for each of seeds 0-4. The results of the released w
 | pile | Grasp success rate (%) | 69.3 | 66.3 |
 | pile | Declutter rate (%) | 49.8 | 49.7 |
 
+Comparison with the reported values: **retrained**. Weights trained by `run.sh` with `scripts/train_giga.py` on data generated with the scripts of the official implementation (paper: data set of the authors).
+
 <!-- results:end -->
 
 Reported values: Table I of the paper. Measured values are means over seeds 0-4.

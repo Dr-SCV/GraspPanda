@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "ngdf",
   "family": "grasp_generation",
   "method": "NGDF",
@@ -30,6 +30,10 @@
         "higher_is_better": true,
         "reported": 0.88,
         "measured": 0.88
+      },
+      "comparison": {
+        "class": "different_setting",
+        "reason": "Learning rate 1e-3, the default of the released `evaluate.py` and `perobj.sh` (paper: 1e-4)."
       },
       "results": [
         {

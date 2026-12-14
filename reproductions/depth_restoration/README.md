@@ -5,17 +5,17 @@
 
 Methods that restore the depth of transparent and specular objects from RGB-D or stereo images. The benchmarks are ClearGrasp, TransCG, STD, DREDS, HISS and HAMMER. The metrics are RMSE, MAE and REL against ground-truth depth, and the share of pixels within a ratio δ of the ground truth.
 
-| Method | Venue | Weights | Headline metric | Reported | Measured |
-|---|---|---|---|---:|---:|
-| [CDM-D435](cdm/) | ICLR 2026 | released | — | — | unavailable |
-| [CDM-L515](cdm/) | ICLR 2026 | released | — | — | unavailable |
-| [ClearGrasp](cleargrasp/) | ICRA 2020 | released | real-known, RMSE (m) | 0.039 | 0.039 |
-| [D3RoMa, Left+Right+Raw, HISS](d3roma/) | CoRL 2024 | released | HISS, RMSE (m) | 0.0378 | 0.0831 |
-| [D3RoMa, RGB+Raw, HISS](d3roma/) | CoRL 2024 | released | HISS, RMSE (m) | 0.0378 | 0.0909 |
-| [D3RoMa, RGB+Raw, STD](d3roma/) | CoRL 2024 | released | STD-CatKnown, RMSE (m) | 0.0109 | 0.0170 |
-| [DFNet, paper checkpoint](dfnet/) | RA-L 2022 | released | TransCG test, RMSE (m) | 0.018 | 0.018 |
-| [DFNet, 2022-10-14 checkpoint](dfnet/) | RA-L 2022 | released | TransCG test, RMSE (m) | 0.018 | 0.018 |
-| [SwinDRNet](swindrnet/) | ECCV 2022 | released | STD-CatKnown, RMSE (m) | 0.015 | 0.015 |
+| Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
+|---|---|---|---|---:|---:|---|---|
+| [CDM-D435](cdm/) | ICLR 2026 | released | — | — | unavailable | — | — |
+| [CDM-L515](cdm/) | ICLR 2026 | released | — | — | unavailable | — | — |
+| [ClearGrasp](cleargrasp/) | ICRA 2020 | released | real-known, RMSE (m) | 0.039 | 0.039 | 0.000 | like-for-like |
+| [D3RoMa, Left+Right+Raw, HISS](d3roma/) | CoRL 2024 | released | HISS, RMSE (m) | 0.0378 | 0.0831 | — | **different setting**: Released weights trained on mixed datasets, evaluated with the configuration shipped with them: 10 sampling steps without alignment (per-benchmark configuration: 128 steps with alignment), on 195 frames of the released test set (paper: 300 images). |
+| [D3RoMa, RGB+Raw, HISS](d3roma/) | CoRL 2024 | released | HISS, RMSE (m) | 0.0378 | 0.0909 | — | **different setting**: Released weights trained on mixed datasets, evaluated with the configuration shipped with them: 10 sampling steps without alignment (per-benchmark configuration: 128 steps with alignment), on 195 frames of the released test set (paper: 300 images). |
+| [D3RoMa, RGB+Raw, STD](d3roma/) | CoRL 2024 | released | STD-CatKnown, RMSE (m) | 0.0109 | 0.0170 | — | **different setting**: The reported model is trained on DREDS and its weights are not released; measured with the mixed-dataset weights, 10 sampling steps and no alignment. |
+| [DFNet, paper checkpoint](dfnet/) | RA-L 2022 | released | TransCG test, RMSE (m) | 0.018 | 0.018 | 0.000 | like-for-like |
+| [DFNet, 2022-10-14 checkpoint](dfnet/) | RA-L 2022 | released | TransCG test, RMSE (m) | 0.018 | 0.018 | 0.000 | like-for-like |
+| [SwinDRNet](swindrnet/) | ECCV 2022 | released | STD-CatKnown, RMSE (m) | 0.015 | 0.015 | 0.000 | like-for-like |
 
 - Usage, requirements and table columns: [`reproductions/README.md`](../README.md)
 - All metrics, differences from the paper and notes of each method: [documentation](https://dr-scv.github.io/GraspPanda/reproductions/depth_restoration/)

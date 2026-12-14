@@ -7,7 +7,7 @@ Scripts that run the official implementation of published grasping methods at a 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../resources/reproductions-dark.png">
-  <img src="../resources/reproductions-light.png" alt="Measured against reported headline metric of each entry, as a difference in percent of the reported value, grouped by task family." width="820">
+  <img src="../resources/reproductions-light.png" alt="Measured against reported headline metric of each like-for-like entry, as a difference in percent of the reported value, grouped by task family." width="820">
 </picture>
 
 ## Task families
@@ -77,9 +77,19 @@ Relative paths in `GRASPPANDA_DATA`, `GRASPPANDA_REPRO` and `REPRO_CONDA_ENVS` a
 |---|---|
 | Method | One row per entry of a method's `results.json`. A method with several checkpoints, cameras or settings has several rows. |
 | Weights | `released`: publicly released weights. `retrained`: weights trained by the `train` stage of `run.sh`. `none`: the method has no weights, or none are released. |
-| Headline metric | Main metric of the entry on its main split. The method README lists all metrics. |
+| Headline metric | Main metric of the entry on its main split. An entry on test seen, test similar and test novel lists the three splits. The method README lists all metrics. |
 | Reported | Value from the paper or from the source named in the method README. A dash (—) marks a value that the source does not report. |
 | Measured | Value measured with `run.sh`. `pending`: the run has not finished. `unavailable`: a required file, weight or tool is not publicly released. |
+| Difference | Measured minus reported, for a `like-for-like` entry only. |
+| Comparison | Comparison class of the entry. The reason follows unless it is `like-for-like`. |
+
+Each measured entry with a reported value has a comparison class and a reason (`comparison` in its `results.json`). The class refers to the headline metric.
+
+| Comparison | Meaning |
+|---|---|
+| `like-for-like` | Released weights, or a method without weights, run with the released code and settings on the benchmark of the reported value, with no recorded difference in weights, test data, protocol or inference settings. Software versions and the GraspPanda evaluator in place of graspnetAPI do not count. |
+| `retrained` | Weights trained by the `train` stage of `run.sh`, evaluated in the setting of the reported value. The values differ by a training run and by the stated differences of the training setup. |
+| `different setting` | A recorded difference in weights, method variant, test data, protocol, evaluator or inference settings, or a reported value from another paper. The two values do not measure the same thing: their gap does not show that a paper fails to reproduce. |
 
 Reported values have the decimals of their source, and measured values the decimals of the evaluation output. If that output is an unrounded float or has three or more decimals beyond the source, the measured values of the entry are rounded to the decimals of the source. Each `results.json` stores the values as recorded.
 
@@ -87,61 +97,61 @@ Reported values have the decimals of their source, and measured values the decim
 
 [`parallel_jaw/`](parallel_jaw/) · [documentation](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/)
 
-| Method | Venue | Weights | Headline metric | Reported | Measured |
-|---|---|---|---|---:|---:|
-| [Contact-GraspNet, trained on GraspNet-1Billion](parallel_jaw/contact-graspnet-gc6d/) | ICRA 2021 | released | GraspClutter6D test AP (%), RealSense D435, collision filter on | 10.73 | 9.90 |
-| [Contact-GraspNet, trained on GraspClutter6D](parallel_jaw/contact-graspnet-gc6d/) | ICRA 2021 | released | GraspClutter6D test AP (%), RealSense D435, collision filter on | — | 22.61 |
-| [DexGraspNet 2.0, parallel gripper, rendered depth](parallel_jaw/dexgraspnet2-gripper/) | CoRL 2024 | released | test seen AP (%), RealSense, rendered depth | 77.4 | 77.36 |
-| [EconomicGrasp, RealSense](parallel_jaw/economicgrasp/) | ECCV 2024 | released | test seen AP (%), RealSense, collision filter off | 68.21 | 69.23 |
-| [FGC-GraspNet, RealSense, HPM](parallel_jaw/fgc-graspnet/) | ICRA 2022 | released | test seen HPM mAP (%), RealSense, collision filter on | 49.68 | 47.74 |
-| [FGC-GraspNet, RealSense, AP](parallel_jaw/fgc-graspnet/) | ICRA 2022 | released | test seen AP (%), RealSense, collision filter on | — | 56.33 |
-| [FineGrasp, RealSense](parallel_jaw/finegrasp/) | arXiv 2025 | released | — | — | unavailable |
-| [GraNet, RealSense](parallel_jaw/granet/) | IROS 2023 | released | test seen AP (%), RealSense, collision filter on | 43.33 | 43.15 |
-| [GraNet, Kinect](parallel_jaw/granet/) | IROS 2023 | released | test seen AP (%), Kinect, collision filter on | 41.48 | 41.35 |
-| [GraRe on RNGNet, RealSense](parallel_jaw/grare/) | arXiv 2026 | released | mean AP of the three test splits (%), RealSense | 59.98 | 59.92 |
-| [GraRe](parallel_jaw/grare/) · RNGNet detector, RealSense | arXiv 2026 | released | mean AP of the three test splits (%), RealSense | 58.10 | 58.10 |
-| [GraspNet-baseline, RealSense](parallel_jaw/graspnet-baseline/) | CVPR 2020 | released | test seen AP (%), RealSense, collision filter on | 47.47 | 47.84 |
-| [GSNet, retrained, RealSense](parallel_jaw/gsnet/) | ICCV 2021 | retrained | test seen AP (%), RealSense, collision filter off | 65.70 | 68.05 |
-| [HGGD, RealSense](parallel_jaw/hggd/) | RA-L 2023 | released | test seen AP (%), RealSense, collision filter on | 64.45 | 63.77 |
-| [M2T2, RealSense](parallel_jaw/m2t2/) | CoRL 2023 | released | test seen AP (%), RealSense, width 0.08 m | — | 15.68 |
-| [PCR, RealSense](parallel_jaw/pcr/) | CVPR 2024 | released | test seen AP (%), RealSense, protocol of evaluate.py | 66.67 | 65.68 |
-| [PCR + C-SJO, ground-truth masks, RealSense](parallel_jaw/pcr/) | CVPR 2024 | released | test seen AP (%), RealSense, protocol of evaluate.py | 66.69 | 65.16 |
-| [PCR + C-SJO, SAM3D masks, RealSense](parallel_jaw/pcr/) | CVPR 2024 | none | — | — | unavailable |
-| [PointNetGPD, RealSense](parallel_jaw/pointnetgpd/) | ICRA 2019 | released | test seen AP (%), RealSense, collision filter on | 25.96 | 6.38 |
-| [PointNetGPD, Kinect](parallel_jaw/pointnetgpd/) | ICRA 2019 | released | test seen AP (%), Kinect, collision filter on | 27.59 | 7.93 |
-| [REGNet, RealSense](parallel_jaw/regnet/) | ICRA 2021 | none | — | — | unavailable |
-| [RGB Matters, RealSense, FAS of demo.py](parallel_jaw/rgb-matters/) | ICRA 2021 | released | test seen AP (%), RealSense, FAS of demo.py | 26.65 | 11.51 |
-| [RGB Matters, RealSense, FAS defaults](parallel_jaw/rgb-matters/) | ICRA 2021 | released | test seen AP (%), RealSense, FAS defaults | — | 15.33 |
-| [RNGNet, RealSense](parallel_jaw/rngnet/) | CoRL 2024 | released | test seen AP (%), RealSense, collision filter off | 75.20 | 75.19 |
-| [RNGNet, Kinect](parallel_jaw/rngnet/) | CoRL 2024 | released | test seen AP (%), Kinect, collision filter off | 72.23 | 73.29 |
-| [Scale-Balanced-Grasp, RealSense](parallel_jaw/scale-balanced-grasp/) | CoRL 2022 | released | test seen AP (%), RealSense, collision filter off | 58.95 | 57.84 |
-| [ZeroGrasp, released weights, RealSense](parallel_jaw/zerograsp/) | CVPR 2025 | released | test seen AP (%), RealSense, collision filter on | — | 35.35 |
-| [ZeroGrasp, retrained, RealSense](parallel_jaw/zerograsp/) | CVPR 2025 | retrained | test seen AP (%), RealSense, collision filter on | 70.53 | 70.04 |
+| Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
+|---|---|---|---|---:|---:|---|---|
+| [Contact-GraspNet, trained on GraspNet-1Billion](parallel_jaw/contact-graspnet-gc6d/) | ICRA 2021 | released | GraspClutter6D test AP (%), RealSense D435, collision filter on | 10.73 | 9.90 | −0.83 | like-for-like |
+| [Contact-GraspNet, trained on GraspClutter6D](parallel_jaw/contact-graspnet-gc6d/) | ICRA 2021 | released | GraspClutter6D test AP (%), RealSense D435, collision filter on | — | 22.61 | — | — |
+| [DexGraspNet 2.0, parallel gripper, rendered depth](parallel_jaw/dexgraspnet2-gripper/) | CoRL 2024 | released | test seen / similar / novel AP (%), RealSense, rendered depth | 77.4 / 72.5 / 39.1 | 77.36 / 72.49 / 39.05 | −0.04 / −0.01 / −0.05 | like-for-like |
+| [EconomicGrasp, RealSense](parallel_jaw/economicgrasp/) | ECCV 2024 | released | test seen / similar / novel AP (%), RealSense, collision filter off | 68.21 / 61.19 / 25.48 | 69.23 / 61.47 / 25.18 | +1.02 / +0.28 / −0.30 | like-for-like |
+| [FGC-GraspNet, RealSense, HPM](parallel_jaw/fgc-graspnet/) | ICRA 2022 | released | test seen / similar / novel HPM mAP (%), RealSense, collision filter on | 49.68 / 40.09 / 26.01 | 47.74 / 39.93 / 26.01 | — | **different setting**: The HPM values come from `--hpm_match_view`, an option that `code.patch` adds to `test.py`, and the batch size is 1 (`test.sh`: 3). |
+| [FGC-GraspNet, RealSense, AP](parallel_jaw/fgc-graspnet/) | ICRA 2022 | released | test seen / similar / novel AP (%), RealSense, collision filter on | — | 56.33 / 50.69 / 21.60 | — | — |
+| [FineGrasp, RealSense](parallel_jaw/finegrasp/) | arXiv 2025 | released | — | — | unavailable | — | — |
+| [GraNet, RealSense](parallel_jaw/granet/) | IROS 2023 | released | test seen / similar / novel AP (%), RealSense, collision filter on | 43.33 / 39.98 / 14.90 | 43.15 / 39.90 / 14.84 | −0.18 / −0.08 / −0.06 | like-for-like |
+| [GraNet, Kinect](parallel_jaw/granet/) | IROS 2023 | released | test seen / similar / novel AP (%), Kinect, collision filter on | 41.48 / 35.29 / 11.57 | 41.35 / 35.08 / 11.43 | −0.13 / −0.21 / −0.14 | like-for-like |
+| [GraRe on RNGNet, RealSense](parallel_jaw/grare/) | arXiv 2026 | released | mean AP of the three test splits (%), RealSense | 59.98 | 59.92 | −0.06 | like-for-like |
+| [GraRe](parallel_jaw/grare/) · RNGNet detector, RealSense | arXiv 2026 | released | mean AP of the three test splits (%), RealSense | 58.10 | 58.10 | 0.00 | like-for-like |
+| [GraspNet-baseline, RealSense](parallel_jaw/graspnet-baseline/) | CVPR 2020 | released | test seen / similar / novel AP (%), RealSense, collision filter on | 47.47 / 42.27 / 16.61 | 47.84 / 42.76 / 16.94 | +0.37 / +0.49 / +0.33 | like-for-like |
+| [GSNet, retrained, RealSense](parallel_jaw/gsnet/) | ICCV 2021 | retrained | test seen / similar / novel AP (%), RealSense, collision filter off | 65.70 / 53.75 / 23.98 | 68.05 / 58.67 / 24.50 | — | **retrained**: Weights trained by `run.sh` with graspnet/graspness_unofficial, a fork of rhett-chen/graspness_implementation. |
+| [HGGD, RealSense](parallel_jaw/hggd/) | RA-L 2023 | released | test seen / similar / novel AP (%), RealSense, collision filter on | 64.45 / 53.59 / 24.59 | 63.77 / 52.97 / 24.24 | −0.68 / −0.62 / −0.35 | like-for-like |
+| [M2T2, RealSense](parallel_jaw/m2t2/) | CoRL 2023 | released | test seen / similar / novel AP (%), RealSense, width 0.08 m | — | 15.68 / 14.56 / 6.01 | — | — |
+| [PCR, RealSense](parallel_jaw/pcr/) | CVPR 2024 | released | test seen AP (%), RealSense, protocol of evaluate.py | 66.67 | 65.68 | −0.99 | like-for-like |
+| [PCR + C-SJO, ground-truth masks, RealSense](parallel_jaw/pcr/) | CVPR 2024 | released | test seen AP (%), RealSense, protocol of evaluate.py | 66.69 | 65.16 | — | **different setting**: The released `optimization.py` weights the score term with 0.1 and adds a distance term (paper: weight 0.01, no distance term). |
+| [PCR + C-SJO, SAM3D masks, RealSense](parallel_jaw/pcr/) | CVPR 2024 | none | — | — | unavailable | — | — |
+| [PointNetGPD, RealSense](parallel_jaw/pointnetgpd/) | ICRA 2019 | released | test seen / similar / novel AP (%), RealSense, collision filter on | 25.96 / 22.68 / 9.23 | 6.38 / 8.40 / 2.88 | — | **different setting**: The reported value is the baseline row of the GraspNet-1Billion paper; the measured value uses `main_lr_5.model`, one of nine classifiers of graspnet/PointNetGPD_revised, with a width of 0.08 m for every grasp. |
+| [PointNetGPD, Kinect](parallel_jaw/pointnetgpd/) | ICRA 2019 | released | test seen / similar / novel AP (%), Kinect, collision filter on | 27.59 / 24.38 / 10.66 | 7.93 / 9.15 / 3.14 | — | **different setting**: The reported value is the baseline row of the GraspNet-1Billion paper; the measured value uses `main_lr_5.model`, one of nine classifiers of graspnet/PointNetGPD_revised, with a width of 0.08 m for every grasp. |
+| [REGNet, RealSense](parallel_jaw/regnet/) | ICRA 2021 | none | — | — | unavailable | — | — |
+| [RGB Matters, RealSense, FAS of demo.py](parallel_jaw/rgb-matters/) | ICRA 2021 | released | test seen / similar / novel AP (%), RealSense, FAS of demo.py | 26.65 / 27.81 / 13.15 | 11.51 / 12.14 / 5.56 | — | **different setting**: FAS searches a single width of 0.10 m (paper: widths of 1 to 10 cm) and `FAS=demo` keeps at most 30 grasps per frame; the training configuration of the released weights differs from the paper. |
+| [RGB Matters, RealSense, FAS defaults](parallel_jaw/rgb-matters/) | ICRA 2021 | released | test seen / similar / novel AP (%), RealSense, FAS defaults | — | 15.33 / 14.57 / 6.52 | — | — |
+| [RNGNet, RealSense](parallel_jaw/rngnet/) | CoRL 2024 | released | test seen / similar / novel AP (%), RealSense, collision filter off | 75.20 / 66.62 / 32.38 | 75.19 / 66.62 / 32.38 | −0.01 / 0.00 / 0.00 | like-for-like |
+| [RNGNet, Kinect](parallel_jaw/rngnet/) | CoRL 2024 | released | test seen / similar / novel AP (%), Kinect, collision filter off | 72.23 / 58.43 / 26.05 | 73.29 / 58.96 / 26.41 | +1.06 / +0.53 / +0.36 | like-for-like |
+| [Scale-Balanced-Grasp, RealSense](parallel_jaw/scale-balanced-grasp/) | CoRL 2022 | released | test seen / similar / novel AP (%), RealSense, collision filter off | 58.95 / 52.97 / 22.63 | 57.84 / 51.58 / 21.99 | — | **different setting**: Inference with `command_test.sh`, without object-balanced sampling, which the repository provides as `command_test_obs.sh`; recorded as a difference from the paper. |
+| [ZeroGrasp, released weights, RealSense](parallel_jaw/zerograsp/) | CVPR 2025 | released | test seen / similar / novel AP (%), RealSense, collision filter on | — | 35.35 / 31.02 / 13.18 | — | — |
+| [ZeroGrasp, retrained, RealSense](parallel_jaw/zerograsp/) | CVPR 2025 | retrained | test seen / similar / novel AP (%), RealSense, collision filter on | 70.53 / 62.51 / 26.46 | 70.04 / 54.28 / 23.92 | — | **different setting**: Retrained on a training set built by the reproduction and evaluated with ground-truth instance masks (paper: SAM 2 masks) and the graspness channel as score (paper: graspness times quality). |
 
 ### Clutter removal in simulation
 
 [`clutter_removal/`](clutter_removal/) · [documentation](https://dr-scv.github.io/GraspPanda/reproductions/clutter_removal/)
 
-| Method | Venue | Weights | Headline metric | Reported | Measured |
-|---|---|---|---|---:|---:|
-| [EdgeGraspNet, 64 approach points](clutter_removal/edgegrasp/) | ICRA 2023 | released | Grasp success rate on packed scenes (%) | 92.0 | 92.0 |
-| [EdgeGraspNet, 32 approach points](clutter_removal/edgegrasp/) | ICRA 2023 | released | Grasp success rate on packed scenes (%) | 91.4 | 91.2 |
-| [EquiGIGA, released weights](clutter_removal/equigiga/) | arXiv 2025 | released | Grasp success rate on packed scenes (%) | 94.5 | 86.7 |
-| [EquiGIGA, retrained, packed](clutter_removal/equigiga/) | arXiv 2025 | retrained | Grasp success rate on packed scenes (%) | 94.5 | 94.0 |
-| [EquiGIGA, retrained, pile](clutter_removal/equigiga/) | arXiv 2025 | retrained | Grasp success rate on pile scenes (%) | 79.1 | 72.0 |
-| [EquiIGD, released weights](clutter_removal/equiigd/) | arXiv 2025 | released | Grasp success rate on pile scenes (%) | 79.5 | 75.0 |
-| [EquiIGD, retrained](clutter_removal/equiigd/) | arXiv 2025 | retrained | Grasp success rate on pile scenes (%) | 79.5 | 68.0 |
-| [GIGA](clutter_removal/giga/) | RSS 2021 | released | Grasp success rate on packed scenes (%) | 83.5 | 84.6 |
-| [GIGA, retrained](clutter_removal/giga-self/) | RSS 2021 | retrained | Grasp success rate on packed scenes (%) | 83.5 | 77.3 |
-| [GIGA-Aff](clutter_removal/giga-aff/) | RSS 2021 | released | Grasp success rate on packed scenes (%) | 77.2 | 77.8 |
-| [ICGNet](clutter_removal/icgnet/) | ICRA 2024 | released | Grasp success rate on packed scenes (%) | 97.7 | 98.4 |
-| [IGD, N=1](clutter_removal/igd/) | CoRL 2024 | released | Grasp success rate on packed scenes (%) | 92.9 | 94.9 |
-| [OrbitGrasp, single view](clutter_removal/orbitgrasp/) | CoRL 2024 | released | Grasp success rate on packed scenes (%) | 98.4 | 98.0 |
-| [TARGO-Net](clutter_removal/targo/) | IJCV 2026 | released | Target grasp success rate, average of the three occlusion ranges (%) | 81.68 | 81.41 |
-| [VGN, GIGA protocol](clutter_removal/vgn/) | CoRL 2020 | released | Grasp success rate on packed scenes (%) | 74.5 | 74.5 |
-| [VGN, VGN protocol](clutter_removal/vgn-pvgn/) | CoRL 2020 | released | Success rate on packed scenes (%) | 87.6 | 88.1 |
-| [VN-EdgeGraspNet, 64 approach points](clutter_removal/vn-edgegrasp/) | ICRA 2023 | released | Grasp success rate on packed scenes (%) | 92.3 | 90.7 |
-| [VN-EdgeGraspNet, 32 approach points](clutter_removal/vn-edgegrasp/) | ICRA 2023 | released | Grasp success rate on packed scenes (%) | 91.4 | 91.2 |
+| Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
+|---|---|---|---|---:|---:|---|---|
+| [EdgeGraspNet, 64 approach points](clutter_removal/edgegrasp/) | ICRA 2023 | released | Grasp success rate on packed scenes (%) | 92.0 | 92.0 | — | **different setting**: The released test script classifies at most 1500 edges and renders one random view per attempt (paper: 4000 edges, fixed viewpoint), and the released weights are of epoch 180 (paper: 150 epochs). |
+| [EdgeGraspNet, 32 approach points](clutter_removal/edgegrasp/) | ICRA 2023 | released | Grasp success rate on packed scenes (%) | 91.4 | 91.2 | — | **different setting**: The released test script classifies at most 1500 edges and renders one random view per attempt (paper: 2000 edges, fixed viewpoint), and the released weights are of epoch 180 (paper: 150 epochs). |
+| [EquiGIGA, released weights](clutter_removal/equigiga/) | arXiv 2025 | released | Grasp success rate on packed scenes (%) | 94.5 | 86.7 | −7.8 | like-for-like |
+| [EquiGIGA, retrained, packed](clutter_removal/equigiga/) | arXiv 2025 | retrained | Grasp success rate on packed scenes (%) | 94.5 | 94.0 | — | **retrained**: Weights trained by `run.sh` on data generated with the scripts of GIGA (paper: data of the authors' collection pipeline). |
+| [EquiGIGA, retrained, pile](clutter_removal/equigiga/) | arXiv 2025 | retrained | Grasp success rate on pile scenes (%) | 79.1 | 72.0 | — | **retrained**: Weights trained by `run.sh` on data generated with the scripts of GIGA (paper: data of the authors' collection pipeline). |
+| [EquiIGD, released weights](clutter_removal/equiigd/) | arXiv 2025 | released | Grasp success rate on pile scenes (%) | 79.5 | 75.0 | — | **different setting**: The only released EquiIGD weights are `full_equiigd_pile_dex_randview.pt`, evaluated here with the fixed side view of the validation command; that this file is the model of the reported row is not recorded. |
+| [EquiIGD, retrained](clutter_removal/equiigd/) | arXiv 2025 | retrained | Grasp success rate on pile scenes (%) | 79.5 | 68.0 | — | **retrained**: Weights trained by `run.sh` on data generated with the scripts of GIGA (paper: data of the authors' collection pipeline). |
+| [GIGA](clutter_removal/giga/) | RSS 2021 | released | Grasp success rate on packed scenes (%) | 83.5 | 84.6 | +1.1 | like-for-like |
+| [GIGA, retrained](clutter_removal/giga-self/) | RSS 2021 | retrained | Grasp success rate on packed scenes (%) | 83.5 | 77.3 | — | **retrained**: Weights trained by `run.sh` with `scripts/train_giga.py` on data generated with the scripts of the official implementation (paper: data set of the authors). |
+| [GIGA-Aff](clutter_removal/giga-aff/) | RSS 2021 | released | Grasp success rate on packed scenes (%) | 77.2 | 77.8 | +0.6 | like-for-like |
+| [ICGNet](clutter_removal/icgnet/) | ICRA 2024 | released | Grasp success rate on packed scenes (%) | 97.7 | 98.4 | +0.7 | like-for-like |
+| [IGD, N=1](clutter_removal/igd/) | CoRL 2024 | released | Grasp success rate on packed scenes (%) | 92.9 | 94.9 | +2.0 | like-for-like |
+| [OrbitGrasp, single view](clutter_removal/orbitgrasp/) | CoRL 2024 | released | Grasp success rate on packed scenes (%) | 98.4 | 98.0 | −0.4 | like-for-like |
+| [TARGO-Net](clutter_removal/targo/) | IJCV 2026 | released | Target grasp success rate, average of the three occlusion ranges (%) | 81.68 | 81.41 | −0.27 | like-for-like |
+| [VGN, GIGA protocol](clutter_removal/vgn/) | CoRL 2020 | released | Grasp success rate on packed scenes (%) | 74.5 | 74.5 | 0.0 | like-for-like |
+| [VGN, VGN protocol](clutter_removal/vgn-pvgn/) | CoRL 2020 | released | Success rate on packed scenes (%) | 87.6 | 88.1 | +0.5 | like-for-like |
+| [VN-EdgeGraspNet, 64 approach points](clutter_removal/vn-edgegrasp/) | ICRA 2023 | released | Grasp success rate on packed scenes (%) | 92.3 | 90.7 | — | **different setting**: The released test script classifies at most 1500 edges and renders one random view per attempt (paper: 4000 edges, fixed viewpoint). |
+| [VN-EdgeGraspNet, 32 approach points](clutter_removal/vn-edgegrasp/) | ICRA 2023 | released | Grasp success rate on packed scenes (%) | 91.4 | 91.2 | — | **different setting**: The released test script classifies at most 1500 edges and renders one random view per attempt (paper: 2000 edges, fixed viewpoint). |
 
 Shared data: [GIGA training data](clutter_removal/giga-data/).
 
@@ -149,83 +159,83 @@ Shared data: [GIGA training data](clutter_removal/giga-data/).
 
 [`grasp_generation/`](grasp_generation/) · [documentation](https://dr-scv.github.io/GraspPanda/reproductions/grasp_generation/)
 
-| Method | Venue | Weights | Headline metric | Reported | Measured |
-|---|---|---|---|---:|---:|
-| [6-DoF GraspNet, full point clouds](grasp_generation/6dof-graspnet/) | ICCV 2019 | released | Laptop, success rate (%) | 59.11 | 28.03 |
-| [6-DoF GraspNet, partial point clouds](grasp_generation/6dof-graspnet/) | ICCV 2019 | released | Laptop, success rate (%) | 17.18 | 28.10 |
-| [CGDF, DA2](grasp_generation/cgdf/) | IROS 2024 | released | — | — | unavailable |
-| [EquiGraspFlow, full point clouds](grasp_generation/equigraspflow/) | CoRL 2024 | released | Laptop, EMD | 0.3417 | 0.3422 |
-| [EquiGraspFlow, partial point clouds](grasp_generation/equigraspflow/) | CoRL 2024 | released | Laptop, EMD | 0.3032 | 0.3028 |
-| [GraspGen, Franka](grasp_generation/graspgen/) | ICRA 2026 | released | — | — | unavailable |
-| [GraspGen-X, zero-shot](grasp_generation/graspgen-x/) | CVPR 2026 | released | — | — | unavailable |
-| [GraspLDM, full point clouds](grasp_generation/graspldm/) | IEEE Access 2024 | released | test objects kept by the ground-truth filter, success rate, median over objects | 0.792 | 0.480 |
-| [NGDF, per-object models](grasp_generation/ngdf/) | ICRA 2023 | released | Bottle, grasp success | 0.88 | 0.88 |
-| [SE(3)-DiffusionFields, mugs](grasp_generation/se3dif/) | ICRA 2023 | released | ACRONYM mugs, success rate, median over mugs | 0.84 | 0.93 |
+| Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
+|---|---|---|---|---:|---:|---|---|
+| [6-DoF GraspNet, full point clouds](grasp_generation/6dof-graspnet/) | ICCV 2019 | released | Laptop, success rate (%) | 59.11 | 28.03 | — | **different setting**: The reported value is from the EquiGraspFlow paper, for a PyTorch port retrained on four categories with a VAE sampler; the measured value uses the released GAN checkpoint trained on all ACRONYM categories, in Isaac Gym without the shaking step. |
+| [6-DoF GraspNet, partial point clouds](grasp_generation/6dof-graspnet/) | ICCV 2019 | released | Laptop, success rate (%) | 17.18 | 28.10 | — | **different setting**: The reported value is from the EquiGraspFlow paper, for a PyTorch port retrained on four categories with a VAE sampler; the measured value uses the released GAN checkpoint in Isaac Gym without the shaking step, with 100 grasps per input (reported: 25). |
+| [CGDF, DA2](grasp_generation/cgdf/) | IROS 2024 | released | — | — | unavailable | — | — |
+| [EquiGraspFlow, full point clouds](grasp_generation/equigraspflow/) | CoRL 2024 | released | Laptop, EMD | 0.3417 | 0.3422 | +0.0005 | like-for-like |
+| [EquiGraspFlow, partial point clouds](grasp_generation/equigraspflow/) | CoRL 2024 | released | Laptop, EMD | 0.3032 | 0.3028 | −0.0004 | like-for-like |
+| [GraspGen, Franka](grasp_generation/graspgen/) | ICRA 2026 | released | — | — | unavailable | — | — |
+| [GraspGen-X, zero-shot](grasp_generation/graspgen-x/) | CVPR 2026 | released | — | — | unavailable | — | — |
+| [GraspLDM, full point clouds](grasp_generation/graspldm/) | IEEE Access 2024 | released | test objects kept by the ground-truth filter, success rate, median over objects | 0.792 | 0.480 | — | **different setting**: 230 test objects of 21 categories (paper: 400 objects of 63 categories), the success test of SE(3)-DiffusionFields in place of the test of the paper, and a recomputed ground-truth filter. |
+| [NGDF, per-object models](grasp_generation/ngdf/) | ICRA 2023 | released | Bottle, grasp success | 0.88 | 0.88 | — | **different setting**: Learning rate 1e-3, the default of the released `evaluate.py` and `perobj.sh` (paper: 1e-4). |
+| [SE(3)-DiffusionFields, mugs](grasp_generation/se3dif/) | ICRA 2023 | released | ACRONYM mugs, success rate, median over mugs | 0.84 | 0.93 | — | **different setting**: All 101 ACRONYM mug grasp files (paper: 90 mugs) with meshes rebuilt from ShapeNetSem; the reported medians are read from a figure. |
 
 ### Suction grasping
 
 [`suction/`](suction/) · [documentation](https://dr-scv.github.io/GraspPanda/reproductions/suction/)
 
-| Method | Venue | Weights | Headline metric | Reported | Measured |
-|---|---|---|---|---:|---:|
-| [Diffusion-Suction](suction/diffusion-suction/) | IROS 2025 | retrained | test seen, top-50 AP (%) | 31.90 | 37.49 |
-| [Normal-STD](suction/normal-std/) | RA-L 2021 | none | test seen, top-50 AP (%) | 10.10 | 10.10 |
-| [SuctionNet-1Billion baseline, DeepLabV3+, RGB-D](suction/suctionnet-baseline/) | RA-L 2021 | released | test seen, top-50 AP (%) | 28.31 | 28.25 |
-| [SuctionNet-1Billion baseline, DeepLabV3+, depth](suction/suctionnet-baseline/) | RA-L 2021 | released | test seen, top-50 AP (%) | 22.89 | 22.96 |
-| [SuctionNet-1Billion baseline, FCN, RGB-D](suction/suctionnet-baseline/) | RA-L 2021 | released | test seen, top-50 AP (%) | 28.31 | 28.26 |
-| [UISN, UOIS-Net masks](suction/uisn/) | RA-L 2024 | released | test seen, top-50 AP (%) | 37.98 | 37.03 |
+| Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
+|---|---|---|---|---:|---:|---|---|
+| [Diffusion-Suction](suction/diffusion-suction/) | IROS 2025 | retrained | test seen / similar / novel, top-50 AP (%) | 31.90 / 31.59 / 10.00 | 37.49 / 39.95 / 11.07 | — | **different setting**: Retrained through a data converter written for the reproduction, with objectness in place of the visibility label and batch size 4 (`train.py`: 8); every view is cropped with the ground-truth segmentation. |
+| [Normal-STD](suction/normal-std/) | RA-L 2021 | none | test seen / similar / novel, top-50 AP (%) | 10.10 / 19.23 / 3.50 | 10.10 / 19.23 / 3.50 | 0.00 / 0.00 / 0.00 | like-for-like |
+| [SuctionNet-1Billion baseline, DeepLabV3+, RGB-D](suction/suctionnet-baseline/) | RA-L 2021 | released | test seen / similar / novel, top-50 AP (%) | 28.31 / 26.64 / 8.23 | 28.25 / 25.90 / 7.79 | −0.06 / −0.74 / −0.44 | like-for-like |
+| [SuctionNet-1Billion baseline, DeepLabV3+, depth](suction/suctionnet-baseline/) | RA-L 2021 | released | test seen / similar / novel, top-50 AP (%) | 22.89 / 28.83 / 7.31 | 22.96 / 28.91 / 7.35 | +0.07 / +0.08 / +0.04 | like-for-like |
+| [SuctionNet-1Billion baseline, FCN, RGB-D](suction/suctionnet-baseline/) | RA-L 2021 | released | test seen / similar / novel, top-50 AP (%) | 28.31 / 26.15 / 7.79 | 28.26 / 25.99 / 7.95 | −0.05 / −0.16 / +0.16 | like-for-like |
+| [UISN, UOIS-Net masks](suction/uisn/) | RA-L 2024 | released | test seen / similar / novel, top-50 AP (%) | 37.98 / 37.83 / 9.47 | 37.03 / 35.32 / 8.98 | −0.95 / −2.51 / −0.49 | like-for-like |
 
 ### Dexterous grasping
 
 [`dexterous/`](dexterous/) · [documentation](https://dr-scv.github.io/GraspPanda/reproductions/dexterous/)
 
-| Method | Venue | Weights | Headline metric | Reported | Measured |
-|---|---|---|---|---:|---:|
-| [DexGraspNet 2.0, GraspNet-1Billion objects](dexterous/dexgraspnet2/) | CoRL 2024 | released | GraspNet-1Billion objects, Dense, success rate (%) | 90.6 | 87.7 |
-| [DexGraspNet 2.0, ShapeNet objects](dexterous/dexgraspnet2/) | CoRL 2024 | released | — | — | unavailable |
-| [DGS-Net](dexterous/dgs-net/) | T-ASE 2026 | released | — | — | unavailable |
-| [T(R,O) Grasp++, eight-hand weights](dexterous/tro-grasp/) | CoRL 2026 | released | mean of the eight hands, success rate (%) | 87.96 | 85.83 |
+| Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
+|---|---|---|---|---:|---:|---|---|
+| [DexGraspNet 2.0, GraspNet-1Billion objects](dexterous/dexgraspnet2/) | CoRL 2024 | released | GraspNet-1Billion objects, Dense, success rate (%) | 90.6 | 87.7 | −2.9 | like-for-like |
+| [DexGraspNet 2.0, ShapeNet objects](dexterous/dexgraspnet2/) | CoRL 2024 | released | — | — | unavailable | — | — |
+| [DGS-Net](dexterous/dgs-net/) | T-ASE 2026 | released | — | — | unavailable | — | — |
+| [T(R,O) Grasp++, eight-hand weights](dexterous/tro-grasp/) | CoRL 2026 | released | mean of the eight hands, success rate (%) | 87.96 | 85.83 | — | **different setting**: The Ability hand is evaluated on the 4,000 released scenes (paper: 20,000 scenes per hand), and 740 scenes whose mesh simplification fails are excluded. |
 
 ### Planar and language-conditioned grasping
 
 [`planar_language/`](planar_language/) · [documentation](https://dr-scv.github.io/GraspPanda/reproductions/planar_language/)
 
-| Method | Venue | Weights | Headline metric | Reported | Measured |
-|---|---|---|---|---:|---:|
-| [CROG, released weights](planar_language/crog/) | CoRL 2023 | released | OCID-VLG test, J@1 (%) | 77.2 | 81.69 |
-| [CROG, retrained](planar_language/crog/) | CoRL 2023 | retrained | OCID-VLG test, J@1 (%) | 77.2 | 86.43 |
-| [Det-Seg-Refine, Det-Seg variant](planar_language/det-seg-refine/) | ICRA 2021 | released | OCID-Grasp, grasp accuracy (%) | 89.02 | 88.98 |
-| [GR-ConvNet, Cornell](planar_language/grconvnet/) | IROS 2020 | released | Cornell, image-wise split, grasp accuracy (%), 32-channel checkpoint | 97.7 | 86.52 |
-| [GR-ConvNet, Jacquard](planar_language/grconvnet/) | IROS 2020 | released | — | — | unavailable |
-| [GraspMamba, released weights](planar_language/graspmamba/) | IROS 2025 | none | — | — | unavailable |
-| [GraspMamba, retrained](planar_language/graspmamba/) | IROS 2025 | retrained | H, arithmetic mean of seen and unseen | 0.59 | 0.5061 |
-| [GraspMolmo](planar_language/graspmolmo/) | CoRL 2025 | released | PRISM-Test, top-1 accuracy (%) | 62.5 | 63.54 |
-| [GraspSAM-t, released weights](planar_language/graspsam/) | ICRA 2025 | none | — | — | unavailable |
-| [GraspSAM-t, retrained](planar_language/graspsam/) | ICRA 2025 | retrained | H, harmonic mean of Base and New | 0.82 | 0.786 |
-| [LGD](planar_language/lgd/) | CVPR 2024 | released | H, harmonic mean of seen and unseen | 0.45 | 0.3439 |
-| [LGrasp6D](planar_language/lgrasp6d/) | ECCV 2024 | none | — | — | unavailable |
-| [MapleGrasp](planar_language/maplegrasp/) | WACV 2026 | none | — | — | unavailable |
-| [SSG + CLIP](planar_language/ssg/) | ICRA 2023 | none | — | — | unavailable |
-| [VCoT-Grasp, LM head, pretrained token](planar_language/vcot-grasp/) | IROS 2026 | released | Avg., harmonic mean of seen and unseen (%) | 69.16 | 69.59 |
-| [VCoT-Grasp, MLP head](planar_language/vcot-grasp/) | IROS 2026 | released | Avg., harmonic mean of seen and unseen (%) | 61.03 | 61.15 |
-| [VCoT-Grasp, diffusion head](planar_language/vcot-grasp/) | IROS 2026 | released | Avg., harmonic mean of seen and unseen (%) | 48.07 | 47.69 |
-| [VCoT-Grasp, LM head, new token](planar_language/vcot-grasp/) | IROS 2026 | none | — | — | unavailable |
+| Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
+|---|---|---|---|---:|---:|---|---|
+| [CROG, released weights](planar_language/crog/) | CoRL 2023 | released | OCID-VLG test, J@1 (%) | 77.2 | 81.69 | — | **different setting**: The checkpoint is linked from an issue of the repository, which states that it may differ from the checkpoint of the paper; expressions are truncated at 17 tokens (paper: 20). |
+| [CROG, retrained](planar_language/crog/) | CoRL 2023 | retrained | OCID-VLG test, J@1 (%) | 77.2 | 86.43 | — | **retrained**: Weights trained by `run.sh` with the released config (expressions truncated at 17 tokens; paper: 20), the batch of 24 as micro-batches of 8 with gradient accumulation. |
+| [Det-Seg-Refine, Det-Seg variant](planar_language/det-seg-refine/) | ICRA 2021 | released | OCID-Grasp, grasp accuracy (%) | 89.02 | 88.98 | — | **different setting**: Evaluated on test fold 0, the fold in the dataset archive (paper: mean of 5-fold cross-validation). |
+| [GR-ConvNet, Cornell](planar_language/grconvnet/) | IROS 2020 | released | Cornell, image-wise split, grasp accuracy (%), 32-channel checkpoint | 97.7 | 86.52 | — | **different setting**: Each checkpoint is evaluated once on one split of 89 images (paper: image-wise accuracy cross-validated over three seeds). |
+| [GR-ConvNet, Jacquard](planar_language/grconvnet/) | IROS 2020 | released | — | — | unavailable | — | — |
+| [GraspMamba, released weights](planar_language/graspmamba/) | IROS 2025 | none | — | — | unavailable | — | — |
+| [GraspMamba, retrained](planar_language/graspmamba/) | IROS 2025 | retrained | H, arithmetic mean of seen and unseen | 0.59 | 0.5061 | — | **different setting**: Retrained and evaluated on the public Grasp-Anything release, which holds 9137 of the 15089 seen and 4198 of the 8009 unseen instances, with learning rate 1e-4 (paper: 1e-3). |
+| [GraspMolmo](planar_language/graspmolmo/) | CoRL 2025 | released | PRISM-Test, top-1 accuracy (%) | 62.5 | 63.54 | — | **different setting**: The repository has no PRISM-Test evaluation script; the scoring script is written for the reproduction from the rule that the authors state in an issue. |
+| [GraspSAM-t, released weights](planar_language/graspsam/) | ICRA 2025 | none | — | — | unavailable | — | — |
+| [GraspSAM-t, retrained](planar_language/graspsam/) | ICRA 2025 | retrained | H, harmonic mean of Base and New | 0.82 | 0.786 | — | **different setting**: Retrained for 50 epochs on the instances of the public Grasp-Anything release, a subset of the split files; Base is measured on training samples. |
+| [LGD](planar_language/lgd/) | CVPR 2024 | released | H, harmonic mean of seen and unseen | 0.45 | 0.3439 | — | **different setting**: Evaluated on the public Grasp-Anything++ release; the README of the repository states that the paper used a larger dataset. |
+| [LGrasp6D](planar_language/lgrasp6d/) | ECCV 2024 | none | — | — | unavailable | — | — |
+| [MapleGrasp](planar_language/maplegrasp/) | WACV 2026 | none | — | — | unavailable | — | — |
+| [SSG + CLIP](planar_language/ssg/) | ICRA 2023 | none | — | — | unavailable | — | — |
+| [VCoT-Grasp, LM head, pretrained token](planar_language/vcot-grasp/) | IROS 2026 | released | Avg., harmonic mean of seen and unseen (%) | 69.16 | 69.59 | +0.43 | like-for-like |
+| [VCoT-Grasp, MLP head](planar_language/vcot-grasp/) | IROS 2026 | released | Avg., harmonic mean of seen and unseen (%) | 61.03 | 61.15 | +0.12 | like-for-like |
+| [VCoT-Grasp, diffusion head](planar_language/vcot-grasp/) | IROS 2026 | released | Avg., harmonic mean of seen and unseen (%) | 48.07 | 47.69 | −0.38 | like-for-like |
+| [VCoT-Grasp, LM head, new token](planar_language/vcot-grasp/) | IROS 2026 | none | — | — | unavailable | — | — |
 
 ### Depth restoration for transparent objects
 
 [`depth_restoration/`](depth_restoration/) · [documentation](https://dr-scv.github.io/GraspPanda/reproductions/depth_restoration/)
 
-| Method | Venue | Weights | Headline metric | Reported | Measured |
-|---|---|---|---|---:|---:|
-| [CDM-D435](depth_restoration/cdm/) | ICLR 2026 | released | — | — | unavailable |
-| [CDM-L515](depth_restoration/cdm/) | ICLR 2026 | released | — | — | unavailable |
-| [ClearGrasp](depth_restoration/cleargrasp/) | ICRA 2020 | released | real-known, RMSE (m) | 0.039 | 0.039 |
-| [D3RoMa, Left+Right+Raw, HISS](depth_restoration/d3roma/) | CoRL 2024 | released | HISS, RMSE (m) | 0.0378 | 0.0831 |
-| [D3RoMa, RGB+Raw, HISS](depth_restoration/d3roma/) | CoRL 2024 | released | HISS, RMSE (m) | 0.0378 | 0.0909 |
-| [D3RoMa, RGB+Raw, STD](depth_restoration/d3roma/) | CoRL 2024 | released | STD-CatKnown, RMSE (m) | 0.0109 | 0.0170 |
-| [DFNet, paper checkpoint](depth_restoration/dfnet/) | RA-L 2022 | released | TransCG test, RMSE (m) | 0.018 | 0.018 |
-| [DFNet, 2022-10-14 checkpoint](depth_restoration/dfnet/) | RA-L 2022 | released | TransCG test, RMSE (m) | 0.018 | 0.018 |
-| [SwinDRNet](depth_restoration/swindrnet/) | ECCV 2022 | released | STD-CatKnown, RMSE (m) | 0.015 | 0.015 |
+| Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
+|---|---|---|---|---:|---:|---|---|
+| [CDM-D435](depth_restoration/cdm/) | ICLR 2026 | released | — | — | unavailable | — | — |
+| [CDM-L515](depth_restoration/cdm/) | ICLR 2026 | released | — | — | unavailable | — | — |
+| [ClearGrasp](depth_restoration/cleargrasp/) | ICRA 2020 | released | real-known, RMSE (m) | 0.039 | 0.039 | 0.000 | like-for-like |
+| [D3RoMa, Left+Right+Raw, HISS](depth_restoration/d3roma/) | CoRL 2024 | released | HISS, RMSE (m) | 0.0378 | 0.0831 | — | **different setting**: Released weights trained on mixed datasets, evaluated with the configuration shipped with them: 10 sampling steps without alignment (per-benchmark configuration: 128 steps with alignment), on 195 frames of the released test set (paper: 300 images). |
+| [D3RoMa, RGB+Raw, HISS](depth_restoration/d3roma/) | CoRL 2024 | released | HISS, RMSE (m) | 0.0378 | 0.0909 | — | **different setting**: Released weights trained on mixed datasets, evaluated with the configuration shipped with them: 10 sampling steps without alignment (per-benchmark configuration: 128 steps with alignment), on 195 frames of the released test set (paper: 300 images). |
+| [D3RoMa, RGB+Raw, STD](depth_restoration/d3roma/) | CoRL 2024 | released | STD-CatKnown, RMSE (m) | 0.0109 | 0.0170 | — | **different setting**: The reported model is trained on DREDS and its weights are not released; measured with the mixed-dataset weights, 10 sampling steps and no alignment. |
+| [DFNet, paper checkpoint](depth_restoration/dfnet/) | RA-L 2022 | released | TransCG test, RMSE (m) | 0.018 | 0.018 | 0.000 | like-for-like |
+| [DFNet, 2022-10-14 checkpoint](depth_restoration/dfnet/) | RA-L 2022 | released | TransCG test, RMSE (m) | 0.018 | 0.018 | 0.000 | like-for-like |
+| [SwinDRNet](depth_restoration/swindrnet/) | ECCV 2022 | released | STD-CatKnown, RMSE (m) | 0.015 | 0.015 | 0.000 | like-for-like |
 
 ## Adding a method
 

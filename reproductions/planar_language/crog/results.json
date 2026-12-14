@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "crog",
   "family": "planar_language",
   "method": "CROG",
@@ -30,6 +30,10 @@
         "higher_is_better": true,
         "reported": 77.2,
         "measured": 81.69
+      },
+      "comparison": {
+        "class": "different_setting",
+        "reason": "The checkpoint is linked from an issue of the repository, which states that it may differ from the checkpoint of the paper; expressions are truncated at 17 tokens (paper: 20)."
       },
       "results": [
         {
@@ -113,6 +117,10 @@
         "higher_is_better": true,
         "reported": 77.2,
         "measured": 86.43
+      },
+      "comparison": {
+        "class": "retrained",
+        "reason": "Weights trained by `run.sh` with the released config (expressions truncated at 17 tokens; paper: 20), the batch of 24 as micro-batches of 8 with gradient accumulation."
       },
       "results": [
         {

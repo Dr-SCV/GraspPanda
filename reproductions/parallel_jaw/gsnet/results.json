@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "gsnet",
   "family": "parallel_jaw",
   "method": "GSNet",
@@ -30,6 +30,10 @@
         "higher_is_better": true,
         "reported": 65.7,
         "measured": 68.05
+      },
+      "comparison": {
+        "class": "retrained",
+        "reason": "Weights trained by `run.sh` with graspnet/graspness_unofficial, a fork of rhett-chen/graspness_implementation."
       },
       "results": [
         {"setting": "test seen, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 65.70, "measured": 68.05},

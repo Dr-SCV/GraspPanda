@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "dexgraspnet2-gripper",
   "family": "parallel_jaw",
   "method": "DexGraspNet 2.0 (parallel gripper)",
@@ -30,6 +30,10 @@
         "higher_is_better": true,
         "reported": 77.4,
         "measured": 77.36
+      },
+      "comparison": {
+        "class": "like_for_like",
+        "reason": "Released weights and configuration with `eval_gripper.py`, rendered depth as in the reported row."
       },
       "results": [
         {"setting": "test seen", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 77.4, "measured": 77.36},

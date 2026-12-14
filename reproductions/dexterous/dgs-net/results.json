@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "dgs-net",
   "family": "dexterous",
   "method": "DGS-Net",
@@ -26,6 +26,7 @@
       "measured_on": null,
       "reported_source": "Table IV of the paper (arXiv v2)",
       "headline": null,
+      "comparison": null,
       "results": [
         {"setting": "10 objects per scene", "metric": "SR", "unit": "%", "higher_is_better": true, "reported": 79.80, "measured": null},
         {"setting": "10 objects per scene", "metric": "CR", "unit": "%", "higher_is_better": true, "reported": 87.24, "measured": null}

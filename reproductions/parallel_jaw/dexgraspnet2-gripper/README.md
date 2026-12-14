@@ -19,6 +19,8 @@ is in [`dexterous/dexgraspnet2`](../../dexterous/dexgraspnet2).
 | test similar | AP (%) | 72.5 | 72.49 |
 | test novel | AP (%) | 39.1 | 39.05 |
 
+Comparison with the reported values: **like-for-like**. Released weights and configuration with `eval_gripper.py`, rendered depth as in the reported row.
+
 <!-- results:end -->
 
 Reported values: Table 2 of the paper, row `Ours (render) #*`, RealSense.

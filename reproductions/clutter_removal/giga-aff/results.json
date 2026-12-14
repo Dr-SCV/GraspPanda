@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "giga-aff",
   "family": "clutter_removal",
   "method": "GIGA-Aff",
@@ -30,6 +30,10 @@
         "higher_is_better": true,
         "reported": 77.2,
         "measured": 77.8
+      },
+      "comparison": {
+        "class": "like_for_like",
+        "reason": "Released weights with the evaluation command of the README, one process per scene type and seed."
       },
       "results": [
         {

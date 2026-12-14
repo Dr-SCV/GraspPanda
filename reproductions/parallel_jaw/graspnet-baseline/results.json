@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "graspnet-baseline",
   "family": "parallel_jaw",
   "method": "GraspNet-baseline",
@@ -30,6 +30,10 @@
         "higher_is_better": true,
         "reported": 47.47,
         "measured": 47.84
+      },
+      "comparison": {
+        "class": "like_for_like",
+        "reason": "Released weights with `test.py` and collision threshold 0.01, the setting of the README row of the reported values."
       },
       "results": [
         {"setting": "test seen, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 47.47, "measured": 47.84},

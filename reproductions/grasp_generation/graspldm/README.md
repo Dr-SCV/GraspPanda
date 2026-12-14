@@ -18,6 +18,8 @@ and measures grasp success with the Isaac Gym evaluator of [SE(3)-DiffusionField
 | 230 test objects | Success rate, median over objects | — | 0.265 |
 | test objects kept by the ground-truth filter | Success rate, median over objects | 0.792 | 0.480 |
 
+Comparison with the reported values: **different setting**. 230 test objects of 21 categories (paper: 400 objects of 63 categories), the success test of SE(3)-DiffusionFields in place of the test of the paper, and a recomputed ground-truth filter.
+
 <!-- results:end -->
 
 Reported values: Table 1 of the paper (63 categories, DDPM). The paper reports the median of the

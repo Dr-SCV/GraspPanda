@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "equiigd",
   "family": "clutter_removal",
   "method": "EquiIGD",
@@ -30,6 +30,10 @@
         "higher_is_better": true,
         "reported": 79.5,
         "measured": 75.0
+      },
+      "comparison": {
+        "class": "different_setting",
+        "reason": "The only released EquiIGD weights are `full_equiigd_pile_dex_randview.pt`, evaluated here with the fixed side view of the validation command; that this file is the model of the reported row is not recorded."
       },
       "results": [
         {
@@ -81,6 +85,10 @@
         "higher_is_better": true,
         "reported": 79.5,
         "measured": 68.0
+      },
+      "comparison": {
+        "class": "retrained",
+        "reason": "Weights trained by `run.sh` on data generated with the scripts of GIGA (paper: data of the authors' collection pipeline)."
       },
       "results": [
         {

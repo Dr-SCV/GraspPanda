@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "economicgrasp",
   "family": "parallel_jaw",
   "method": "EconomicGrasp",
@@ -31,6 +31,10 @@
         "reported": 68.21,
         "measured": 69.23
       },
+      "comparison": {
+        "class": "like_for_like",
+        "reason": "Released weights with the test command of the README, which leaves the collision filter off; the README and the paper do not state the filter setting of the reported values."
+      },
       "results": [
         {"setting": "test seen, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 68.21, "measured": 69.23},
         {"setting": "test seen, collision filter off", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 80.46},
@@ -55,6 +59,7 @@
     "Evaluation with the GraspPanda evaluator. `code.patch` adds `EG_SKIP_EVAL`, which skips the graspnetAPI evaluation at the end of `test.py`. The evaluator returns the same result as graspnetAPI on 1,592 recorded frames (`tests/integration/test_eval_parity.py`)."
   ],
   "notes": [
+    "The README of the official implementation and the paper do not state the collision-filter setting of the reported values. They are listed under collision filter off: the test command of the README runs `test.py` without `--collision_thresh`, whose default 0 leaves the collision filter off, as in `configs/economicgrasp/metafile.yaml`.",
     "License: MIT. `libs/pointnet2` of the repository contains the cylinder-query operator of GraspNet-baseline (`_ext_src/src/cylinder_query_gpu.cu`), whose license permits non-commercial research use only.",
     "`EG_SKIP_EVAL= bash run.sh infer seen` also runs the graspnetAPI evaluation of `test.py` (about 1.4 h on the CPU). With the graspnetAPI fork of the environment, the evaluation prints AP, AP0.8 and AP0.4, saves `out/dump/ap_realsense_seen.npy` and exits with an `IndexError` at line 113 of `test.py`."
   ]

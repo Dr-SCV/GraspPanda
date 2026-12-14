@@ -28,6 +28,8 @@ RealSense weights on the RealSense test split of GraspNet-1Billion, with the col
 | test novel, collision filter on | AP0.8 (%) | 20.84 | 21.23 |
 | test novel, collision filter on | AP0.4 (%) | 8.30 | 8.66 |
 
+Comparison with the reported values: **like-for-like**. Released weights with `test.py` and collision threshold 0.01, the setting of the README row of the reported values.
+
 <!-- results:end -->
 
 Reported values: row "In repo" of the RealSense table in the README of the official

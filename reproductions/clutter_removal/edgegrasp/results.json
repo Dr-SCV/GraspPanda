@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "edgegrasp",
   "family": "clutter_removal",
   "method": "EdgeGraspNet",
@@ -30,6 +30,10 @@
         "higher_is_better": true,
         "reported": 92.0,
         "measured": 92.0
+      },
+      "comparison": {
+        "class": "different_setting",
+        "reason": "The released test script classifies at most 1500 edges and renders one random view per attempt (paper: 4000 edges, fixed viewpoint), and the released weights are of epoch 180 (paper: 150 epochs)."
       },
       "results": [
         {
@@ -81,6 +85,10 @@
         "higher_is_better": true,
         "reported": 91.4,
         "measured": 91.2
+      },
+      "comparison": {
+        "class": "different_setting",
+        "reason": "The released test script classifies at most 1500 edges and renders one random view per attempt (paper: 2000 edges, fixed viewpoint), and the released weights are of epoch 180 (paper: 150 epochs)."
       },
       "results": [
         {

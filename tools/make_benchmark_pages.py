@@ -10,18 +10,27 @@ camera) and on GraspClutter6D:
   GraspNet-1Billion (``tools/make_reproduction_pages.py``): one row per entry and setting group
   (:func:`entry_lines`).
 
-Each table has a leaderboard (:func:`leaderboard`): one row per method; rows whose setting
-differs from the default follow, unranked. The page shows one table at a time, chosen by
-three tabs, and ranks its leaderboard by the split chosen in a segmented control. A second
-control switches the values between measured AP and measured minus reported AP. A fold under
-the leaderboard holds every row of the table, the methods in the order of the leaderboard and
-the library rows first within a method. ``tools/make_leaderboard_figure.py`` draws the
-RealSense leaderboard for the README and the home page.
+Each table has one leaderboard per collision-filter setting (:data:`FILTERS`,
+:func:`ranked`): a rank is assigned among rows with the same setting only. A method has at
+most one row per setting (:func:`choose_ranked`): released weights before retrained ones, the
+official code before GraspPanda. Methods without a ranked row follow, unranked
+(:func:`unranked`): rows whose setting differs from the default, and official rows whose
+``comparison`` in ``results.json`` is ``different_setting``. Every row names its
+implementation, its weights and its collision-filter setting (:func:`tags`).
+
+The page shows one table at a time, chosen by three tabs, and one collision-filter setting,
+chosen in a segmented control. It ranks the leaderboard by the split chosen in a second
+control. A third control switches the values between measured AP and measured minus reported
+AP, which is shown for like-for-like rows only (:func:`compared`). A list under the
+leaderboard states these rules. A fold holds every row of the table, the methods in the order
+of the leaderboard and the library rows first within a method.
+``tools/make_leaderboard_figure.py`` draws the RealSense leaderboards for the README and the
+home page.
 
 The page is raw HTML with two renderings of each leaderboard:
 
-* static lists, one per table, switched by the radio inputs of the controls through
-  ``:has()`` in ``docs/stylesheets/lb.css``. They rank by the chosen split with CSS ``order``
+* static lists, one per table and collision-filter setting, switched by the radio inputs of
+  the controls through ``:has()`` in ``docs/stylesheets/lb.css``. They rank by the chosen split with CSS ``order``
   and show the differences in the second state. A reader without JavaScript gets these.
 * a JSON copy of the same rows (``script.lb-data``), from which ``docs/javascripts/lb.js``
   builds one animated list keyed by method.
@@ -38,6 +47,7 @@ built site, relative to ``benchmarks/graspnet1b/`` (:func:`url`).
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import functools
 import html
 import importlib.util
@@ -75,6 +85,7 @@ RESULT_HEADERS = [
     "Collision filter",
     "Reported",
     "Measured",
+    "Comparison",
     "Source",
 ]
 #: Table → the headers of the values of its leaderboard.
@@ -85,11 +96,29 @@ LABELS = {
 }
 #: Mark of a leaderboard row whose input or protocol differs from the default.
 SETTING_MARK = "‡"
-NOT_RANKED = "The setting of each row differs from the default."
+NOT_RANKED = "The setting of each row differs from the default. The row states it."
 LIBRARY, OFFICIAL = "GraspPanda", "official"
 NOT_STATED = "not stated"
+#: Reason of a library row with reported values and without a comparison class.
+NOT_COMPARED = (
+    "Not compared: the reproduction of this method with the official code classes the "
+    "reported values as a different setting."
+)
 WEIGHTS = {"author-ckpt": "released", "reproduced": "retrained"}
 FILTER = {False: "off", True: "on", None: NOT_STATED}
+#: Collision-filter settings with a ranking of their own, in page order. The first is the
+#: setting of the page as it loads and of the pictures of the README and the home page.
+FILTERS = ("off", "on")
+#: Comparison classes of ``results.json`` (``tools/make_reproduction_pages.py``). A library
+#: row with a reported value has the first with released weights, the second with retrained.
+LIKE_FOR_LIKE, RETRAINED, DIFFERENT = "like_for_like", "retrained", "different_setting"
+#: Implementation and weights of a row → their words on a leaderboard row.
+IMPLEMENTATION_TAGS = {LIBRARY: "GraspPanda", OFFICIAL: "official code"}
+WEIGHT_TAGS = {
+    "released": "released weights",
+    "retrained": "retrained weights",
+    "none": "no weights",
+}
 #: ``evaluator`` of an entry → the Setting that names it. The evaluator of GraspPanda is the
 #: default and is not named.
 EVALUATORS = {
@@ -149,6 +178,13 @@ class Line:
         measured: Measured values, as ``reported``.
         status: ``measured``, ``pending`` or ``unavailable``.
         source: ``(label, URL)`` of the record, metafile or ``results.json``.
+        comparison: How the measured values relate to the reported ones: ``like_for_like``,
+            ``retrained`` or ``different_setting``; ``""`` without a comparison. An official
+            row has the class of its entry, a library row with a reported value
+            ``like_for_like`` with released and ``retrained`` with retrained weights
+            (:func:`_consistent` gives the exception).
+        reason: The reason of the comparison of an official row, one sentence; for a library
+            row without a class by :func:`_consistent`, :data:`NOT_COMPARED`.
     """
 
     table: str
@@ -167,6 +203,8 @@ class Line:
     measured: tuple[str, ...]
     status: str
     source: tuple[str, str]
+    comparison: str = ""
+    reason: str = ""
 
     @property
     def triple(self) -> bool:
@@ -233,6 +271,9 @@ def model_lines(meta: Metafile, model: ModelEntry, table: str) -> list[Line]:
 
     def line(result: Result, paired: Result | None) -> Line:
         measured = result.provenance in WEIGHTS
+        comparison = ""
+        if measured and paired is not None:
+            comparison = LIKE_FOR_LIKE if result.provenance == "author-ckpt" else RETRAINED
         return Line(
             table=table,
             name=meta.method,
@@ -252,6 +293,7 @@ def model_lines(meta: Metafile, model: ModelEntry, table: str) -> list[Line]:
             source=("record", f"{github}/{result.record}")
             if measured
             else ("metafile", f"{github}/metafile.yaml"),
+            comparison=comparison,
         )
 
     found: list[Line] = []
@@ -396,7 +438,8 @@ def entry_lines(method: Any, entry: dict[str, Any]) -> list[Line]:
     benchmark. Without either, the qualifier of the rows names the filter (``NMS only``), and
     rows without qualifier have ``not stated``. The Setting holds the other parts of the
     benchmark, the settings of the rows that are not the split or the collision filter, the
-    metric if it is not AP, and the evaluator if it is not the evaluator of GraspPanda."""
+    metric if it is not AP, and the evaluator if it is not the evaluator of GraspPanda. Every
+    row has the ``comparison`` of the entry."""
     helpers = pages()
     table, switch, other = benchmark_of(entry)
     if not table:
@@ -408,6 +451,7 @@ def entry_lines(method: Any, entry: dict[str, Any]) -> list[Line]:
         raise SystemExit(f"{entry['name']}: add a text for {entry['evaluator']!r} to EVALUATORS")
     evaluator = EVALUATORS[entry["evaluator"]]
     name = ", ".join(part for part in parts(entry["name"]) if not CAMERA.fullmatch(part))
+    comparison = entry.get("comparison") or {}
     base = helpers._base(method.name)
     if not re.match(re.escape(base) + r"(?![A-Za-z0-9])", name):
         name = f"{base} · {name}"
@@ -445,6 +489,8 @@ def entry_lines(method: Any, entry: dict[str, Any]) -> list[Line]:
                 measured=tuple(measured),
                 status=entry["status"],
                 source=("results.json", f"{helpers.GITHUB}/blob/main/{method.where}/results.json"),
+                comparison=comparison.get("class", ""),
+                reason=comparison.get("reason", ""),
             )
         )
     return found
@@ -475,10 +521,32 @@ def official_lines() -> list[Line]:
     ]
 
 
+def _consistent(library: list[Line], official: list[Line]) -> list[Line]:
+    """The library rows, without a comparison class for a method whose reproduction with the
+    official code is classed as a different setting in the same table and has no
+    like-for-like entry there: the reported values of a method are not like-for-like on one
+    page and a different setting on another. Such a library row keeps its reported values in
+    All results, with :data:`NOT_COMPARED` as its reason, and shows none on a leaderboard."""
+    classes: dict[tuple[str, str], set[str]] = {}
+    for line in official:
+        if line.comparison:
+            classes.setdefault((line.table, line.name), set()).add(line.comparison)
+    different = {
+        key for key, found in classes.items() if DIFFERENT in found and LIKE_FOR_LIKE not in found
+    }
+    return [
+        dataclasses.replace(line, comparison="", reason=NOT_COMPARED)
+        if line.comparison and (line.table, line.name) in different
+        else line
+        for line in library
+    ]
+
+
 def all_lines() -> tuple[Line, ...]:
     """Every row of every table, library rows first, unsorted."""
     if not _CACHE:
-        _CACHE.append((*library_lines(), *official_lines()))
+        official = official_lines()
+        _CACHE.append((*_consistent(library_lines(), official), *official))
     return _CACHE[0]
 
 
@@ -488,55 +556,152 @@ _CACHE: list[tuple[Line, ...]] = []
 # ------------------------------------------------------------------------- leaderboard
 
 
-def choose_official(found: list[Line]) -> Line | None:
-    """The row of a method with an official implementation among its official rows of one
-    table.
-
-    Rows with a reported value on each split come first. Among them, or among all rows if
-    none has one, the row is the first measured row with released weights, AP on the three
-    splits and no setting of the splits; without one, it is the first measured row with AP on
-    the three splits. A method without such a row has none.
-    """
+def paired(line: Line) -> bool:
+    """Whether the row has a reported value beside each of its measured values."""
     dash = pages().DASH
-    measured = [line for line in found if not line.library and line.metric == "AP" and line.triple]
-    comparable = [
-        line for line in measured if len(line.reported) == 3 and dash not in line.reported
+    return (
+        len(line.reported) == len(line.measured)
+        and dash not in line.reported
+        and dash not in line.measured
+    )
+
+
+def compared(line: Line) -> bool:
+    """Whether the page sets the reported values of a row beside its measured ones and shows
+    measured minus reported: only for a like-for-like row. A retrained row and a row measured
+    in a different setting show their measured values alone; All results lists their reported
+    values with the comparison class."""
+    return paired(line) and line.comparison == LIKE_FOR_LIKE
+
+
+def rankable(line: Line) -> bool:
+    """Whether a row can have a rank: measured AP on each of the three splits (or the three
+    metrics of GraspClutter6D) in the default setting, the collision filter ``off`` or ``on``,
+    and no ``different_setting`` comparison in its ``results.json``."""
+    return (
+        line.implementation in IMPLEMENTATION_TAGS
+        and line.status == "measured"
+        and line.metric == "AP"
+        and line.triple
+        and not line.setting
+        and line.collision_filter in FILTERS
+        and line.comparison != DIFFERENT
+    )
+
+
+def choose_ranked(found: list[Line], collision: str) -> Line | None:
+    """The row of a method in the ranking of one collision-filter setting, among its rows of
+    one table; ``None`` for a method without a rankable row of the setting.
+
+    Released weights come before retrained ones, and the official code before GraspPanda: the
+    row is the first that exists of released weights with the official code, released weights
+    with GraspPanda, retrained weights with the official code and retrained weights with
+    GraspPanda. If several rows remain, a row with reported values comes first, then the
+    first row of the file."""
+    rows = [line for line in found if rankable(line) and line.collision_filter == collision]
+    return min(
+        rows,
+        key=lambda line: (line.weights != "released", line.library, not paired(line)),
+        default=None,
+    )
+
+
+def choose_unranked(found: list[Line]) -> Line | None:
+    """The row of a method without a ranked row, among its rows of one table: a measured row
+    with AP on the three splits, of the official code if one is. Rows with released weights
+    come first, then rows with a reported value on each split, then rows without a setting of
+    the splits. A method without such a row has none."""
+    rows = [
+        line
+        for line in found
+        if line.implementation in IMPLEMENTATION_TAGS and line.metric == "AP" and line.triple
     ]
-    found = comparable or measured
-    standard = [line for line in found if line.weights == "released" and not line.split_setting]
-    return (standard or found or [None])[0]
+    return min(
+        rows,
+        key=lambda line: (
+            line.library,
+            line.weights != "released",
+            not paired(line),
+            bool(line.split_setting),
+        ),
+        default=None,
+    )
 
 
-def choose_library(found: list[Line]) -> Line | None:
-    """The row of a library method among its library rows of one table: a measured row with
-    a value on each split, retrained if one is, with a reported value if one has, the
-    collision filter off if one has it off."""
-    dash = pages().DASH
-    measured = [line for line in found if line.implementation == LIBRARY and line.triple]
-    retrained = [line for line in measured if line.weights == "retrained"] or measured
-    comparable = [line for line in retrained if dash not in line.reported] or retrained
-    off = [line for line in comparable if line.collision_filter == "off"]
-    return (off or comparable or [None])[0]
-
-
-def leaderboard(table: str) -> list[Line]:
-    """One row per method of a table: the row of :func:`choose_official`, or for a method
-    without one the row of :func:`choose_library`. Rows in the default setting come first,
-    then rows with a setting of their own (not ranked); each group is sorted by the first
-    measured value (AP on test seen, or AP on GraspClutter6D), highest first."""
+def _methods(table: str) -> dict[str, list[Line]]:
+    """Method name → its rows of a table."""
     methods: dict[str, list[Line]] = {}
     for line in all_lines():
         if line.table == table:
             methods.setdefault(line.name, []).append(line)
+    return methods
+
+
+def _by_value(line: Line) -> tuple[float, str]:
+    return -float(line.measured[0]), line.name.casefold()
+
+
+def ranked(table: str, collision: str) -> list[Line]:
+    """The ranking of a table for one collision-filter setting: the row of
+    :func:`choose_ranked` of each method that has one, sorted by the first measured value (AP
+    on test seen, or AP on GraspClutter6D), highest first. The rank of a row is its place in
+    this list, so a rank is only assigned among rows with the same setting."""
+    if collision not in FILTERS:
+        raise ValueError(f"collision filter {collision!r}: expected one of {FILTERS}")
     found = [
         row
-        for rows in methods.values()
-        if (row := choose_official(rows) or choose_library(rows)) is not None
+        for rows in _methods(table).values()
+        if (row := choose_ranked(rows, collision)) is not None
     ]
-    return sorted(
-        found,
-        key=lambda line: (bool(line.setting), -float(line.measured[0]), line.name.casefold()),
-    )
+    return sorted(found, key=_by_value)
+
+
+def unranked(table: str) -> list[Line]:
+    """The rows of a table that are not ranked: the row of :func:`choose_unranked` of each
+    method without a ranked row in any collision-filter setting, sorted as :func:`ranked`."""
+    found = []
+    for rows in _methods(table).values():
+        if any(choose_ranked(rows, collision) for collision in FILTERS):
+            continue
+        if (row := choose_unranked(rows)) is not None:
+            found.append(row)
+    return sorted(found, key=_by_value)
+
+
+def leaderboard(table: str) -> list[Line]:
+    """Every leaderboard row of a table: the ranking of each collision-filter setting in the
+    order of :data:`FILTERS`, then the rows that are not ranked. A method with a row in two
+    rankings is listed twice."""
+    return [
+        *(line for collision in FILTERS for line in ranked(table, collision)),
+        *unranked(table),
+    ]
+
+
+def why(line: Line) -> str:
+    """Why a row is not ranked, as plain text with code spans: its setting, or its collision
+    filter if that is neither off nor on, and for a row measured in a different setting the
+    reason of its ``results.json``."""
+    found = []
+    if line.setting:
+        found.append(sentence(line.setting))
+    elif line.collision_filter not in FILTERS:
+        found.append(f"Collision filter {line.collision_filter}")
+    if line.comparison == DIFFERENT and line.reason:
+        found.append(f"Different setting: {line.reason}")
+    return ". ".join(found)
+
+
+def tags(line: Line) -> list[str]:
+    """Implementation, weights and collision-filter setting of a leaderboard row, in words."""
+    collision = line.collision_filter
+    if collision in (*FILTERS, NOT_STATED):
+        collision = f"collision filter {collision}"
+    return [
+        IMPLEMENTATION_TAGS[line.implementation],
+        WEIGHT_TAGS[line.weights],
+        collision,
+    ]
 
 
 def lines() -> list[Line]:
@@ -546,7 +711,9 @@ def lines() -> list[Line]:
     order = {id(line): index for index, line in enumerate(found)}
     out: list[Line] = []
     for table in TABLES:
-        rank = {line.name: index for index, line in enumerate(leaderboard(table))}
+        rank: dict[str, int] = {}
+        for line in leaderboard(table):
+            rank.setdefault(line.name, len(rank))
         out += sorted(
             (line for line in found if line.table == table),
             key=lambda line: (
@@ -581,6 +748,41 @@ SPLIT_BUTTONS = {
     "g1b": ("Test seen", "Test similar", "Test novel"),
     "gc6d": ("AP", "AP0.8", "AP0.4"),
 }
+#: Collision-filter setting → its button and its part of the caption.
+FILTER_BUTTONS = {"off": "Filter off", "on": "Filter on"}
+FILTER_CAPTIONS = {
+    "off": "Collision filter off: the output of the model.",
+    "on": "Collision filter on: the output after the collision filter.",
+}
+#: Largest difference in AP between three trainings of one config with one seed, as the
+#: notes of the model zoo state it (``configs/economicgrasp/README.md``, Repeated training).
+RUN_TO_RUN = "1.75"
+#: How the rows of a leaderboard are chosen and ranked, in Markdown.
+RULES = [
+    "**One ranking per collision-filter setting.** A rank compares rows with the same "
+    "collision-filter setting only. `Filter off` and `Filter on` each have their own ranking, "
+    "and a method with a measured value in both settings has a row in both.",
+    "**Ranked rows.** A ranked row is measured AP on every frame of the complete test split "
+    "in the default setting (Columns and notes, Setting), with the collision filter `off` or "
+    "`on`.",
+    "**One row per method.** In each ranking a method has one row: the first that exists of "
+    "released weights with the official code, released weights with GraspPanda, retrained "
+    "weights with the official code and retrained weights with GraspPanda. Weights released "
+    "by the authors therefore come before retrained weights. If several rows remain, the row "
+    "with reported values comes first. Each row names its implementation, its weights and "
+    "its collision-filter setting, and All results lists the other rows.",
+    "**Not ranked.** A method without such a row is listed under Not ranked with the setting "
+    "that differs. An official row whose reproduction is classed as `different setting` "
+    "([Reproductions](reproductions/index.md#table-columns)) is not ranked either: its "
+    "measured setting is not the one of the reported value.",
+    "**Measured minus reported.** Reported values and differences are shown for "
+    "like-for-like rows only: released weights measured in the setting of the reported "
+    "value. A retrained row shows its measured values alone. All results lists every "
+    "reported value with its comparison class.",
+    f"**Run-to-run variation.** Three trainings of one config with one seed differ by up to "
+    f"{RUN_TO_RUN} AP ([Model zoo](model_zoo.md)). A smaller difference between two rows is "
+    "within run-to-run variation.",
+]
 #: Family of a table → the ranking part of the caption, per split.
 RANKED = {
     "g1b": (
@@ -600,7 +802,8 @@ SCOPE = {
 #: State of the value switch → the first part of the caption.
 VALUES = {
     "measured": f"Measured AP (%). Bars span 0 to {SCALE} AP.",
-    "compare": f"Measured minus reported AP (%). Bars span ±{SPAN} AP around the reported value.",
+    "compare": f"Measured minus reported AP (%) of like-for-like rows. Bars span ±{SPAN} AP "
+    "around the reported value.",
 }
 #: Columns of All results → their definition, in Markdown.
 DEFINITIONS = [
@@ -628,12 +831,29 @@ DEFINITIONS = [
         "`not stated` marks a value whose source does not state the setting. Any other value "
         "names the filter of the row.",
     ),
-    ("Reported", "Value from the paper or from the README of the official implementation."),
+    (
+        "Reported",
+        "Value from the paper or from the README of the official implementation. A library row "
+        "has the reported value of its collision-filter setting.",
+    ),
     (
         "Measured",
         "Value measured with the implementation of the row. `pending` marks a run that has not "
         "finished. `unavailable` marks a value whose required file, weight or tool is not "
         "publicly released.",
+    ),
+    (
+        "Comparison",
+        "How the measured values relate to the reported ones. `like-for-like`: released weights "
+        "measured in the setting of the reported values. `retrained`: weights trained with the "
+        "config of the library or with the `train` stage of `run.sh`, measured in that setting. "
+        "`different setting`: the reproduction records a difference of weights, variant, test "
+        "data, protocol or inference settings, stated below the setting of the row; the two "
+        "values do not measure the same thing. For an official row the class is the "
+        "`comparison` of its `results.json` "
+        "([Reproductions](reproductions/index.md#table-columns)). A library row has no class "
+        "where the reproduction of its method with the official code is classed "
+        "`different setting`.",
     ),
     (
         "Source",
@@ -704,15 +924,6 @@ def variant(line: Line) -> str:
     return rest.strip(" ,·")
 
 
-def ranks(leaders: list[Line]) -> list[int | None]:
-    """The rank of each row of a leaderboard: 1, 2, ... for rows in the default setting and
-    ``None`` for rows with a setting of their own."""
-    found: list[int | None] = []
-    for line in leaders:
-        found.append(None if line.setting else len([rank for rank in found if rank]) + 1)
-    return found
-
-
 def url(link: str) -> str:
     """The URL of a page of ``docs/`` (``methods/gsnet.md#x``), relative to the built page
     ``benchmarks/graspnet1b/``."""
@@ -768,52 +979,61 @@ def fraction(value: str) -> float:
     return round(min(float(value), SCALE) / SCALE, 5)
 
 
+def _row(line: Line, is_ranked: bool) -> dict[str, Any]:
+    """A leaderboard row as the page shows it. The reported values and the differences are
+    those of a like-for-like row (:func:`compared`)."""
+    reported = list(line.reported) if compared(line) else None
+    differences = None
+    if reported:
+        differences = [difference(m, r) for m, r in zip(line.measured, reported)]
+    return {
+        "id": slug(line.name),
+        "name": line.name,
+        "href": url(line.link),
+        "venue": line.venue,
+        "tags": " · ".join(tags(line)),
+        "why": "" if is_ranked else esc(why(line)),
+        "m": list(line.measured),
+        "r": reported,
+        "d": differences,
+        "ranked": is_ranked,
+        "rank": [None] * 3,
+        "order": [0] * 3,
+    }
+
+
 @functools.cache
 def boards() -> dict[str, dict[str, Any]]:
-    """Table → its leaderboard rows and the groups of All results, as the page shows them.
+    """Table → its leaderboards and the groups of All results, as the page shows them.
 
-    A row holds per split its measured value, reported value and difference, its rank and
-    its place in the list: rows in the default setting first, then the header of the rows
-    that are not ranked, then those rows, each group by the measured value of the split,
-    highest first."""
-    dash = pages().DASH
+    ``views`` maps a collision-filter setting to the rows of its leaderboard: the ranked rows
+    of the setting, then the rows that are not ranked (the same in every setting). A row
+    holds per split its measured value, reported value and difference, its rank and its
+    place in the list: the ranked rows first, then the header of the rows that are not
+    ranked, then those rows, each group by the measured value of the split, highest first."""
     found = lines()
     tables = {}
     for key in TABLES:
-        leaders = leaderboard(key)
-        rows = []
-        for rank, line in zip(ranks(leaders), leaders):
-            reported = list(line.reported) if any(v != dash for v in line.reported) else None
-            differences = None
-            if reported:
-                differences = [difference(m, r) for m, r in zip(line.measured, reported)]
-            rows.append(
-                {
-                    "id": slug(line.name),
-                    "name": line.name,
-                    "href": url(line.link),
-                    "venue": line.venue,
-                    "why": esc(sentence(line.setting)) if line.setting else "",
-                    "m": list(line.measured),
-                    "r": reported,
-                    "d": differences,
-                    "ranked": rank is not None,
-                    "rank": [None] * 3,
-                    "order": [0] * 3,
-                }
-            )
-        for split in range(3):
+        views = {}
+        for collision in FILTERS:
+            rows = [_row(line, True) for line in ranked(key, collision)]
+            rows += [_row(line, False) for line in unranked(key)]
+            for split in range(3):
 
-            def by_value(row: dict[str, Any], split: int = split) -> tuple[float, str]:
-                return -float(row["m"][split]), row["name"].casefold()
+                def by_value(row: dict[str, Any], split: int = split) -> tuple[float, str]:
+                    return -float(row["m"][split]), row["name"].casefold()
 
-            ranked = sorted((row for row in rows if row["ranked"]), key=by_value)
-            other = sorted((row for row in rows if not row["ranked"]), key=by_value)
-            for place, row in enumerate(ranked):
-                row["rank"][split] = place + 1
-            for place, row in enumerate([*ranked, None, *other]):  # None: the group header
-                if row is not None:
-                    row["order"][split] = place + 1
+                first = sorted((row for row in rows if row["ranked"]), key=by_value)
+                other = sorted((row for row in rows if not row["ranked"]), key=by_value)
+                for place, row in enumerate(first):
+                    row["rank"][split] = place + 1
+                for place, row in enumerate([*first, None, *other]):  # None: the group header
+                    if row is not None:
+                        row["order"][split] = place + 1
+            views[collision] = {
+                "rows": rows,
+                "group_at": sum(row["ranked"] for row in rows) + 1,
+            }
         groups: list[dict[str, Any]] = []
         seen: dict[str, dict[str, Any]] = {}
         for line in (line for line in found if line.table == key):
@@ -831,9 +1051,8 @@ def boards() -> dict[str, dict[str, Any]]:
             "key": key,
             "family": family,
             "labels": list(LABELS[key]),
-            "rows": rows,
+            "views": views,
             "groups": groups,
-            "group_at": sum(row["ranked"] for row in rows) + 1,
         }
     return tables
 
@@ -888,7 +1107,8 @@ def static_row(row: dict[str, Any]) -> str:
         f'<span class="lb-rank" role="cell">{rank}</span>'
         f'<span class="lb-method" role="rowheader"><span class="lb-name"><a href="{row["href"]}">'
         f"{html.escape(row['name'])}</a>{'' if row['ranked'] else mark}</span>"
-        f'<span class="lb-venue">{html.escape(row["venue"])}</span></span>'
+        f'<span class="lb-venue">{html.escape(row["venue"])}</span>'
+        f'<span class="lb-tags">{html.escape(row["tags"])}</span></span>'
         + "".join(static_cell(row, split) for split in range(3))
         + why
         + "</div>"
@@ -903,22 +1123,23 @@ def group_row(order: int) -> str:
     )
 
 
-def panel(table: dict[str, Any]) -> str:
-    """The static list of a table."""
-    rows = table["rows"]
+def panel(table: dict[str, Any], collision: str) -> str:
+    """The static list of a table for one collision-filter setting."""
+    view = table["views"][collision]
+    rows = view["rows"]
     body = [static_row(row) for row in rows if row["ranked"]]
     if any(not row["ranked"] for row in rows):
-        body.append(group_row(table["group_at"]))
+        body.append(group_row(view["group_at"]))
         body += [static_row(row) for row in rows if not row["ranked"]]
     return (
-        f'<div class="lb-list lb-static lb-static--{table["key"]}" role="rowgroup">'
-        + "".join(body)
-        + "</div>"
+        f'<div class="lb-list lb-static lb-static--{table["key"]} lb-filter--{collision}" '
+        'role="rowgroup">' + "".join(body) + "</div>"
     )
 
 
 def controls() -> str:
-    """Tabs, segmented controls, legend, caption and the header of the table."""
+    """Tabs, segmented controls (ranking split, collision filter, values), legend, caption
+    and the header of the table."""
     tabs = "".join(
         f'<label class="lb-tab"><input type="radio" name="lb-bench" value="{key}" id="lb-b-{key}"'
         f"{' checked' if index == 0 else ''}><span><b>{dataset}</b> {camera}</span></label>"
@@ -930,6 +1151,11 @@ def controls() -> str:
         f'<i class="lb-g1b">{SPLIT_BUTTONS["g1b"][split]}</i>'
         f'<i class="lb-gc6d">{SPLIT_BUTTONS["gc6d"][split]}</i></span></label>'
         for split in range(3)
+    )
+    filters = "".join(
+        f'<label><input type="radio" name="lb-filter" value="{collision}" id="lb-f-{collision}"'
+        f"{' checked' if index == 0 else ''}><span>{FILTER_BUTTONS[collision]}</span></label>"
+        for index, collision in enumerate(FILTERS)
     )
     modes = (
         '<label><input type="radio" name="lb-mode" value="measured" id="lb-m-measured" checked>'
@@ -945,6 +1171,11 @@ def controls() -> str:
         )
         + " "
         + "".join(f'<span class="lb-cap-scope lb-cap--{key}">{SCOPE[key]}</span>' for key in TABLES)
+        + " "
+        + "".join(
+            f'<span class="lb-cap-filter lb-cap--f-{collision}">{FILTER_CAPTIONS[collision]}</span>'
+            for collision in FILTERS
+        )
         + " "
         + "".join(
             f'<span class="lb-cap-rank lb-cap--{family}{split}">{RANKED[family][split]}</span>'
@@ -977,6 +1208,8 @@ def controls() -> str:
         '<div class="lb-bar-row">'
         '<div class="lb-seg lb-seg-split" role="radiogroup" aria-label="Ranking split">'
         f"{splits}</div>"
+        '<div class="lb-seg lb-seg-filter" role="radiogroup" aria-label="Collision filter">'
+        f"{filters}</div>"
         f'<div class="lb-seg lb-seg-mode" role="radiogroup" aria-label="Values">{modes}</div>'
         f"{legend}</div>"
         f"{caption}"
@@ -996,6 +1229,7 @@ def values_text(values: tuple[str, ...]) -> str:
 def all_results(table: dict[str, Any]) -> str:
     """The fold of All results of a table: a group per method with a row per result."""
     name = html.escape(" ".join(TAB[table["key"]]))
+    dash = pages().DASH
     right = ' class="lb-r"'
     head = "".join(
         f'<th scope="col"{right if header in ("Reported", "Measured") else ""}>{header}</th>'
@@ -1019,6 +1253,16 @@ def all_results(table: dict[str, Any]) -> str:
                 label.append(f'<span class="lb-variant">{esc(sentence(sub))}</span>')
             if line.setting:
                 label.append(f'<span class="lb-set">{esc(sentence(line.setting))}</span>')
+            comparison = dash
+            if paired(line) and line.comparison:
+                comparison = pages().COMPARISONS[line.comparison]
+                if line.comparison != LIKE_FOR_LIKE and line.reason:
+                    label.append(
+                        f'<span class="lb-set lb-reason">{esc(sentence(comparison))}: '
+                        f"{esc(line.reason)}</span>"
+                    )
+            elif paired(line) and line.reason:
+                label.append(f'<span class="lb-set lb-reason">{esc(line.reason)}</span>')
             measured = (
                 values_text(line.measured)
                 if line.status == "measured"
@@ -1031,11 +1275,16 @@ def all_results(table: dict[str, Any]) -> str:
                 f"<td>{html.escape(line.collision_filter)}</td>"
                 f'<td class="lb-r lb-dim">{values_text(line.reported)}</td>'
                 f'<td class="lb-r">{measured}</td>'
+                f"<td>{html.escape(comparison)}</td>"
                 f'<td><a href="{html.escape(link)}">{html.escape(source)}</a></td></tr>'
             )
         out.append("</tbody>")
     out.append("</table></div></details>")
     return "".join(out)
+
+
+#: Keys of a leaderboard row in the JSON of the page.
+ROW_KEYS = ("id", "name", "href", "venue", "tags", "why", "m", "r", "d", "ranked")
 
 
 def data_json() -> str:
@@ -1046,6 +1295,7 @@ def data_json() -> str:
         "span": SPAN,
         "dash": pages().DASH,
         "order": list(TABLES),
+        "filterOrder": list(FILTERS),
         "benches": {},
     }
     for key, table in tables.items():
@@ -1057,14 +1307,15 @@ def data_json() -> str:
             "buttons": list(SPLIT_BUTTONS[family]),
             "scope": SCOPE[key],
             "ranked": list(RANKED[family]),
-            "rows": [
-                {
-                    name: row[name]
-                    for name in ("id", "name", "href", "venue", "why", "m", "r", "d", "ranked")
-                }
-                for row in table["rows"]
-            ],
+            "rows": {
+                collision: [
+                    {name: row[name] for name in ROW_KEYS}
+                    for row in table["views"][collision]["rows"]
+                ]
+                for collision in FILTERS
+            },
         }
+    out["filters"] = FILTER_CAPTIONS
     out["values"] = VALUES
     out["notRanked"] = NOT_RANKED
     text = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
@@ -1083,9 +1334,10 @@ def page() -> str:
         '<span role="columnheader">Method</span>'
         + "".join(f'<span role="columnheader">{label}</span>' for label in LABELS["realsense"])
         + "</div>"
-        + "".join(panel(tables[key]) for key in TABLES)
+        + "".join(panel(tables[key], collision) for key in TABLES for collision in FILTERS)
         + "</div>"
     )
+    rules = "".join(f"<li>{inline(rule)}</li>" for rule in RULES)
     return "\n".join(
         [
             "---",
@@ -1111,6 +1363,8 @@ def page() -> str:
             + "</div>",
             "",
             '<div class="lb-after">'
+            '<section class="lb-rules" aria-label="How the rows are chosen">'
+            f"<h2>How the rows are chosen</h2><ul>{rules}</ul></section>"
             + "".join(all_results(tables[key]) for key in TABLES)
             + '<details class="lb-fold"><summary>Columns and notes<span>'
             "Definitions of the columns of All results, and the evaluators and inputs of the rows"

@@ -21,6 +21,8 @@ the 256 views of a test scene goes through the Isaac Gym lift test.
 | GraspNet-1Billion objects, Random | Success rate (%) | 83.7 | 77.2 |
 | GraspNet-1Billion objects, Loose | Success rate (%) | 73.2 | 65.1 |
 
+Comparison with the reported values: **like-for-like**. Released weights and scenes with `predict_dexterous.py`, one process per scene, so the random draws differ from those of the released launcher; Random and Loose average over 177 and 172 of 180 scenes.
+
 **DexGraspNet 2.0, ShapeNet objects**
 
 | Setting | Metric | Reported | Measured |

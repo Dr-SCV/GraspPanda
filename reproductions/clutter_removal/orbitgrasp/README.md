@@ -22,6 +22,8 @@ view per grasp attempt, Gaussian noise on the points, and 100 rounds for each of
 | pile | Grasp success rate (%) | 96.3 | 97.5 |
 | pile | Declutter rate (%) | 97.7 | 98.3 |
 
+Comparison with the reported values: **like-for-like**. Released weights with `scripts/test_grasp_single.py` and its seeds; `code.patch` evaluates one local point cloud per forward pass and counts one pile observation as a skip.
+
 <!-- results:end -->
 
 Reported values: Table 1 of the paper, single view, 3M training grasps. Measured values are means

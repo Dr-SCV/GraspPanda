@@ -40,6 +40,8 @@ DREDS-CatKnown test split and DREDS-CatNovel (simulated).
 | DREDS-CatNovel | δ1.10 (%) | 92.18 | 92.18 |
 | DREDS-CatNovel | δ1.25 (%) | 98.39 | 98.39 |
 
+Comparison with the reported values: **like-for-like**. Released weights with `inference.py`; batch size 2 evaluates every frame (the default of 64 drops the last incomplete batch), and the DREDS-CatKnown archive holds 19,318 frames (paper: 19,380).
+
 <!-- results:end -->
 
 Reported values: Table 2 of the paper, all objects.

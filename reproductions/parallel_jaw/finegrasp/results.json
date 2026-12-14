@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "finegrasp",
   "family": "parallel_jaw",
   "method": "FineGrasp",
@@ -26,6 +26,7 @@
       "measured_on": null,
       "reported_source": "Table I of the paper (arXiv 2507.05978), rows \"FineGrasp\" and \"FineGrasp + CD\"",
       "headline": null,
+      "comparison": null,
       "results": [
         {"setting": "test seen, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 71.67, "measured": null},
         {"setting": "test similar, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 62.83, "measured": null},

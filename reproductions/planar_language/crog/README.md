@@ -25,6 +25,8 @@ weights and with retrained weights.
 | test | J@1 (%) | 77.2 | 81.69 |
 | test | J@5 (paper: J@Any) (%) | 87.7 | 89.94 |
 
+Comparison with the reported values: **different setting**. The checkpoint is linked from an issue of the repository, which states that it may differ from the checkpoint of the paper; expressions are truncated at 17 tokens (paper: 20).
+
 **CROG, retrained**
 
 | Setting | Metric | Reported | Measured |
@@ -37,6 +39,8 @@ weights and with retrained weights.
 | test | Pr@90 (%) | 16.4 | 16.33 |
 | test | J@1 (%) | 77.2 | 86.43 |
 | test | J@5 (paper: J@Any) (%) | 87.7 | 92.17 |
+
+Comparison with the reported values: **retrained**. Weights trained by `run.sh` with the released config (expressions truncated at 17 tokens; paper: 20), the batch of 24 as micro-batches of 8 with gradient accumulation.
 
 <!-- results:end -->
 

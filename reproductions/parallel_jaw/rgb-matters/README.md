@@ -28,6 +28,8 @@ FAS settings. The predictions are evaluated with the GraspPanda evaluator.
 | test novel, FAS of demo.py | AP0.8 (%) | — | 6.75 |
 | test novel, FAS of demo.py | AP0.4 (%) | — | 2.08 |
 
+Comparison with the reported values: **different setting**. FAS searches a single width of 0.10 m (paper: widths of 1 to 10 cm) and `FAS=demo` keeps at most 30 grasps per frame; the training configuration of the released weights differs from the paper.
+
 **RGB Matters, RealSense, FAS defaults**
 
 | Setting | Metric | Reported | Measured |

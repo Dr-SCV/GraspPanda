@@ -252,26 +252,29 @@ def hero_rows() -> tuple[dict, list[list[str]]]:
 
 
 def test_the_rows_of_the_home_page_are_the_ranked_rows_of_the_leaderboard():
-    """The slate field shows, for each table of the leaderboard page in page order, its
-    first ranked rows with the first measured and the first reported value. Rows with a
-    setting of their own are not ranked and not shown. The rows of the first table are in
-    the page itself, at their rank, with method and venue."""
+    """The slate field shows, for each table of the leaderboard page in page order, the
+    first rows of its ranking with the collision filter off, with the first measured value
+    and, for a like-for-like row, the first reported value. The caption and the label of each
+    board name the collision-filter setting. Rows with a setting of their own are not ranked
+    and not shown. The rows of the first table are in the page itself, at their rank, with
+    method and venue."""
     home = tool_of_the_home_page()
     bench = readme_tests.tool("make_benchmark_pages")
-    dash = bench.pages().DASH
     data, shown = hero_rows()
     assert [board["key"] for board in data["boards"]] == list(home.BOARDS) == list(bench.TABLES)
+    collision = bench.FILTERS[0]
+    assert collision == "off"
     for board in data["boards"]:
-        leaders = bench.leaderboard(board["key"])
-        ranks = bench.ranks(leaders)
-        ranked = [line for rank, line in zip(ranks, leaders, strict=True) if rank][: home.ROWS]
+        ranked = bench.ranked(board["key"], collision)[: home.ROWS]
         assert ranked and not any(line.setting for line in ranked)
+        assert all(line.collision_filter == collision for line in ranked)
+        assert f"collision filter {collision}" in board["caption"], board["key"]
         assert [row["key"] for row in board["rows"]] == [home.slug(line.name) for line in ranked]
         assert [(row["value"], row["text"].strip(), row["reported"]) for row in board["rows"]] == [
             (
                 float(line.measured[0]),
                 line.measured[0],
-                None if line.reported[0] == dash else float(line.reported[0]),
+                float(line.reported[0]) if bench.compared(line) else None,
             )
             for line in ranked
         ]
@@ -282,7 +285,7 @@ def test_the_rows_of_the_home_page_are_the_ranked_rows_of_the_leaderboard():
             ]
     library = [board for board in data["boards"] if board["key"] in home.LIBRARY_ONLY]
     for board in library:  # the caption names the training data of the library models
-        lines = {home.slug(line.name): line for line in bench.leaderboard(board["key"])}
+        lines = {home.slug(line.name): line for line in bench.ranked(board["key"], collision)}
         assert all(lines[row["key"]].library for row in board["rows"])
 
 

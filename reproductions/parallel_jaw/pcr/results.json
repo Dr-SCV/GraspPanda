@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "pcr",
   "family": "parallel_jaw",
   "method": "PCR (Generalizing-Grasp)",
@@ -31,6 +31,10 @@
         "reported": 66.67,
         "measured": 65.68
       },
+      "comparison": {
+        "class": "like_for_like",
+        "reason": "Released weights with `command_test.sh` and the protocol of `evaluate.py`."
+      },
       "results": [
         {"setting": "test seen", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 66.67, "measured": 65.68},
         {"setting": "test seen", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 75.67, "measured": 74.84},
@@ -60,6 +64,10 @@
         "reported": 66.69,
         "measured": 65.16
       },
+      "comparison": {
+        "class": "different_setting",
+        "reason": "The released `optimization.py` weights the score term with 0.1 and adds a distance term (paper: weight 0.01, no distance term)."
+      },
       "results": [
         {"setting": "test seen", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 66.69, "measured": 65.16},
         {"setting": "test seen", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 74.23},
@@ -84,6 +92,7 @@
       "measured_on": null,
       "reported_source": "Tables 2 and 3 of the paper",
       "headline": null,
+      "comparison": null,
       "results": [
         {"setting": "test seen", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 66.61, "measured": null},
         {"setting": "test similar", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 65.37, "measured": null},

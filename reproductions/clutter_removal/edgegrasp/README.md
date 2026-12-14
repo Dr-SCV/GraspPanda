@@ -24,6 +24,8 @@ for each of 5 runs (seeds 1-5).
 | pile | Grasp success rate (%) | 89.9 | 92.0 |
 | pile | Declutter rate (%) | 92.8 | 94.5 |
 
+Comparison with the reported values: **different setting**. The released test script classifies at most 1500 edges and renders one random view per attempt (paper: 4000 edges, fixed viewpoint), and the released weights are of epoch 180 (paper: 150 epochs).
+
 **EdgeGraspNet, 32 approach points**
 
 | Setting | Metric | Reported | Measured |
@@ -32,6 +34,8 @@ for each of 5 runs (seeds 1-5).
 | packed | Declutter rate (%) | 94.0 | 93.8 |
 | pile | Grasp success rate (%) | 89.4 | 90.6 |
 | pile | Declutter rate (%) | 91.2 | 93.7 |
+
+Comparison with the reported values: **different setting**. The released test script classifies at most 1500 edges and renders one random view per attempt (paper: 2000 edges, fixed viewpoint), and the released weights are of epoch 180 (paper: 150 epochs).
 
 <!-- results:end -->
 

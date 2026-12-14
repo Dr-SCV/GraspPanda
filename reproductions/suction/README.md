@@ -5,14 +5,14 @@
 
 Methods that predict suction grasps (contact point, direction and score) from RGB-D or depth images of cluttered scenes. The benchmark is the RealSense test split of SuctionNet-1Billion with test seen, test similar and test novel. The metrics are top-50 AP and top-1 AP (%) of the SuctionNet-1Billion evaluator.
 
-| Method | Venue | Weights | Headline metric | Reported | Measured |
-|---|---|---|---|---:|---:|
-| [Diffusion-Suction](diffusion-suction/) | IROS 2025 | retrained | test seen, top-50 AP (%) | 31.90 | 37.49 |
-| [Normal-STD](normal-std/) | RA-L 2021 | none | test seen, top-50 AP (%) | 10.10 | 10.10 |
-| [SuctionNet-1Billion baseline, DeepLabV3+, RGB-D](suctionnet-baseline/) | RA-L 2021 | released | test seen, top-50 AP (%) | 28.31 | 28.25 |
-| [SuctionNet-1Billion baseline, DeepLabV3+, depth](suctionnet-baseline/) | RA-L 2021 | released | test seen, top-50 AP (%) | 22.89 | 22.96 |
-| [SuctionNet-1Billion baseline, FCN, RGB-D](suctionnet-baseline/) | RA-L 2021 | released | test seen, top-50 AP (%) | 28.31 | 28.26 |
-| [UISN, UOIS-Net masks](uisn/) | RA-L 2024 | released | test seen, top-50 AP (%) | 37.98 | 37.03 |
+| Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
+|---|---|---|---|---:|---:|---|---|
+| [Diffusion-Suction](diffusion-suction/) | IROS 2025 | retrained | test seen / similar / novel, top-50 AP (%) | 31.90 / 31.59 / 10.00 | 37.49 / 39.95 / 11.07 | — | **different setting**: Retrained through a data converter written for the reproduction, with objectness in place of the visibility label and batch size 4 (`train.py`: 8); every view is cropped with the ground-truth segmentation. |
+| [Normal-STD](normal-std/) | RA-L 2021 | none | test seen / similar / novel, top-50 AP (%) | 10.10 / 19.23 / 3.50 | 10.10 / 19.23 / 3.50 | 0.00 / 0.00 / 0.00 | like-for-like |
+| [SuctionNet-1Billion baseline, DeepLabV3+, RGB-D](suctionnet-baseline/) | RA-L 2021 | released | test seen / similar / novel, top-50 AP (%) | 28.31 / 26.64 / 8.23 | 28.25 / 25.90 / 7.79 | −0.06 / −0.74 / −0.44 | like-for-like |
+| [SuctionNet-1Billion baseline, DeepLabV3+, depth](suctionnet-baseline/) | RA-L 2021 | released | test seen / similar / novel, top-50 AP (%) | 22.89 / 28.83 / 7.31 | 22.96 / 28.91 / 7.35 | +0.07 / +0.08 / +0.04 | like-for-like |
+| [SuctionNet-1Billion baseline, FCN, RGB-D](suctionnet-baseline/) | RA-L 2021 | released | test seen / similar / novel, top-50 AP (%) | 28.31 / 26.15 / 7.79 | 28.26 / 25.99 / 7.95 | −0.05 / −0.16 / +0.16 | like-for-like |
+| [UISN, UOIS-Net masks](uisn/) | RA-L 2024 | released | test seen / similar / novel, top-50 AP (%) | 37.98 / 37.83 / 9.47 | 37.03 / 35.32 / 8.98 | −0.95 / −2.51 / −0.49 | like-for-like |
 
 - Usage, requirements and table columns: [`reproductions/README.md`](../README.md)
 - All metrics, differences from the paper and notes of each method: [documentation](https://dr-scv.github.io/GraspPanda/reproductions/suction/)

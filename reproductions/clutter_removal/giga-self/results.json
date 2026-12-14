@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "giga-self",
   "family": "clutter_removal",
   "method": "GIGA",
@@ -30,6 +30,10 @@
         "higher_is_better": true,
         "reported": 83.5,
         "measured": 77.3
+      },
+      "comparison": {
+        "class": "retrained",
+        "reason": "Weights trained by `run.sh` with `scripts/train_giga.py` on data generated with the scripts of the official implementation (paper: data set of the authors)."
       },
       "results": [
         {

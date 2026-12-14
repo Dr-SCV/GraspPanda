@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "lgd",
   "family": "planar_language",
   "method": "LGD",
@@ -30,6 +30,10 @@
         "higher_is_better": true,
         "reported": 0.45,
         "measured": 0.3439
+      },
+      "comparison": {
+        "class": "different_setting",
+        "reason": "Evaluated on the public Grasp-Anything++ release; the README of the repository states that the paper used a larger dataset."
       },
       "results": [
         {

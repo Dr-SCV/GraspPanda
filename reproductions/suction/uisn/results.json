@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "uisn",
   "family": "suction",
   "method": "UISN",
@@ -30,6 +30,10 @@
         "higher_is_better": true,
         "reported": 37.98,
         "measured": 37.03
+      },
+      "comparison": {
+        "class": "like_for_like",
+        "reason": "Released weights `realsense.tar` with `inference.py` and suctionnetAPI; the normals are computed during inference with the parameters of the repository."
       },
       "results": [
         {

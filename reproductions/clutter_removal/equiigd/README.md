@@ -25,6 +25,8 @@ for each of seeds 0-4.
 | pile | Grasp success rate (%) | 79.5 | 75.0 |
 | pile | Declutter rate (%) | 77.0 | 75.1 |
 
+Comparison with the reported values: **different setting**. The only released EquiIGD weights are `full_equiigd_pile_dex_randview.pt`, evaluated here with the fixed side view of the validation command; that this file is the model of the reported row is not recorded.
+
 **EquiIGD, retrained**
 
 | Setting | Metric | Reported | Measured |
@@ -33,6 +35,8 @@ for each of seeds 0-4.
 | packed | Declutter rate (%) | 92.0 | 93.7 |
 | pile | Grasp success rate (%) | 79.5 | 68.0 |
 | pile | Declutter rate (%) | 77.0 | 66.4 |
+
+Comparison with the reported values: **retrained**. Weights trained by `run.sh` on data generated with the scripts of GIGA (paper: data of the authors' collection pipeline).
 
 <!-- results:end -->
 

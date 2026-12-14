@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "graspgen",
   "family": "grasp_generation",
   "method": "GraspGen",
@@ -26,6 +26,7 @@
       "measured_on": null,
       "reported_source": "Fig. 3 of the paper, legend, model trained on ACRONYM",
       "headline": null,
+      "comparison": null,
       "results": [
         {
           "setting": "Franka, ACRONYM test objects",

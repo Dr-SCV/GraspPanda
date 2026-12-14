@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "pointnetgpd",
   "family": "parallel_jaw",
   "method": "PointNetGPD (GraspNet-1Billion authors' revision)",
@@ -31,6 +31,10 @@
         "reported": 25.96,
         "measured": 6.38
       },
+      "comparison": {
+        "class": "different_setting",
+        "reason": "The reported value is the baseline row of the GraspNet-1Billion paper; the measured value uses `main_lr_5.model`, one of nine classifiers of graspnet/PointNetGPD_revised, with a width of 0.08 m for every grasp."
+      },
       "results": [
         {"setting": "test seen, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 25.96, "measured": 6.38},
         {"setting": "test seen, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 33.01, "measured": 8.68},
@@ -58,6 +62,10 @@
         "higher_is_better": true,
         "reported": 27.59,
         "measured": 7.93
+      },
+      "comparison": {
+        "class": "different_setting",
+        "reason": "The reported value is the baseline row of the GraspNet-1Billion paper; the measured value uses `main_lr_5.model`, one of nine classifiers of graspnet/PointNetGPD_revised, with a width of 0.08 m for every grasp."
       },
       "results": [
         {"setting": "test seen, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 27.59, "measured": 7.93},

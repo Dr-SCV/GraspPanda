@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "igd",
   "family": "clutter_removal",
   "method": "IGD",
@@ -30,6 +30,10 @@
         "higher_is_better": true,
         "reported": 92.9,
         "measured": 94.9
+      },
+      "comparison": {
+        "class": "like_for_like",
+        "reason": "Released weights with the evaluation command of the README and N=1, the default of the implementation, one process per scene type and seed."
       },
       "results": [
         {

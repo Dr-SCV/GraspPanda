@@ -18,6 +18,8 @@ grasps.
 | ACRONYM mugs | Success rate, median over mugs | 0.84 | 0.93 |
 | ACRONYM mugs | EMD, median over mugs | 0.35 | 0.3754 |
 
+Comparison with the reported values: **different setting**. All 101 ACRONYM mug grasp files (paper: 90 mugs) with meshes rebuilt from ShapeNetSem; the reported medians are read from a figure.
+
 <!-- results:end -->
 
 Reported values: medians of PoiNt-SE(3)-DiF in Fig. 12 of the paper (arXiv v4, App. III-D), read

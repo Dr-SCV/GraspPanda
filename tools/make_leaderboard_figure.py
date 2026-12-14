@@ -1,12 +1,15 @@
 """Draw the leaderboard of GraspNet-1Billion as a heat grid: a row per method, a tile per split.
 
-The rows are the RealSense leaderboard of the leaderboard page
-(:func:`tools.make_benchmark_pages.leaderboard`): the ranked rows by measured AP on test seen,
-then the rows whose setting differs from the default, not ranked and marked ``‡``. The columns
-are the test splits seen, similar and novel. The color of a tile is its measured AP on a
-one-hue ramp from 0 to :data:`SCALE` (OKLab interpolation of :attr:`Theme.stops`): slate blue
-for the ranked rows, neutral gray for the others. A tile carries its measured AP and, smaller,
-the reported AP of the same setting.
+The rows are the RealSense leaderboards of the leaderboard page
+(:func:`tools.make_benchmark_pages.ranked` and ``unranked``): one ranking per collision-filter
+setting, each by measured AP on test seen with ranks of its own, then the rows whose setting
+differs from the default, not ranked and marked ``‡``. A rank is never assigned across
+collision-filter settings. Each row names its weights (released by the authors or retrained)
+and its code (the official code or GraspPanda). The columns are the test splits seen, similar
+and novel. The color of a tile is its measured AP on a one-hue ramp from 0 to :data:`SCALE`
+(OKLab interpolation of :attr:`Theme.stops`): slate blue for the ranked rows, neutral gray for
+the others. A tile carries its measured AP and, smaller, the reported AP of a like-for-like
+row.
 
     python -m tools.make_leaderboard_figure           # requires fontTools
     python -m tools.make_leaderboard_figure --check   # exit 1 if a file is stale
@@ -42,8 +45,9 @@ INCLUDE = REPO / "docs" / "includes" / "home_leaderboard.md"
 NARROW = "(max-width: 44.9375em)"
 #: Description of the figure in the README and on the home page of the documentation.
 ALT = (
-    "Leaderboard of GraspNet-1Billion with the RealSense camera. Measured AP of each method on "
-    "test seen, test similar and test novel, with the reported values, ranked by test seen."
+    "Leaderboards of GraspNet-1Billion with the RealSense camera, one per collision-filter "
+    "setting. Measured AP of each method on test seen, test similar and test novel, with the "
+    "reported values of like-for-like rows, ranked by test seen within each setting."
 )
 FONTS = REPO / "docs" / "assets" / "fonts"
 TEXT_FONT = "Archivo.var.woff2"
@@ -55,10 +59,20 @@ SHORT_SPLITS = ("Seen", "Similar", "Novel")
 SCALE = 80.0
 TITLE = "GraspNet-1Billion, RealSense camera"
 TITLE_NARROW = "GraspNet-1Billion, RealSense"
-SUBTITLE = "Measured AP (%), ranked by test seen"
+SUBTITLE = "Measured AP (%), ranked by test seen within each collision-filter setting"
+SUBTITLE_NARROW = ("Measured AP (%), ranked by test seen", "within each collision-filter setting")
 LEGEND = ("measured", "reported")
+#: Collision-filter setting → the label of its ranking.
+SECTIONS = {
+    "off": ("Collision filter off", "the output of the model"),
+    "on": ("Collision filter on", "the output after the collision filter"),
+}
 #: Label of the rows that are not ranked; ``‡`` follows their names.
 UNRANKED = ("Not ranked ‡", "the setting differs from the default")
+#: Header of the column that names the weights and the code of a row, and their words.
+NOTE = "Weights · code"
+WEIGHTS = {"released": "released", "retrained": "retrained", "none": "no weights"}
+CODE = {"GraspPanda": "GraspPanda", "official": "official"}
 #: Minimum contrast of the text on a tile and of ink and muted on the page.
 CONTRAST = 4.5
 
@@ -134,18 +148,27 @@ class Row:
     reported: tuple[float | None, float | None, float | None]
     measured_text: tuple[str, str, str]
     reported_text: tuple[str | None, str | None, str | None]
-    setting: bool
+    setting: bool  # not ranked
+    group: str  # collision-filter setting of the ranking of the row, "" for a row not ranked
+    note: str  # weights and code of the row
+
+
+def filters() -> tuple[str, ...]:
+    """The collision-filter settings with a ranking, in the order of the leaderboard page."""
+    return tuple(tool("make_benchmark_pages").FILTERS)
 
 
 def rows() -> list[Row]:
-    """The rows of the RealSense leaderboard of the leaderboard page, in its order."""
+    """The rows of the RealSense leaderboards of the leaderboard page, in its order: the
+    ranking of each collision-filter setting, then the rows that are not ranked. The reported
+    values are those of a like-for-like row."""
     bench = tool("make_benchmark_pages")
-    dash = tool("make_reproduction_pages").DASH
     found = []
-    for line in bench.leaderboard(TABLE):
-        reported = tuple(None if value == dash else value for value in line.reported)
-        if len(reported) != 3:
-            reported = (None, None, None)
+
+    def add(line: Any, group: str) -> None:
+        reported: tuple[str | None, ...] = (None, None, None)
+        if bench.compared(line):
+            reported = tuple(line.reported)
         found.append(
             Row(
                 name=line.name,
@@ -154,25 +177,37 @@ def rows() -> list[Row]:
                 reported=tuple(None if value is None else float(value) for value in reported),  # type: ignore[arg-type]
                 measured_text=tuple(line.measured),  # type: ignore[arg-type]
                 reported_text=reported,  # type: ignore[arg-type]
-                setting=bool(line.setting),
+                setting=not group,
+                group=group,
+                note=f"{WEIGHTS[line.weights]} · {CODE[line.implementation]}",
             )
         )
+
+    for collision in bench.FILTERS:
+        for line in bench.ranked(TABLE, collision):
+            add(line, collision)
+    for line in bench.unranked(TABLE):
+        add(line, "")
     return found
 
 
 def alt_text(found: list[Row]) -> str:
     """The description of the picture: what it shows and the values of each row."""
-    ranked = [row for row in found if not row.setting]
     other = [row for row in found if row.setting]
 
     def values(row: Row) -> str:
-        return f"{row.name}: " + " / ".join(row.measured_text)
+        return f"{row.name} ({row.note.replace(' · ', ', ')}): " + " / ".join(row.measured_text)
 
     text = (
-        "GraspNet-1Billion leaderboard, RealSense camera, measured AP (%) on test seen, "
-        "test similar and test novel, ranked by test seen. "
+        "GraspNet-1Billion leaderboards, RealSense camera, measured AP (%) on test seen, "
+        "test similar and test novel, ranked by test seen within each collision-filter setting."
     )
-    text += "; ".join(f"{index}. {values(row)}" for index, row in enumerate(ranked, 1)) + "."
+    for collision in filters():
+        ranked = [row for row in found if row.group == collision]
+        if ranked:
+            text += f" {SECTIONS[collision][0]}: "
+            text += "; ".join(f"{index}. {values(row)}" for index, row in enumerate(ranked, 1))
+            text += "."
     if other:
         text += " Not ranked, with a setting that differs from the default: "
         text += "; ".join(values(row) for row in other) + "."
@@ -476,17 +511,23 @@ def scale_strip(
 
 
 def wide(theme: Theme) -> str:
-    """The README column: rank, method, venue and a tile per split with both values."""
+    """The README column: rank, method, weights and code, and a tile per split with both
+    values; one ranking per collision-filter setting, then the rows that are not ranked."""
     F = fonts()
     left, right = 8, 812
     small, text_size = 13, 15
     row_height, tile_height, gap = 34, 32, 2
-    rank_right, name_x, venue_x, tiles_x = 26, 38, 214, 300
+    rank_right, name_x, venue_x, tiles_x = 26, 38, 222, 372
     tile_width = (right - tiles_x - 2 * gap) / 3
     canvas = Canvas(WIDTHS[""])
     found = rows()
-    ranked = [row for row in found if not row.setting]
     other = [row for row in found if row.setting]
+    for row in found:
+        name = row.name + (" ‡" if row.setting else "")
+        if F["semi"].width(name, text_size) > venue_x - name_x - 6:
+            raise SystemExit(f"{row.name}: the name does not fit its column")
+        if F["regular"].width(row.note, small) > tiles_x - venue_x - 6:
+            raise SystemExit(f"{row.name}: {row.note!r} does not fit its column")
 
     canvas.text(F["semi"], TITLE, left, 22, text_size, theme.ink)
     canvas.text(F["regular"], SUBTITLE, left, 42, small, theme.muted)
@@ -498,7 +539,7 @@ def wide(theme: Theme) -> str:
         canvas.text(F["regular"], LEGEND[0], x + 12, head, small, theme.muted)
         canvas.text(F["regular"], LEGEND[1], x + tile_width - 12, head, small, theme.muted, "end")
     canvas.text(F["regular"], "Method", name_x, head, small, theme.muted)
-    canvas.text(F["regular"], "Venue", venue_x, head, small, theme.muted)
+    canvas.text(F["regular"], NOTE, venue_x, head, small, theme.muted)
 
     def draw(row: Row, rank: int | None, top: float) -> None:
         middle = top + row_height / 2
@@ -509,7 +550,7 @@ def wide(theme: Theme) -> str:
             )
         name = row.name + (" ‡" if row.setting else "")
         canvas.text(F["semi"], name, name_x, baseline, text_size, theme.ink)
-        canvas.text(F["regular"], row.venue, venue_x, baseline, small, theme.muted)
+        canvas.text(F["regular"], row.note, venue_x, baseline, small, theme.muted)
         stops = theme.gray if row.setting else theme.stops
         for column in range(3):
             x = tiles_x + column * (tile_width + gap)
@@ -529,15 +570,24 @@ def wide(theme: Theme) -> str:
                     "end",
                 )
 
-    top = head + 12
-    for rank, row in enumerate(ranked, 1):
-        draw(row, rank, top)
-        top += row_height
-    if other:
+    def section(label: tuple[str, str], top: float) -> float:
+        """The label of a group of rows; returns the top of its first row."""
         baseline = top + 28
-        width = canvas.text(F["semi"], UNRANKED[0], name_x, baseline, small, theme.ink)
-        canvas.text(F["regular"], UNRANKED[1], name_x + width + 8, baseline, small, theme.muted)
-        top += 40
+        width = canvas.text(F["semi"], label[0], name_x, baseline, small, theme.ink)
+        canvas.text(F["regular"], label[1], name_x + width + 8, baseline, small, theme.muted)
+        return top + 40
+
+    top = head - 4
+    for collision in filters():
+        ranked = [row for row in found if row.group == collision]
+        if not ranked:
+            continue
+        top = section(SECTIONS[collision], top)
+        for rank, row in enumerate(ranked, 1):  # ranks of this collision-filter setting only
+            draw(row, rank, top)
+            top += row_height
+    if other:
+        top = section(UNRANKED, top)
         for row in other:
             draw(row, None, top)
             top += row_height
@@ -545,22 +595,24 @@ def wide(theme: Theme) -> str:
 
 
 def narrow(theme: Theme) -> str:
-    """A phone: rank, method and a tile per split with the measured value."""
+    """A phone: rank, method with its weights and code, and a tile per split with the
+    measured value; one ranking per collision-filter setting."""
     F = fonts()
     left, right = 4, 336
     size = 14
+    note_size, note_line = 12, 16
     row_height, gap, line = 32, 2, 18
     rank_right, name_x, tiles_x = 20, 26, 168
     tile_width = (right - tiles_x - 2 * gap) / 3
     canvas = Canvas(WIDTHS["narrow"])
     found = rows()
-    ranked = [row for row in found if not row.setting]
     other = [row for row in found if row.setting]
 
     canvas.text(F["semi"], TITLE_NARROW, left, 20, 16, theme.ink)
-    canvas.text(F["regular"], SUBTITLE, left, 42, size, theme.muted)
-    scale_strip(canvas, theme, left, right, 58, 8, size)
-    head = 118
+    canvas.text(F["regular"], SUBTITLE_NARROW[0], left, 42, size, theme.muted)
+    canvas.text(F["regular"], SUBTITLE_NARROW[1], left, 60, size, theme.muted)
+    scale_strip(canvas, theme, left, right, 76, 8, size)
+    head = 136
     for column, label in enumerate(SHORT_SPLITS):
         x = tiles_x + column * (tile_width + gap) + tile_width / 2
         canvas.text(F["semi"], label, x, head, size, theme.ink, "middle")
@@ -568,15 +620,25 @@ def narrow(theme: Theme) -> str:
     def draw(row: Row, rank: int | None, top: float) -> float:
         name = row.name + (" ‡" if row.setting else "")
         lines = wrap(F["semi"], name, size, tiles_x - name_x - 8)
-        height = row_height + line * (len(lines) - 1)
+        if F["regular"].width(row.note, note_size) > tiles_x - name_x - 4:
+            raise SystemExit(f"{row.name}: {row.note!r} does not fit its column")
+        height = row_height + line * (len(lines) - 1) + note_line
         middle = top + height / 2
-        baseline = middle + 5 - line / 2 * (len(lines) - 1)
+        baseline = middle + 5 - (line * (len(lines) - 1) + note_line) / 2
         if rank is not None:
             canvas.text(
                 F["regular"], str(rank), rank_right, baseline, size, theme.muted, "end", True
             )
         for index, words in enumerate(lines):
             canvas.text(F["semi"], words, name_x, baseline + line * index, size, theme.ink)
+        canvas.text(
+            F["regular"],
+            row.note,
+            name_x,
+            baseline + line * (len(lines) - 1) + note_line,
+            note_size,
+            theme.muted,
+        )
         stops = theme.gray if row.setting else theme.stops
         for column in range(3):
             x = tiles_x + column * (tile_width + gap)
@@ -593,14 +655,23 @@ def narrow(theme: Theme) -> str:
             )
         return height
 
-    top = head + 8
-    for rank, row in enumerate(ranked, 1):
-        top += draw(row, rank, top)
+    def section(label: tuple[str, str], top: float) -> float:
+        """The label of a group of rows on two lines; returns the top of its first row."""
+        canvas.text(F["semi"], label[0], name_x, top + 30, size, theme.ink)
+        words = label[1][0].upper() + label[1][1:] + "."
+        canvas.text(F["regular"], words, name_x, top + 50, size, theme.muted)
+        return top + 60
+
+    top = head - 8
+    for collision in filters():
+        ranked = [row for row in found if row.group == collision]
+        if not ranked:
+            continue
+        top = section(SECTIONS[collision], top)
+        for rank, row in enumerate(ranked, 1):  # ranks of this collision-filter setting only
+            top += draw(row, rank, top)
     if other:
-        canvas.text(F["semi"], UNRANKED[0], name_x, top + 30, size, theme.ink)
-        label = UNRANKED[1][0].upper() + UNRANKED[1][1:] + "."
-        canvas.text(F["regular"], label, name_x, top + 50, size, theme.muted)
-        top += 60
+        top = section(UNRANKED, top)
         for row in other:
             top += draw(row, None, top)
     return canvas.svg(top + 6, alt_text(found))

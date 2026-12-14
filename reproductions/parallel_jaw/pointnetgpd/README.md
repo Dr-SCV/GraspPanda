@@ -26,6 +26,8 @@ GraspNet-1Billion and evaluates the predictions with the GraspPanda evaluator.
 | test novel, collision filter on | AP0.8 (%) | 9.89 | 3.56 |
 | test novel, collision filter on | AP0.4 (%) | 2.74 | 0.65 |
 
+Comparison with the reported values: **different setting**. The reported value is the baseline row of the GraspNet-1Billion paper; the measured value uses `main_lr_5.model`, one of nine classifiers of graspnet/PointNetGPD_revised, with a width of 0.08 m for every grasp.
+
 **PointNetGPD, Kinect**
 
 | Setting | Metric | Reported | Measured |
@@ -39,6 +41,8 @@ GraspNet-1Billion and evaluates the predictions with the GraspPanda evaluator.
 | test novel, collision filter on | AP (%) | 10.66 | 3.14 |
 | test novel, collision filter on | AP0.8 (%) | 11.24 | 3.82 |
 | test novel, collision filter on | AP0.4 (%) | 3.21 | 1.14 |
+
+Comparison with the reported values: **different setting**. The reported value is the baseline row of the GraspNet-1Billion paper; the measured value uses `main_lr_5.model`, one of nine classifiers of graspnet/PointNetGPD_revised, with a width of 0.08 m for every grasp.
 
 <!-- results:end -->
 

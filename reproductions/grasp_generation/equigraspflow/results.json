@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "equigraspflow",
   "family": "grasp_generation",
   "method": "EquiGraspFlow",
@@ -30,6 +30,10 @@
         "higher_is_better": false,
         "reported": 0.3417,
         "measured": 0.3422
+      },
+      "comparison": {
+        "class": "like_for_like",
+        "reason": "Released weights with `test_full.py` for the EMD rows; the success rates are not like-for-like: they use the Isaac Gym evaluator of SE(3)-DiffusionFields without the shaking step of the paper."
       },
       "results": [
         {
@@ -113,6 +117,10 @@
         "higher_is_better": false,
         "reported": 0.3032,
         "measured": 0.3028
+      },
+      "comparison": {
+        "class": "like_for_like",
+        "reason": "Released weights with `test_partial.py` for the EMD rows; the success rates are not like-for-like: they use the Isaac Gym evaluator of SE(3)-DiffusionFields without the shaking step of the paper, on 100 grasps per input (paper: 25)."
       },
       "results": [
         {

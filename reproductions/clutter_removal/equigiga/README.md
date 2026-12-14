@@ -25,6 +25,8 @@ for each of seeds 0-4.
 | pile | Grasp success rate (%) | 79.1 | 67.2 |
 | pile | Declutter rate (%) | 77.3 | 64.0 |
 
+Comparison with the reported values: **like-for-like**. Released weights `full_equigiga_packed_dex.pt` and `full_equigiga_pile_dex.pt` with the validation command of the README; no difference from the paper is recorded.
+
 **EquiGIGA, retrained, packed**
 
 | Setting | Metric | Reported | Measured |
@@ -32,12 +34,16 @@ for each of seeds 0-4.
 | packed | Grasp success rate (%) | 94.5 | 94.0 |
 | packed | Declutter rate (%) | 91.4 | 92.2 |
 
+Comparison with the reported values: **retrained**. Weights trained by `run.sh` on data generated with the scripts of GIGA (paper: data of the authors' collection pipeline).
+
 **EquiGIGA, retrained, pile**
 
 | Setting | Metric | Reported | Measured |
 |---|---|---:|---:|
 | pile | Grasp success rate (%) | 79.1 | 72.0 |
 | pile | Declutter rate (%) | 77.3 | 60.4 |
+
+Comparison with the reported values: **retrained**. Weights trained by `run.sh` on data generated with the scripts of GIGA (paper: data of the authors' collection pipeline).
 
 <!-- results:end -->
 

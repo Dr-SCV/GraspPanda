@@ -26,6 +26,8 @@ RealSense test split, without and with the collision filter of `test.py` (`--col
 | test similar, collision filter on | AP (%) | 54.81 | 61.33 |
 | test novel, collision filter on | AP (%) | 24.31 | 25.97 |
 
+Comparison with the reported values: **retrained**. Weights trained by `run.sh` with graspnet/graspness_unofficial, a fork of rhett-chen/graspness_implementation.
+
 <!-- results:end -->
 
 Reported values: Table 2 of the paper, row "Ours" (RealSense, without the collision filter). The

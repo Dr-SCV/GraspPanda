@@ -23,6 +23,8 @@ of [SE(3)-DiffusionFields](../se3dif).
 | Bowl | Success rate (%) | 59.67 | 44.17 |
 | Pencil | Success rate (%) | 88.71 | 61.67 |
 
+Comparison with the reported values: **different setting**. The reported value is from the EquiGraspFlow paper, for a PyTorch port retrained on four categories with a VAE sampler; the measured value uses the released GAN checkpoint trained on all ACRONYM categories, in Isaac Gym without the shaking step.
+
 **6-DoF GraspNet, partial point clouds**
 
 | Setting | Metric | Reported | Measured |
@@ -31,6 +33,8 @@ of [SE(3)-DiffusionFields](../se3dif).
 | Mug | Success rate (%) | 24.99 | 37.93 |
 | Bowl | Success rate (%) | 18.89 | 40.23 |
 | Pencil | Success rate (%) | 60.97 | 63.74 |
+
+Comparison with the reported values: **different setting**. The reported value is from the EquiGraspFlow paper, for a PyTorch port retrained on four categories with a VAE sampler; the measured value uses the released GAN checkpoint in Isaac Gym without the shaking step, with 100 grasps per input (reported: 25).
 
 <!-- results:end -->
 

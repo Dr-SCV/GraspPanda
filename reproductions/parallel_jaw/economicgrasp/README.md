@@ -25,6 +25,8 @@ weights on the RealSense test split of GraspNet-1Billion, without the collision 
 | test novel, collision filter off | AP0.8 (%) | — | 31.08 |
 | test novel, collision filter off | AP0.4 (%) | — | 13.69 |
 
+Comparison with the reported values: **like-for-like**. Released weights with the test command of the README, which leaves the collision filter off; the README and the paper do not state the filter setting of the reported values.
+
 <!-- results:end -->
 
 Reported values: results table in the README of the official implementation (RealSense).

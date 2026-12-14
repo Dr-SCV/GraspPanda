@@ -23,6 +23,8 @@ random view per grasp attempt, Gaussian noise on the points, and 100 rounds for 
 | pile | Grasp success rate (%) | 92.0 | 90.4 |
 | pile | Declutter rate (%) | 94.1 | 93.0 |
 
+Comparison with the reported values: **like-for-like**. Released weights and `config.yaml` with `scripts/test_icgnet.py` of the official benchmark repository.
+
 <!-- results:end -->
 
 Reported values: Table II of the paper. Measured values are means over the 4 runs.

@@ -15,6 +15,8 @@ grasps. This folder evaluates the released weights on PRISM-Test with `prism_tes
 |---|---|---:|---:|
 | PRISM-Test | Top-1 accuracy (%) | 62.5 | 63.54 |
 
+Comparison with the reported values: **different setting**. The repository has no PRISM-Test evaluation script; the scoring script is written for the reproduction from the rule that the authors state in an issue.
+
 <!-- results:end -->
 
 Reported values: Table 1 of the paper.

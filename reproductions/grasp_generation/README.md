@@ -5,18 +5,18 @@
 
 Generative models that sample grasps for a single object. The benchmarks use objects of ACRONYM and DA2. The metrics include grasp success rate in simulation (Isaac Gym, PyBullet or Isaac Sim), earth mover's distance (EMD) to reference grasps and precision-coverage AUC.
 
-| Method | Venue | Weights | Headline metric | Reported | Measured |
-|---|---|---|---|---:|---:|
-| [6-DoF GraspNet, full point clouds](6dof-graspnet/) | ICCV 2019 | released | Laptop, success rate (%) | 59.11 | 28.03 |
-| [6-DoF GraspNet, partial point clouds](6dof-graspnet/) | ICCV 2019 | released | Laptop, success rate (%) | 17.18 | 28.10 |
-| [CGDF, DA2](cgdf/) | IROS 2024 | released | — | — | unavailable |
-| [EquiGraspFlow, full point clouds](equigraspflow/) | CoRL 2024 | released | Laptop, EMD | 0.3417 | 0.3422 |
-| [EquiGraspFlow, partial point clouds](equigraspflow/) | CoRL 2024 | released | Laptop, EMD | 0.3032 | 0.3028 |
-| [GraspGen, Franka](graspgen/) | ICRA 2026 | released | — | — | unavailable |
-| [GraspGen-X, zero-shot](graspgen-x/) | CVPR 2026 | released | — | — | unavailable |
-| [GraspLDM, full point clouds](graspldm/) | IEEE Access 2024 | released | test objects kept by the ground-truth filter, success rate, median over objects | 0.792 | 0.480 |
-| [NGDF, per-object models](ngdf/) | ICRA 2023 | released | Bottle, grasp success | 0.88 | 0.88 |
-| [SE(3)-DiffusionFields, mugs](se3dif/) | ICRA 2023 | released | ACRONYM mugs, success rate, median over mugs | 0.84 | 0.93 |
+| Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
+|---|---|---|---|---:|---:|---|---|
+| [6-DoF GraspNet, full point clouds](6dof-graspnet/) | ICCV 2019 | released | Laptop, success rate (%) | 59.11 | 28.03 | — | **different setting**: The reported value is from the EquiGraspFlow paper, for a PyTorch port retrained on four categories with a VAE sampler; the measured value uses the released GAN checkpoint trained on all ACRONYM categories, in Isaac Gym without the shaking step. |
+| [6-DoF GraspNet, partial point clouds](6dof-graspnet/) | ICCV 2019 | released | Laptop, success rate (%) | 17.18 | 28.10 | — | **different setting**: The reported value is from the EquiGraspFlow paper, for a PyTorch port retrained on four categories with a VAE sampler; the measured value uses the released GAN checkpoint in Isaac Gym without the shaking step, with 100 grasps per input (reported: 25). |
+| [CGDF, DA2](cgdf/) | IROS 2024 | released | — | — | unavailable | — | — |
+| [EquiGraspFlow, full point clouds](equigraspflow/) | CoRL 2024 | released | Laptop, EMD | 0.3417 | 0.3422 | +0.0005 | like-for-like |
+| [EquiGraspFlow, partial point clouds](equigraspflow/) | CoRL 2024 | released | Laptop, EMD | 0.3032 | 0.3028 | −0.0004 | like-for-like |
+| [GraspGen, Franka](graspgen/) | ICRA 2026 | released | — | — | unavailable | — | — |
+| [GraspGen-X, zero-shot](graspgen-x/) | CVPR 2026 | released | — | — | unavailable | — | — |
+| [GraspLDM, full point clouds](graspldm/) | IEEE Access 2024 | released | test objects kept by the ground-truth filter, success rate, median over objects | 0.792 | 0.480 | — | **different setting**: 230 test objects of 21 categories (paper: 400 objects of 63 categories), the success test of SE(3)-DiffusionFields in place of the test of the paper, and a recomputed ground-truth filter. |
+| [NGDF, per-object models](ngdf/) | ICRA 2023 | released | Bottle, grasp success | 0.88 | 0.88 | — | **different setting**: Learning rate 1e-3, the default of the released `evaluate.py` and `perobj.sh` (paper: 1e-4). |
+| [SE(3)-DiffusionFields, mugs](se3dif/) | ICRA 2023 | released | ACRONYM mugs, success rate, median over mugs | 0.84 | 0.93 | — | **different setting**: All 101 ACRONYM mug grasp files (paper: 90 mugs) with meshes rebuilt from ShapeNetSem; the reported medians are read from a figure. |
 
 - Usage, requirements and table columns: [`reproductions/README.md`](../README.md)
 - All metrics, differences from the paper and notes of each method: [documentation](https://dr-scv.github.io/GraspPanda/reproductions/grasp_generation/)

@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "se3dif",
   "family": "grasp_generation",
   "method": "SE(3)-DiffusionFields",
@@ -30,6 +30,10 @@
         "higher_is_better": true,
         "reported": 0.84,
         "measured": 0.93
+      },
+      "comparison": {
+        "class": "different_setting",
+        "reason": "All 101 ACRONYM mug grasp files (paper: 90 mugs) with meshes rebuilt from ShapeNetSem; the reported medians are read from a figure."
       },
       "results": [
         {

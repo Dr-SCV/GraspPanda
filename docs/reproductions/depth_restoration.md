@@ -11,17 +11,17 @@ hide:
 
 Methods that restore the depth of transparent and specular objects from RGB-D or stereo images. The benchmarks are ClearGrasp, TransCG, STD, DREDS, HISS and HAMMER. The metrics are RMSE, MAE and REL against ground-truth depth, and the share of pixels within a ratio δ of the ground truth.
 
-| Method | Venue | Weights | Headline metric | Reported | Measured |
-|---|---|---|---|---:|---:|
-| [CDM-D435](#cdm) | <span class="gp-nowrap">ICLR 2026</span> | released | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> |
-| [CDM-L515](#cdm) | <span class="gp-nowrap">ICLR 2026</span> | released | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> |
-| [ClearGrasp](#cleargrasp) | <span class="gp-nowrap">ICRA 2020</span> | released | real-known, RMSE (m) | 0.039 | 0.039 |
-| [D3RoMa, Left+Right+Raw, HISS](#d3roma) | <span class="gp-nowrap">CoRL 2024</span> | released | HISS, RMSE (m) | 0.0378 | 0.0831 |
-| [D3RoMa, RGB+Raw, HISS](#d3roma) | <span class="gp-nowrap">CoRL 2024</span> | released | HISS, RMSE (m) | 0.0378 | 0.0909 |
-| [D3RoMa, RGB+Raw, STD](#d3roma) | <span class="gp-nowrap">CoRL 2024</span> | released | STD-CatKnown, RMSE (m) | 0.0109 | 0.0170 |
-| [DFNet, paper checkpoint](#dfnet) | <span class="gp-nowrap">RA-L 2022</span> | released | TransCG test, RMSE (m) | 0.018 | 0.018 |
-| [DFNet, 2022-10-14 checkpoint](#dfnet) | <span class="gp-nowrap">RA-L 2022</span> | released | TransCG test, RMSE (m) | 0.018 | 0.018 |
-| [SwinDRNet](#swindrnet) | <span class="gp-nowrap">ECCV 2022</span> | released | STD-CatKnown, RMSE (m) | 0.015 | 0.015 |
+| Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
+|---|---|---|---|---:|---:|---|---|
+| [CDM-D435](#cdm) | <span class="gp-nowrap">ICLR 2026</span> | released | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> | — | — |
+| [CDM-L515](#cdm) | <span class="gp-nowrap">ICLR 2026</span> | released | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> | — | — |
+| [ClearGrasp](#cleargrasp) | <span class="gp-nowrap">ICRA 2020</span> | released | real-known, RMSE (m) | 0.039 | 0.039 | 0.000 | like-for-like |
+| [D3RoMa, Left+Right+Raw, HISS](#d3roma) | <span class="gp-nowrap">CoRL 2024</span> | released | HISS, RMSE (m) | 0.0378 | 0.0831 | — | **different setting**: Released weights trained on mixed datasets, evaluated with the configuration shipped with them: 10 sampling steps without alignment (per-benchmark configuration: 128 steps with alignment), on 195 frames of the released test set (paper: 300 images). |
+| [D3RoMa, RGB+Raw, HISS](#d3roma) | <span class="gp-nowrap">CoRL 2024</span> | released | HISS, RMSE (m) | 0.0378 | 0.0909 | — | **different setting**: Released weights trained on mixed datasets, evaluated with the configuration shipped with them: 10 sampling steps without alignment (per-benchmark configuration: 128 steps with alignment), on 195 frames of the released test set (paper: 300 images). |
+| [D3RoMa, RGB+Raw, STD](#d3roma) | <span class="gp-nowrap">CoRL 2024</span> | released | STD-CatKnown, RMSE (m) | 0.0109 | 0.0170 | — | **different setting**: The reported model is trained on DREDS and its weights are not released; measured with the mixed-dataset weights, 10 sampling steps and no alignment. |
+| [DFNet, paper checkpoint](#dfnet) | <span class="gp-nowrap">RA-L 2022</span> | released | TransCG test, RMSE (m) | 0.018 | 0.018 | 0.000 | like-for-like |
+| [DFNet, 2022-10-14 checkpoint](#dfnet) | <span class="gp-nowrap">RA-L 2022</span> | released | TransCG test, RMSE (m) | 0.018 | 0.018 | 0.000 | like-for-like |
+| [SwinDRNet](#swindrnet) | <span class="gp-nowrap">ECCV 2022</span> | released | STD-CatKnown, RMSE (m) | 0.015 | 0.015 | 0.000 | like-for-like |
 
 - Column definitions: [Table columns](index.md#table-columns)
 - Scripts: [`reproductions/depth_restoration`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/depth_restoration)
@@ -95,6 +95,7 @@ Methods that restore the depth of transparent and specular objects from RGB-D or
     - Benchmark: ClearGrasp test and validation sets, real and synthetic images
     - Evaluator: official implementation
     - Reported values: Table I of the paper
+    - Comparison with the reported values: **like-for-like**. Released weights and `config.yaml.sample` with `eval_depth_completion.py` on the splits of the reported table.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -154,6 +155,7 @@ Methods that restore the depth of transparent and specular objects from RGB-D or
     - Benchmark: HISS test set, 195 frames
     - Evaluator: official implementation
     - Reported values: Table 11 of the paper (Appendix H)
+    - Comparison with the reported values: **different setting**. Released weights trained on mixed datasets, evaluated with the configuration shipped with them: 10 sampling steps without alignment (per-benchmark configuration: 128 steps with alignment), on 195 frames of the released test set (paper: 300 images).
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -170,6 +172,7 @@ Methods that restore the depth of transparent and specular objects from RGB-D or
     - Benchmark: HISS test set, 195 frames
     - Evaluator: official implementation
     - Reported values: Table 11 of the paper (Appendix H)
+    - Comparison with the reported values: **different setting**. Released weights trained on mixed datasets, evaluated with the configuration shipped with them: 10 sampling steps without alignment (per-benchmark configuration: 128 steps with alignment), on 195 frames of the released test set (paper: 300 images).
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -186,6 +189,7 @@ Methods that restore the depth of transparent and specular objects from RGB-D or
     - Benchmark: STD-CatKnown and STD-CatNovel
     - Evaluator: official implementation
     - Reported values: Table 2 of the paper, D3RoMa conditioned on RGB+Raw without guidance
+    - Comparison with the reported values: **different setting**. The reported model is trained on DREDS and its weights are not released; measured with the mixed-dataset weights, 10 sampling steps and no alignment.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -239,6 +243,7 @@ Methods that restore the depth of transparent and specular objects from RGB-D or
     - Benchmark: TransCG test split, 52 scenes, 23,524 images
     - Evaluator: official implementation
     - Reported values: Table II of the paper
+    - Comparison with the reported values: **like-for-like**. Released checkpoint of the paper with `test.py` and `configs/default.yaml` of its commit.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -255,6 +260,7 @@ Methods that restore the depth of transparent and specular objects from RGB-D or
     - Benchmark: TransCG test split, 52 scenes, 23,524 images
     - Evaluator: official implementation
     - Reported values: `assets/docs/DFNet.md` of the repository at `135f9e0`
+    - Comparison with the reported values: **like-for-like**. Released checkpoint of 2022-10-14 with `test.py` and `configs/default.yaml` of its commit; the reported values are those of the repository for this checkpoint.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -293,6 +299,7 @@ Methods that restore the depth of transparent and specular objects from RGB-D or
     - Benchmark: STD-CatKnown, STD-CatNovel, DREDS-CatKnown test split and DREDS-CatNovel, all objects
     - Evaluator: official implementation
     - Reported values: Table 2 of the paper
+    - Comparison with the reported values: **like-for-like**. Released weights with `inference.py`; batch size 2 evaluates every frame (the default of 64 drops the last incomplete batch), and the DREDS-CatKnown archive holds 19,318 frames (paper: 19,380).
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|

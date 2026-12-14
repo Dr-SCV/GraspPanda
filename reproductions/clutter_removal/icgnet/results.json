@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "icgnet",
   "family": "clutter_removal",
   "method": "ICGNet",
@@ -30,6 +30,10 @@
         "higher_is_better": true,
         "reported": 97.7,
         "measured": 98.4
+      },
+      "comparison": {
+        "class": "like_for_like",
+        "reason": "Released weights and `config.yaml` with `scripts/test_icgnet.py` of the official benchmark repository."
       },
       "results": [
         {

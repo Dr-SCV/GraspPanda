@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "maplegrasp",
   "family": "planar_language",
   "method": "MapleGrasp",
@@ -26,6 +26,7 @@
       "measured_on": null,
       "reported_source": "Table 2 of the paper",
       "headline": null,
+      "comparison": null,
       "results": [
         {
           "setting": "test",

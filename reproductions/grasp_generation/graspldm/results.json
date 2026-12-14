@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "graspldm",
   "family": "grasp_generation",
   "method": "GraspLDM",
@@ -30,6 +30,10 @@
         "higher_is_better": true,
         "reported": 0.792,
         "measured": 0.48
+      },
+      "comparison": {
+        "class": "different_setting",
+        "reason": "230 test objects of 21 categories (paper: 400 objects of 63 categories), the success test of SE(3)-DiffusionFields in place of the test of the paper, and a recomputed ground-truth filter."
       },
       "results": [
         {
