@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import shutil
+import sys
 import urllib.request
 from pathlib import Path
 
@@ -43,11 +44,19 @@ def fetch(url: str | None, sha256: str, *, cache_dir: str | Path | None = None) 
         return target
     temporary = target.with_suffix(target.suffix + ".part")
     source = url[7:] if url.startswith("file://") else url
-    if "://" in source:
-        with urllib.request.urlopen(source) as response, open(temporary, "wb") as handle:
-            shutil.copyfileobj(response, handle)
-    else:
-        shutil.copyfile(source, temporary)
+    try:
+        if "://" in source:
+            print(f"downloading {url} to {target}", file=sys.stderr)
+            with (
+                urllib.request.urlopen(source, timeout=60) as response,
+                open(temporary, "wb") as handle,
+            ):
+                shutil.copyfileobj(response, handle)
+        else:
+            shutil.copyfile(source, temporary)
+    except BaseException:
+        temporary.unlink(missing_ok=True)
+        raise
     actual = sha256_of(temporary)
     if actual != sha256:
         temporary.unlink()

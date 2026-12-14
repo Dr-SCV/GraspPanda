@@ -556,7 +556,7 @@ grasppanda compose \
 
 ## Notes
 
-- The retrained weights are not released.
+- Retrained weights of `sbg_pointnet2-transformer_g1b-realsense_18e` and `sbg_pointnet2-transformer_g1b-realsense-to-gc6d-d435_18e`: [`sbg_pointnet2-transformer_g1b-realsense_18e_seed0.pth`](https://huggingface.co/IkariShinji/GraspPanda/blob/0b0be2d7adaf8c138f74a19a8a618a7006d5d333/library/scale_balanced_grasp/sbg_pointnet2-transformer_g1b-realsense_18e_seed0.pth). They load without conversion. License: CC BY-NC-SA 4.0.
 - The test pipeline crops the point cloud to the workspace with the segmentation masks of the dataset (`gt_assisted: workspace`).
 - [`tests/integration/test_sbg_parity.py`](https://github.com/Dr-SCV/GraspPanda/blob/main/tests/integration/test_sbg_parity.py) compares the output of each stage with the official implementation, with the same weights loaded into both.
 

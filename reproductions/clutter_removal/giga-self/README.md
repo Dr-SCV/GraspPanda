@@ -83,6 +83,11 @@ Variables common to all scripts: [`reproductions/README.md`](../../README.md#env
 
 ## Notes
 
+- Retrained weights: `giga_packed.pt` and `giga_pile.pt` in the folder
+  [`reproductions/clutter_removal/giga-self/`](https://huggingface.co/IkariShinji/GraspPanda/tree/main/reproductions/clutter_removal/giga-self)
+  of the Hugging Face repository
+  [IkariShinji/GraspPanda](https://huggingface.co/IkariShinji/GraspPanda). License: MIT. The model
+  card of that repository gives the evaluation command.
 - Grasp success rate is the share of grasp attempts that succeed. Declutter rate is the share of
   placed objects that are removed. Both are averaged over the seeds.
 - Population standard deviation over the 5 seeds, as grasp success rate / declutter rate: 2.6 / 3.1

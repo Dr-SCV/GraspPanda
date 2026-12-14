@@ -445,7 +445,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 
     **GSNet, retrained, RealSense**
 
-    - Weights: retrained
+    - Weights: [retrained](https://huggingface.co/IkariShinji/GraspPanda/tree/main/reproductions/parallel_jaw/gsnet)
     - Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter off and on
     - Evaluator: GraspPanda (equal to graspnetAPI)
     - Reported values: Table 2 of the paper, row "Ours" (RealSense, without the collision filter); with the collision filter: the paper, as in configs/gsnet/metafile.yaml
@@ -941,7 +941,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 
     **ZeroGrasp, retrained, RealSense**
 
-    - Weights: retrained
+    - Weights: [retrained](https://huggingface.co/IkariShinji/GraspPanda/tree/main/reproductions/parallel_jaw/zerograsp)
     - Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), ground-truth instance masks, input adapter `g1b_dump.py`
     - Evaluator: GraspPanda (equal to graspnetAPI)
     - Reported values: Table 3 of the paper, model trained on GraspNet-1Billion

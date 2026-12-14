@@ -164,6 +164,11 @@ Variables common to all reproductions, including `GRASPPANDA_DATA`, `GRASPPANDA_
 
 ## Notes
 
+- Retrained weights: `diffusion-suction_suctionnet-realsense.tar` in the folder
+  [`reproductions/suction/diffusion-suction/`](https://huggingface.co/IkariShinji/GraspPanda/tree/main/reproductions/suction/diffusion-suction)
+  of the Hugging Face repository
+  [IkariShinji/GraspPanda](https://huggingface.co/IkariShinji/GraspPanda). License: CC BY-NC-SA 4.0.
+  The model card of that repository gives the evaluation command.
 - A suction grasp counts as a success when the product of its seal score and its wrench score
   reaches a threshold. AP is the precision of the top-k suction grasps of a view, averaged over
   k = 1 to 50 (top-50) or taken at k = 1 (top-1), over the thresholds 0.2, 0.4, 0.6 and 0.8, and
@@ -176,8 +181,7 @@ Variables common to all reproductions, including `GRASPPANDA_DATA`, `GRASPPANDA_
 - Training follows the schedule of `train.py`: 500 epochs, Adam, learning rate 1e-3 multiplied by
   0.7 every 80 epochs, a new data chunk every 3 epochs, 2 mm noise on the input points and
   validation every 10 epochs after epoch 50.
-- The recorded results use the checkpoint with the lowest validation loss, epoch 460 of 500. The
-  checkpoint is not distributed.
+- The recorded results use the checkpoint with the lowest validation loss, epoch 460 of 500.
 - At test time the network reads the point coordinates and their Open3D normals. The label maps of
   the h5 files are not network inputs. The ground-truth segmentation enters through the workspace
   crop.

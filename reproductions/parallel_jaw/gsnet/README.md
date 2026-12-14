@@ -148,6 +148,12 @@ Variables common to all scripts:
 
 ## Notes
 
+- Retrained weights: `gsnet_graspness-unofficial_g1b-realsense_10e.tar` in the folder
+  [`reproductions/parallel_jaw/gsnet/`](https://huggingface.co/IkariShinji/GraspPanda/tree/main/reproductions/parallel_jaw/gsnet)
+  of the Hugging Face repository
+  [IkariShinji/GraspPanda](https://huggingface.co/IkariShinji/GraspPanda). License:
+  GraspNet-baseline Software License Agreement and CC BY-NC-SA 4.0, non-commercial research use. The
+  model card of that repository gives the evaluation command.
 - License: the repository is distributed under the GraspNet-baseline Software License Agreement
   of Shanghai Jiao Tong University, which permits academic and non-profit research use only.
 - Library method: [GSNet](../../../configs/gsnet/README.md), with results in the

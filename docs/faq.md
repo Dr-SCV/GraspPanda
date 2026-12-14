@@ -48,9 +48,11 @@ dataset folder. [Datasets](user_guides/datasets.md) lists the folders, and
 
 ### Does GraspPanda host weights?
 
-No. Each method page links the released weights of its method and gives the command that
-converts them to a GraspPanda checkpoint
-([Inference with released weights](get_started/run_a_method.md)).
+The Hugging Face repository [IkariShinji/GraspPanda](https://huggingface.co/IkariShinji/GraspPanda) hosts the retrained
+weights of the library configs, which `grasppanda demo` and `GraspInferencer` download when no
+weights are given, and those of the reproduction scripts, with the license of each folder.
+Released weights stay at the source of each method, and each method page gives their link and
+conversion command ([Inference with released weights](get_started/run_a_method.md)).
 
 ### Which license does GraspPanda have?
 

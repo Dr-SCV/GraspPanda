@@ -38,10 +38,10 @@ Protocol `graspnet1b-sv-v1`.
 |  | not stated | Reported | — | 60.26 | 48.59 | 18.43 | README of the official implementation, row "In paper" |
 |  | on | Reported | — | 61.17 | 47.02 | 19.37 | README of the official implementation, row "In repo" |
 
-The README of the official implementation and the paper do not state the collision-filter
-setting of their results. The rows "In repo" are listed under `on`, the setting of the
-released test script: `test_graspnet.py` applies its collision filter to every prediction. No
-script is released for the rows "In paper", which stay `not stated`.
+The README of the official implementation and the paper do not state the collision-filter setting.
+The rows "In repo" are listed under `on`, the setting of the released test script:
+`test_graspnet.py` applies its collision filter to every prediction. No script is released for the
+rows "In paper", which stay `not stated`.
 
 ### GraspClutter6D
 
@@ -60,7 +60,28 @@ The GraspClutter6D paper reports no value for HGGD.
 
 ## Weights
 
-The retrained weights are not released. Released weights of the official implementation, in its
+Retrained weights, which load without conversion:
+
+| Config | File | SHA-256 |
+|---|---|---|
+| `hggd_r34w8_g1b-realsense_15e` | [`hggd_r34w8_g1b-realsense_15e_labels-1cm-30deg_seed0.pth`](https://huggingface.co/IkariShinji/GraspPanda/blob/main/library/hggd/hggd_r34w8_g1b-realsense_15e_labels-1cm-30deg_seed0.pth) | `71b91709aaed24e2e6c9a8364db2c350bb50969007383f97391edb1393c7b07f` |
+| `hggd_r34w8_g1b-kinect_15e` | [`hggd_r34w8_g1b-kinect_15e_labels-1cm-30deg_seed0.pth`](https://huggingface.co/IkariShinji/GraspPanda/blob/main/library/hggd/hggd_r34w8_g1b-kinect_15e_labels-1cm-30deg_seed0.pth) | `62e8841991d5b88c8e8ffe63c24754654f98cfc41848f2f8b564f344b600074d` |
+
+License: CC BY-NC-SA 4.0. The weights are trained on GraspNet-1Billion (CC BY-NC-SA 4.0).
+
+`grasppanda demo` and `GraspInferencer` download and check these files when no weights are
+given. Evaluation:
+
+```bash
+curl -LO https://huggingface.co/IkariShinji/GraspPanda/resolve/0b0be2d7adaf8c138f74a19a8a618a7006d5d333/library/hggd/hggd_r34w8_g1b-realsense_15e_labels-1cm-30deg_seed0.pth
+grasppanda test hggd/hggd_r34w8_g1b-realsense_15e \
+    --weights hggd_r34w8_g1b-realsense_15e_labels-1cm-30deg_seed0.pth
+curl -LO https://huggingface.co/IkariShinji/GraspPanda/resolve/0b0be2d7adaf8c138f74a19a8a618a7006d5d333/library/hggd/hggd_r34w8_g1b-kinect_15e_labels-1cm-30deg_seed0.pth
+grasppanda test hggd/hggd_r34w8_g1b-kinect_15e \
+    --weights hggd_r34w8_g1b-kinect_15e_labels-1cm-30deg_seed0.pth
+```
+
+Released weights of the official implementation, in its
 [download folder](https://cloud.tsinghua.edu.cn/d/e3edfc2c8b114513b7eb/):
 
 | Camera | File | SHA-256 |
@@ -77,8 +98,7 @@ python -m tools.convert_checkpoint HGGD_kinect_checkpoint hggd_kinect.pth \
     --source-format hggd --camera kinect
 ```
 
-Run the commands from the root of the repository. They write the GraspPanda checkpoints
-`hggd_realsense.pth` and `hggd_kinect.pth`.
+Run the commands from the root of the repository.
 
 ## Usage
 
@@ -101,10 +121,9 @@ evaluates the variants `raw` and `cd` and writes one result record per variant.
 - The variant `cd` applies `ModelFreeCollisionFilter` to the 25,600 sampled points with a voxel
   size of 0.01 m, followed by `GraspNMS`. The test script of the official implementation
   writes this output.
-- The per-view labels use a suppression of 1 cm and 30° (`convert_grasp.py` of the official
-  implementation: 2 cm and 60°).
-- `--opts data.train.dataset.view_grasps.nms_distance=0.02 data.train.dataset.view_grasps.nms_angle=60.0`
-  selects the label settings of `convert_grasp.py`.
+- The per-view labels use a suppression of 1 cm and 30°.
+  `--opts data.train.dataset.view_grasps.nms_distance=0.02 data.train.dataset.view_grasps.nms_angle=60.0`
+  selects 2 cm and 60°, the setting of `convert_grasp.py` of the official implementation.
 - [`projects/hggd_labels`](../../projects/hggd_labels/) holds the results with other label
   settings and with the released label files.
 - The training recipe follows `train_graspnet.sh` of the official implementation: 15 epochs,

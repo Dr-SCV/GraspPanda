@@ -282,7 +282,16 @@ class GraspInferencer:
             if not path.is_file():
                 raise EngineError(f"weights file not found: {path}")
             return path
-        found, reason = zoo_weights(self.config.path) if self.config.path else (None, "")
+        from grasppanda.hub.weights import ChecksumError
+
+        try:
+            found, reason = zoo_weights(self.config.path) if self.config.path else (None, "")
+        except (OSError, ChecksumError) as error:
+            raise EngineError(
+                f"the retrained weights of this config could not be downloaded: {error}. "
+                "configs/<method>/README.md links the file; pass it with weights=... "
+                "(--weights FILE)."
+            ) from None
         if found is not None:
             return found
         raise EngineError(

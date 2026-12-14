@@ -65,8 +65,23 @@ GraspClutter6D, RealSense D435.
 
 ## Weights
 
-The retrained weights are not released. The repository `graspnet/graspness_unofficial` links
-weights for RealSense:
+Retrained weights. The configs `gsnet_sunet14_g1b-realsense_10e` and
+`gsnet_sunet14_g1b-realsense-to-gc6d-d435_10e` load them without conversion:
+
+- File: [`gsnet_sunet14_g1b-realsense_10e_seed0.pth`](https://huggingface.co/IkariShinji/GraspPanda/blob/main/library/gsnet/gsnet_sunet14_g1b-realsense_10e_seed0.pth) on Hugging Face
+- SHA-256: `829ad72d130d7bb8f5bcc28b61c5f9f32675530383b0c5be8ad6f6cb7a0d75d7`
+- License: CC BY-NC-SA 4.0. The weights are trained on GraspNet-1Billion (CC BY-NC-SA 4.0).
+
+`grasppanda demo` and `GraspInferencer` download the file of a config when no weights are
+given and check its SHA-256. Evaluation with the downloaded file:
+
+```bash
+curl -LO https://huggingface.co/IkariShinji/GraspPanda/resolve/0b0be2d7adaf8c138f74a19a8a618a7006d5d333/library/gsnet/gsnet_sunet14_g1b-realsense_10e_seed0.pth
+grasppanda test gsnet/gsnet_sunet14_g1b-realsense_10e \
+    --weights gsnet_sunet14_g1b-realsense_10e_seed0.pth
+```
+
+The repository `graspnet/graspness_unofficial` links weights for RealSense:
 
 - File: [`minkuresunet_realsense.tar`](https://drive.google.com/file/d/1RfdpEM2y0x98rV28d7B2Dg8LLFKnBkfL/view?usp=sharing) on Google Drive
 - SHA-256: `a0b9d85b300e40c76b66d092de62138d74757d6b7c2037f0d364f33960c54aa9`

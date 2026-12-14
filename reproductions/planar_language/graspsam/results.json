@@ -22,7 +22,7 @@
       "benchmark": "Grasp-Anything, Base (seen) and New (unseen) objects (public release)",
       "evaluator": "official",
       "status": "unavailable",
-      "status_note": "Requires GraspSAM weights, which are not released.",
+      "status_note": "Requires the weights of the authors, which are not released.",
       "measured_on": null,
       "reported_source": "Table I of the paper, row GraspSAM-t (EfficientSAM ViT-t)",
       "headline": null,
@@ -57,7 +57,7 @@
     {
       "name": "GraspSAM-t, retrained",
       "weights": "retrained",
-      "weights_source": null,
+      "weights_source": "https://huggingface.co/IkariShinji/GraspPanda/tree/main/reproductions/planar_language/graspsam",
       "benchmark": "Grasp-Anything, Base (seen) and New (unseen) objects (public release)",
       "evaluator": "official",
       "status": "measured",

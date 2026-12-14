@@ -132,4 +132,6 @@ grasppanda test experimental/graspnet-baseline_sunet14-fps_g1b-realsense_18e \
   dataset (`gt_assisted: workspace`).
 - The training of `graspnet-baseline_sunet14-fps_g1b-realsense_18e` resumed from the checkpoint
   of epoch 3.
-- The retrained weights are not released.
+- The weights of the `sunet14` row under EconomicGrasp and the `pointnet2` row under
+  GraspNet-baseline are in the folder [`library/`](https://huggingface.co/IkariShinji/GraspPanda/tree/main/library) of the
+  Hugging Face repository IkariShinji/GraspPanda. The weights of the other rows are not released.

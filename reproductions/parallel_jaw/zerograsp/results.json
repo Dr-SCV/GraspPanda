@@ -56,7 +56,7 @@
     {
       "name": "ZeroGrasp, retrained, RealSense",
       "weights": "retrained",
-      "weights_source": null,
+      "weights_source": "https://huggingface.co/IkariShinji/GraspPanda/tree/main/reproductions/parallel_jaw/zerograsp",
       "benchmark": "GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), ground-truth instance masks, input adapter `g1b_dump.py`",
       "evaluator": "GraspPanda (equal to graspnetAPI)",
       "status": "measured",

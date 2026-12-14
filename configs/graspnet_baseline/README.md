@@ -53,7 +53,23 @@ collision-filter setting nor the weights.
 
 ## Weights
 
-The retrained weights are not released. Released weights of the official implementation:
+Retrained weights. The configs `graspnet-baseline_pointnet2_g1b-realsense_18e` and
+`graspnet-baseline_pointnet2_g1b-realsense-to-gc6d-d435_18e` load them without conversion:
+
+- File: [`graspnet-baseline_pointnet2_g1b-realsense_18e_seed0.pth`](https://huggingface.co/IkariShinji/GraspPanda/blob/main/library/graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e_seed0.pth) on Hugging Face
+- SHA-256: `5a2434279c1a530e86cd43739c0892eab0ca8511d124a1316363d8ea260c3c0e`
+- License: CC BY-NC-SA 4.0. The weights are trained on GraspNet-1Billion (CC BY-NC-SA 4.0).
+
+`grasppanda demo` and `GraspInferencer` download the file of a config when no weights are
+given and check its SHA-256. Evaluation with the downloaded file:
+
+```bash
+curl -LO https://huggingface.co/IkariShinji/GraspPanda/resolve/0b0be2d7adaf8c138f74a19a8a618a7006d5d333/library/graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e_seed0.pth
+grasppanda test graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e \
+    --weights graspnet-baseline_pointnet2_g1b-realsense_18e_seed0.pth
+```
+
+Released weights of the official implementation:
 
 - File: [`checkpoint-rs.tar`](https://drive.google.com/file/d/1hd0G8LN6tRpi4742XOTEisbTXNZ-1jmk/view?usp=sharing) on Google Drive
 - SHA-256: `60680087c61cba2b6791614fef1519071e294f6dcaf99b3f581bb95f7c51a868`

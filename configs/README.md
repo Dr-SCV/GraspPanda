@@ -25,9 +25,10 @@ configs/
 | FineGrasp | arXiv 2025 | [`finegrasp`](finegrasp/) |
 | HGGD | RA-L 2023 | [`hggd`](hggd/) |
 
-The [model zoo](../docs/model_zoo.md) lists the results of all methods. The retrained weights
-are not released. Each method folder links the released weights of the official implementation
-and gives the conversion command.
+The [model zoo](../docs/model_zoo.md) lists the results of all methods. Its retrained weights
+are in the folder [`library/`](https://huggingface.co/IkariShinji/GraspPanda/tree/main/library) of the Hugging Face repository
+IkariShinji/GraspPanda and load without conversion. Each method folder links them, and the
+released weights of the official implementation with their conversion command.
 
 ## Config names
 

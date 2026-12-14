@@ -101,7 +101,7 @@ Each method folder stores its results in `results.json`. `python -m tools.make_r
     | `entries` | One entry per set of weights, camera or setting. |
     | `entries[].name` | Name of the entry. |
     | `entries[].weights` | `released`, `retrained` or `none`. |
-    | `entries[].weights_source` | URL of the released weights. |
+    | `entries[].weights_source` | URL of the released weights, or of the folder of the retrained weights in the Hugging Face repository IkariShinji/GraspPanda. `null` when the weights are not public. |
     | `entries[].benchmark` | Dataset, split and protocol. |
     | `entries[].evaluator` | `official`, `from: <source>`, `written from <source>` or `GraspPanda (equal to graspnetAPI)`. |
     | `entries[].status` | `measured`, `pending` or `unavailable`. |

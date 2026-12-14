@@ -27,12 +27,12 @@ The cells name the cameras of GraspNet-1Billion.
 
 | Method | Released<br>weights | Retrained<br>weights | GraspNet-1Billion<br>configs | GraspClutter6D<br>configs |
 |---|---|---|---|---|
-| [GraspNet-baseline](graspnet_baseline.md) | RealSense | RealSense (not released) | RealSense | evaluation of RealSense weights |
-| [GSNet](gsnet.md) | RealSense | RealSense (not released) | RealSense | evaluation of RealSense weights, training |
-| [Scale-Balanced-Grasp](scale_balanced_grasp.md) | RealSense | RealSense (not released) | RealSense | evaluation of RealSense weights |
-| [EconomicGrasp](economicgrasp.md) | Kinect, RealSense | RealSense (not released) | Kinect, RealSense | evaluation of Kinect, RealSense weights, training |
-| [FineGrasp](finegrasp.md) | RealSense | RealSense (not released) | RealSense | evaluation of RealSense weights |
-| [HGGD](hggd.md) | RealSense, Kinect | RealSense, Kinect (not released) | Kinect, RealSense | evaluation of RealSense weights |
+| [GraspNet-baseline](graspnet_baseline.md) | RealSense | RealSense | RealSense | evaluation of RealSense weights |
+| [GSNet](gsnet.md) | RealSense | RealSense | RealSense | evaluation of RealSense weights, training |
+| [Scale-Balanced-Grasp](scale_balanced_grasp.md) | RealSense | RealSense | RealSense | evaluation of RealSense weights |
+| [EconomicGrasp](economicgrasp.md) | Kinect, RealSense | RealSense | Kinect, RealSense | evaluation of Kinect, RealSense weights, training |
+| [FineGrasp](finegrasp.md) | RealSense | RealSense | RealSense | evaluation of RealSense weights |
+| [HGGD](hggd.md) | RealSense, Kinect | RealSense, Kinect | Kinect, RealSense | evaluation of RealSense weights |
 
 </div>
 

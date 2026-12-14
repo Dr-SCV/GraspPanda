@@ -21,7 +21,7 @@ with the official implementation on Grasp-Anything and evaluates it on the Base 
 | New (unseen objects) | Success rate, top-1 | 0.81 | unavailable |
 | Base and New | H, harmonic mean | 0.82 | unavailable |
 
-Requires GraspSAM weights, which are not released.
+Requires the weights of the authors, which are not released.
 
 **GraspSAM-t, retrained**
 
@@ -95,6 +95,11 @@ Common variables: [`reproductions/README.md`](../../README.md#environment-variab
 
 ## Notes
 
+- Retrained weights: `graspsam-t_grasp-anything_50e.pth` in the folder
+  [`reproductions/planar_language/graspsam/`](https://huggingface.co/IkariShinji/GraspPanda/tree/main/reproductions/planar_language/graspsam)
+  of the Hugging Face repository
+  [IkariShinji/GraspPanda](https://huggingface.co/IkariShinji/GraspPanda). License: academic use,
+  Apache-2.0 notice of EfficientSAM. The model card of that repository gives the evaluation command.
 - `eval.py --seen-set` builds the Base set from the training part of the seen files. Base is
   measured on training samples, and New is held out.
 - `data/grasp_anything_data.py` splits the seen files 90/10 in glob order before it sorts them.

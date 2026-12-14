@@ -18,7 +18,7 @@
     {
       "name": "GIGA, retrained",
       "weights": "retrained",
-      "weights_source": null,
+      "weights_source": "https://huggingface.co/IkariShinji/GraspPanda/tree/main/reproductions/clutter_removal/giga-self",
       "benchmark": "GIGA clutter-removal protocol with packed and pile scenes in PyBullet, one fixed side view with dex depth noise and 100 rounds for each of seeds 0-4",
       "evaluator": "official",
       "status": "measured",

@@ -3,7 +3,8 @@
 #
 # Trains GraspSAM-t (EfficientSAM ViT-t with adapters) with the official implementation and runs
 # eval.py on the New (unseen) and Base (seen) objects. A top-1 grasp is correct if its IoU
-# exceeds 0.25 and the angle difference is below 30 degrees. GraspSAM weights are not released.
+# exceeds 0.25 and the angle difference is below 30 degrees. The weights of the authors are not
+# released.
 #
 # Stages:
 #   code     Clone GraspSAM at the pinned commit and apply code.patch (crop_size=1024 for

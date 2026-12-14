@@ -3,8 +3,8 @@
 #
 # Trains GraspMamba with the official implementation and the settings of run_training.sh, and
 # runs evaluate_test.py on the seen and unseen objects. A grasp is correct if its IoU exceeds
-# 0.25 and the angle difference is below 30 degrees. GraspMamba weights are not released. The
-# train and eval stages print a warning if the main revision of a Hub model differs from the
+# 0.25 and the angle difference is below 30 degrees. The weights of the authors are not released.
+# The train and eval stages print a warning if the main revision of a Hub model differs from the
 # revision of the measured values.
 #
 # Stages:

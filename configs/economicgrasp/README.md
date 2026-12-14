@@ -80,8 +80,23 @@ Configs without a recorded result:
 
 ## Weights
 
-The retrained weights are not released. Released weights of the official implementation, release
-`v1`:
+Retrained weights. The configs `economicgrasp_sunet14_g1b-realsense_10e` and
+`economicgrasp_sunet14_g1b-realsense-to-gc6d-d435_10e` load them without conversion:
+
+- File: [`economicgrasp_sunet14_g1b-realsense_10e_seed0.pth`](https://huggingface.co/IkariShinji/GraspPanda/blob/main/library/economicgrasp/economicgrasp_sunet14_g1b-realsense_10e_seed0.pth) on Hugging Face
+- SHA-256: `22f17fd571a258352632c1404a77e0f2245e6e7e73416acfde2b69f59ea80f39`
+- License: CC BY-NC-SA 4.0. The weights are trained on GraspNet-1Billion (CC BY-NC-SA 4.0).
+
+`grasppanda demo` and `GraspInferencer` download the file of a config when no weights are
+given and check its SHA-256. Evaluation with the downloaded file:
+
+```bash
+curl -LO https://huggingface.co/IkariShinji/GraspPanda/resolve/0b0be2d7adaf8c138f74a19a8a618a7006d5d333/library/economicgrasp/economicgrasp_sunet14_g1b-realsense_10e_seed0.pth
+grasppanda test economicgrasp/economicgrasp_sunet14_g1b-realsense_10e \
+    --weights economicgrasp_sunet14_g1b-realsense_10e_seed0.pth
+```
+
+Released weights of the official implementation, release `v1`:
 
 | Camera | File | SHA-256 |
 |---|---|---|

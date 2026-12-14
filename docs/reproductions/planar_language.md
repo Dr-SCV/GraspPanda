@@ -63,7 +63,7 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
 
     **CROG, retrained**
 
-    - Weights: retrained
+    - Weights: [retrained](https://huggingface.co/IkariShinji/GraspPanda/tree/main/reproductions/planar_language/crog)
     - Benchmark: OCID-VLG test set, multiple split (17,749 expressions)
     - Evaluator: official implementation
     - Reported values: Table 2 of the paper
@@ -198,11 +198,11 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
     | unseen | Success rate | 0.44 | unavailable |
     | seen and unseen | H | 0.59 | unavailable |
 
-    Requires GraspMamba weights, which are not released.
+    Requires the weights of the authors, which are not released.
 
     **GraspMamba, retrained**
 
-    - Weights: retrained
+    - Weights: [retrained](https://huggingface.co/IkariShinji/GraspPanda/tree/main/reproductions/planar_language/graspmamba)
     - Benchmark: Grasp-Anything, seen and unseen objects (public release)
     - Evaluator: official implementation
     - Reported values: Table I of the IROS 2025 camera-ready paper (<https://www.csc.liv.ac.uk/~anguyen/assets/pdfs/2025_IROS_GraspMamba.pdf>), row GraspMamba + SigLIP
@@ -294,11 +294,11 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
     | New (unseen objects) | Success rate, top-1 | 0.81 | unavailable |
     | Base and New | H, harmonic mean | 0.82 | unavailable |
 
-    Requires GraspSAM weights, which are not released.
+    Requires the weights of the authors, which are not released.
 
     **GraspSAM-t, retrained**
 
-    - Weights: retrained
+    - Weights: [retrained](https://huggingface.co/IkariShinji/GraspPanda/tree/main/reproductions/planar_language/graspsam)
     - Benchmark: Grasp-Anything, Base (seen) and New (unseen) objects (public release)
     - Evaluator: official implementation
     - Reported values: Table I of the paper, row GraspSAM-t (EfficientSAM ViT-t)

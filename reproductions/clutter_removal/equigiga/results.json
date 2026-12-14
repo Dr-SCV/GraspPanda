@@ -73,7 +73,7 @@
     {
       "name": "EquiGIGA, retrained, packed",
       "weights": "retrained",
-      "weights_source": null,
+      "weights_source": "https://huggingface.co/IkariShinji/GraspPanda/tree/main/reproductions/clutter_removal/equigiga",
       "benchmark": "GIGA clutter-removal protocol with packed scenes in PyBullet, one fixed side view with dex depth noise and 100 rounds for each of seeds 0-4",
       "evaluator": "official",
       "status": "measured",
@@ -112,7 +112,7 @@
     {
       "name": "EquiGIGA, retrained, pile",
       "weights": "retrained",
-      "weights_source": null,
+      "weights_source": "https://huggingface.co/IkariShinji/GraspPanda/tree/main/reproductions/clutter_removal/equigiga",
       "benchmark": "GIGA clutter-removal protocol with pile scenes in PyBullet, one fixed side view with dex depth noise and 100 rounds for each of seeds 0-4",
       "evaluator": "official",
       "status": "measured",

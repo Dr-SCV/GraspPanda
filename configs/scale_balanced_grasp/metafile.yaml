@@ -22,11 +22,10 @@ models:
       # Retrained weights: checkpoint of epoch 18 of
       # `grasppanda train scale_balanced_grasp/sbg_pointnet2-transformer_g1b-realsense_18e`,
       # seed 0 (19,142,104 bytes). Training time: 24.1 h on one RTX 3090.
-      url: null
+      url: https://huggingface.co/IkariShinji/GraspPanda/resolve/0b0be2d7adaf8c138f74a19a8a618a7006d5d333/library/scale_balanced_grasp/sbg_pointnet2-transformer_g1b-realsense_18e_seed0.pth
       sha256: 572ce817b1736b9bb995f769634a1581fe9449928098fe15064400b4076f6356
-      license: null
+      license: "CC BY-NC-SA 4.0; trained on GraspNet-1Billion (CC BY-NC-SA 4.0)"
       source: grasppanda
-      note: "The retrained weights are not released."
     author_weights: &realsense_author_weights
       # Released weights of the official implementation: `log_full_model/checkpoint.tar` in the
       # download folder, saved as `checkpoint-rs.tar` (19,107,817 bytes).

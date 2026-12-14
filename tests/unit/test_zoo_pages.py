@@ -207,6 +207,8 @@ def test_the_zoo_page_states_the_criterion_and_the_state_of_the_weights():
         if model.weights is not None and model.weights.source == "grasppanda"
     )
     assert ("The retrained weights are not released." in page) is unreleased
+    if not unreleased:
+        assert "https://huggingface.co/IkariShinji/GraspPanda/tree/main/library" in page
 
 
 # ------------------------------------------------------------------ the config pages
@@ -336,6 +338,9 @@ def test_a_config_page_has_its_sections_and_names_the_weights_of_its_metafile(me
                 assert weights.convert in flat, model.name
             else:
                 unreleased = unreleased or not weights.published
+                if weights.published:  # the download command, the checksum and the license
+                    assert weights.url in readme and weights.sha256 in readme, model.name
+                    assert "License: CC BY-NC-SA 4.0" in readme, model.name
     section = readme.split("## Weights\n")[1].split("\n## ")[0]
     assert ("The retrained weights are not released." in section) is unreleased
     # a commit id on the page is the pinned commit of the official implementation

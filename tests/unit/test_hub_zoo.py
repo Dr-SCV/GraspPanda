@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
+
+import pytest
 
 from grasppanda.config import configs_root
 from grasppanda.hub import find_model, sha256_of, zoo_weights
@@ -24,9 +27,10 @@ models:
 {weights}
 """
 CONFIG = configs_root() / "_base_/default_runtime.yaml"
+HUB = "https://huggingface.co/IkariShinji/GraspPanda/resolve/"
 
 
-def test_shipped_configs_are_found_and_no_entry_has_weights_to_download():
+def test_shipped_configs_are_found_and_only_retrained_weights_are_downloaded():
     # a model with released weights only: the Kinect config of EconomicGrasp
     name = "economicgrasp/economicgrasp_sunet14_g1b-kinect_10e.yaml"
     metafile, model = find_model(configs_root() / name)
@@ -38,9 +42,19 @@ def test_shipped_configs_are_found_and_no_entry_has_weights_to_download():
     assert "non-commercial" in note and str(metafile.path.parent / "README.md") in note
     # the conversion command of the metafile and the file to pass
     assert f"`{model.weights.convert}`" in note and "--weights economicgrasp_kinect.pth" in note
-    for config in configs_root().glob("*/*.yaml"):  # no entry has a url of the project
-        if config.name != "metafile.yaml":
+    published = 0
+    for config in configs_root().glob("*/*.yaml"):
+        if config.name == "metafile.yaml" or (found := find_model(config)) is None:
+            continue
+        weights = found[1].weights
+        if weights is not None and weights.source == "grasppanda":  # retrained, on the Hub
+            assert weights.published, config
+            assert re.match(HUB + r"[0-9a-f]{40}/library/", weights.url), weights.url
+            assert weights.license.startswith("CC BY-NC-SA 4.0"), config
+            published += 1
+        else:
             assert zoo_weights(config)[0] is None, config
+    assert published > 0
     assert find_model(configs_root() / "_base_/default_runtime.yaml") is None
     assert zoo_weights(REPO / "pyproject.toml") == (
         None,
@@ -59,6 +73,22 @@ def test_weights_released_by_the_project_are_fetched_and_verified(write, tmp_pat
     path, note = zoo_weights(CONFIG, root, cache_dir=tmp_path / "cache")
     assert note == "" and path.read_bytes() == b"retrained weights"
     assert path.parent == tmp_path / "cache"
+
+
+def test_a_failed_download_leaves_no_partial_file(tmp_path, monkeypatch):
+    import io
+    import urllib.request
+
+    from grasppanda.hub import fetch
+
+    class Broken(io.BytesIO):
+        def read(self, *args):
+            raise OSError("connection reset")
+
+    monkeypatch.setattr(urllib.request, "urlopen", lambda url, timeout=None: Broken(b"x"))
+    with pytest.raises(OSError, match="connection reset"):
+        fetch("https://example.org/weights.pth", "c" * 64, cache_dir=tmp_path / "cache")
+    assert list((tmp_path / "cache").iterdir()) == []
 
 
 def test_released_weights_and_missing_weights_return_a_note_and_no_file(write, tmp_path):
@@ -88,21 +118,29 @@ def test_retrained_weights_without_a_url_return_a_note_and_no_file(write, tmp_pa
     assert "are not released and cannot be downloaded" in note
 
 
-def test_a_command_without_weights_reports_the_unreleased_weights_of_gsnet(capsys):
+def test_a_config_without_weights_fetches_the_retrained_weights_or_names_the_released_ones(
+    capsys, monkeypatch
+):
     from grasppanda.cli.main import main
+    from grasppanda.hub import zoo
 
     name = "gsnet/gsnet_sunet14_g1b-realsense_10e"
     _, model = find_model(configs_root() / f"{name}.yaml")
-    assert model.weights.source == "grasppanda" and not model.weights.published
-    path, note = zoo_weights(configs_root() / f"{name}.yaml")
-    assert path is None and model.weights.sha256 in note and "are not released" in note
-    # the note names the released weights, their conversion command and their note
-    assert model.author_weights.url in note and model.author_weights.convert in note
-    assert model.author_weights.note in note
-    # `grasppanda demo <config>` without --weights exits before the model is built
-    assert main(["demo", name, "--example", "--device", "cpu"]) == 1
+    assert model.weights.source == "grasppanda" and model.weights.published
+    calls = []
+    fetched = REPO / "fetched.pth"
+    monkeypatch.setattr(
+        zoo, "fetch", lambda url, sha256, cache_dir=None: calls.append((url, sha256)) or fetched
+    )
+    assert zoo_weights(configs_root() / f"{name}.yaml") == (fetched, "")
+    assert calls == [(model.weights.url, model.weights.sha256)]
+    # `grasppanda demo <config>` without --weights exits before the model is built when the
+    # zoo has no file for the config, and names the released weights
+    kinect = "economicgrasp/economicgrasp_sunet14_g1b-kinect_10e"
+    _, released = find_model(configs_root() / f"{kinect}.yaml")
+    assert main(["demo", kinect, "--example", "--device", "cpu"]) == 1
     error = capsys.readouterr().err
-    assert "needs weights" in error and model.weights.sha256 in error
+    assert "needs weights" in error and released.weights.url in error and not calls[1:]
 
 
 def test_the_inferencer_is_importable_from_the_package_without_loading_it_early():

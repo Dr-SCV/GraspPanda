@@ -1256,6 +1256,20 @@ def notes_section(method: str) -> list[str]:
     retrained = model.weights
     if retrained is not None and retrained.source == "grasppanda" and not retrained.url:
         notes.append("The retrained weights are not released.")
+    published: dict[str, tuple[str, list[str]]] = {}  # url -> license, configs that use it
+    for entry in metafile_of(method).models:
+        found = entry.weights
+        if found is not None and found.source == "grasppanda" and found.url:
+            license_, configs = published.setdefault(found.url, (found.license or "", []))
+            configs.append(Path(entry.config).stem)
+    for url, (license_, configs) in published.items():
+        name = url.split("?")[0].rsplit("/", 1)[-1]
+        shown = url.replace("/resolve/", "/blob/", 1)
+        users = " and ".join(f"`{config}`" for config in configs)
+        notes.append(
+            f"Retrained weights of {users}: [`{name}`]({shown}). They load without conversion. "
+            f"License: {license_.split(';')[0]}."
+        )
     if third_party(method):
         notes.append(f"{_sentence_case(implementation(method))} is a third-party implementation.")
     if facts["mask"]:

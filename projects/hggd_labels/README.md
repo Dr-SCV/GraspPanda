@@ -170,4 +170,6 @@ and frame by frame (`grasppanda.datasets.view_grasps.released_tree_digest`).
 - The rows of the config default and of the released weights are the HGGD rows of the model zoo
   ([records](../../configs/hggd/records/)).
 - The model reads the full image. No input is derived from ground truth.
-- The retrained weights are not released.
+- The weights of the config default rows are in the folder
+  [`library/hggd/`](https://huggingface.co/IkariShinji/GraspPanda/tree/main/library/hggd) of the Hugging Face
+  repository IkariShinji/GraspPanda. The weights of the other retrained rows are not released.

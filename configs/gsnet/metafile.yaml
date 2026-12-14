@@ -21,11 +21,10 @@ models:
       # Retrained weights: checkpoint of epoch 10 of
       # `grasppanda train gsnet/gsnet_sunet14_g1b-realsense_10e`,
       # seed 0 (184,478,814 bytes). Training time: 3.4 h on one RTX A6000.
-      url: null
+      url: https://huggingface.co/IkariShinji/GraspPanda/resolve/0b0be2d7adaf8c138f74a19a8a618a7006d5d333/library/gsnet/gsnet_sunet14_g1b-realsense_10e_seed0.pth
       sha256: 829ad72d130d7bb8f5bcc28b61c5f9f32675530383b0c5be8ad6f6cb7a0d75d7
-      license: null
+      license: "CC BY-NC-SA 4.0; trained on GraspNet-1Billion (CC BY-NC-SA 4.0)"
       source: grasppanda
-      note: "The retrained weights are not released."
     author_weights:
       # `minkuresunet_realsense.tar`, linked by the README of graspnet/graspness_unofficial
       # (184,429,769 bytes). No row below uses this file.

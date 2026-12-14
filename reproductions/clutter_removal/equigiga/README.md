@@ -117,6 +117,11 @@ scripts: [`reproductions/README.md`](../../README.md#environment-variables).
 
 ## Notes
 
+- Retrained weights: `equigiga_packed.pt` and `equigiga_pile.pt` in the folder
+  [`reproductions/clutter_removal/equigiga/`](https://huggingface.co/IkariShinji/GraspPanda/tree/main/reproductions/clutter_removal/equigiga)
+  of the Hugging Face repository
+  [IkariShinji/GraspPanda](https://huggingface.co/IkariShinji/GraspPanda). License: Apache-2.0. The
+  model card of that repository gives the evaluation command.
 - Grasp success rate is the share of grasp attempts that succeed. Declutter rate is the share of
   placed objects that are removed. Both are averaged over the seeds.
 - Population standard deviation over the 5 seeds, as grasp success rate / declutter rate. Released

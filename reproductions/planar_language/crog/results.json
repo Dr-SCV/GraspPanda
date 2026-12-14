@@ -105,7 +105,7 @@
     {
       "name": "CROG, retrained",
       "weights": "retrained",
-      "weights_source": null,
+      "weights_source": "https://huggingface.co/IkariShinji/GraspPanda/tree/main/reproductions/planar_language/crog",
       "benchmark": "OCID-VLG test set, multiple split (17,749 expressions)",
       "evaluator": "official",
       "status": "measured",

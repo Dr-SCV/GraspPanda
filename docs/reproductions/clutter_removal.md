@@ -112,7 +112,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
 
     **EquiGIGA, retrained, packed**
 
-    - Weights: retrained
+    - Weights: [retrained](https://huggingface.co/IkariShinji/GraspPanda/tree/main/reproductions/clutter_removal/equigiga)
     - Benchmark: GIGA clutter-removal protocol with packed scenes in PyBullet, one fixed side view with dex depth noise and 100 rounds for each of seeds 0-4
     - Evaluator: official implementation
     - Reported values: Table 1 of the paper (arXiv v4)
@@ -125,7 +125,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
 
     **EquiGIGA, retrained, pile**
 
-    - Weights: retrained
+    - Weights: [retrained](https://huggingface.co/IkariShinji/GraspPanda/tree/main/reproductions/clutter_removal/equigiga)
     - Benchmark: GIGA clutter-removal protocol with pile scenes in PyBullet, one fixed side view with dex depth noise and 100 rounds for each of seeds 0-4
     - Evaluator: official implementation
     - Reported values: Table 1 of the paper (arXiv v4)
@@ -178,7 +178,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
 
     **EquiIGD, retrained**
 
-    - Weights: retrained
+    - Weights: [retrained](https://huggingface.co/IkariShinji/GraspPanda/tree/main/reproductions/clutter_removal/equiigd)
     - Benchmark: GIGA clutter-removal protocol with packed and pile scenes in PyBullet, one fixed side view with dex depth noise and 100 rounds for each of seeds 0-4
     - Evaluator: official implementation
     - Reported values: Table 1 of the paper (arXiv v4), row EquiIGD (N=1)
@@ -252,7 +252,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
 
     **GIGA, retrained**
 
-    - Weights: retrained
+    - Weights: [retrained](https://huggingface.co/IkariShinji/GraspPanda/tree/main/reproductions/clutter_removal/giga-self)
     - Benchmark: GIGA clutter-removal protocol with packed and pile scenes in PyBullet, one fixed side view with dex depth noise and 100 rounds for each of seeds 0-4
     - Evaluator: official implementation
     - Reported values: Table I of the paper

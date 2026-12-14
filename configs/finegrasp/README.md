@@ -67,7 +67,23 @@ The median depth of a point cloud is 0.34 to 0.46 m in the training frames of Gr
 
 ## Weights
 
-The retrained weights are not released. Released weights of the official implementation:
+Retrained weights. The configs `finegrasp_sunet14_g1b-realsense_10e` and
+`finegrasp_sunet14_g1b-realsense-to-gc6d-d435_10e` load them without conversion:
+
+- File: [`finegrasp_sunet14_g1b-realsense_10e_4x4x2_seed0.pth`](https://huggingface.co/IkariShinji/GraspPanda/blob/main/library/finegrasp/finegrasp_sunet14_g1b-realsense_10e_4x4x2_seed0.pth) on Hugging Face
+- SHA-256: `e8b99d4390d908abb4cfc5ed51958bd1608124add3c1d26d7f54d5f5f7e2dea8`
+- License: CC BY-NC-SA 4.0. The weights are trained on GraspNet-1Billion (CC BY-NC-SA 4.0).
+
+`grasppanda demo` and `GraspInferencer` download the file of a config when no weights are
+given and check its SHA-256. Evaluation with the downloaded file:
+
+```bash
+curl -LO https://huggingface.co/IkariShinji/GraspPanda/resolve/0b0be2d7adaf8c138f74a19a8a618a7006d5d333/library/finegrasp/finegrasp_sunet14_g1b-realsense_10e_4x4x2_seed0.pth
+grasppanda test finegrasp/finegrasp_sunet14_g1b-realsense_10e \
+    --weights finegrasp_sunet14_g1b-realsense_10e_4x4x2_seed0.pth
+```
+
+Released weights of the official implementation:
 
 - File: [`finegrasp_pipeline/model.safetensors`](https://huggingface.co/HorizonRobotics/FineGrasp/blob/main/finegrasp_pipeline/model.safetensors) on Hugging Face
 - SHA-256: `30c1f335567dcd726c11fb60249da65e26cc92c2f82928a4e4123ac235b38f79`

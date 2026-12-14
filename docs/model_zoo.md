@@ -69,7 +69,10 @@ split, 90 scenes and 23,040 frames per camera.
   seed 0.
 - Three trainings of GSNet with the same config and seed differ by up to 1.12 AP. Three
   trainings of EconomicGrasp differ by up to 1.75 AP.
-- The retrained weights are not released.
+- The retrained weights of the tables are in the folder
+  [`library/`](https://huggingface.co/IkariShinji/GraspPanda/tree/main/library) of the Hugging Face repository
+  IkariShinji/GraspPanda. They load without conversion and are licensed under CC BY-NC-SA 4.0.
+  `configs/<method>/README.md` lists each file with its SHA-256.
 - AP0.8 and AP0.4 of each split are in the result records.
   [`grasppanda analyze`](user_guides/analysis.md#6-read-a-record-of-this-repository) prints
   them.

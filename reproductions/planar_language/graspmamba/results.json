@@ -22,7 +22,7 @@
       "benchmark": "Grasp-Anything, seen and unseen objects (public release)",
       "evaluator": "official",
       "status": "unavailable",
-      "status_note": "Requires GraspMamba weights, which are not released.",
+      "status_note": "Requires the weights of the authors, which are not released.",
       "measured_on": null,
       "reported_source": "Table I of the IROS 2025 camera-ready paper (https://www.csc.liv.ac.uk/~anguyen/assets/pdfs/2025_IROS_GraspMamba.pdf), row GraspMamba + SigLIP",
       "headline": null,
@@ -57,7 +57,7 @@
     {
       "name": "GraspMamba, retrained",
       "weights": "retrained",
-      "weights_source": null,
+      "weights_source": "https://huggingface.co/IkariShinji/GraspPanda/tree/main/reproductions/planar_language/graspmamba",
       "benchmark": "Grasp-Anything, seen and unseen objects (public release)",
       "evaluator": "official",
       "status": "measured",

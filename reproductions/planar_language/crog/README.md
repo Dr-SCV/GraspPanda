@@ -110,6 +110,12 @@ Common variables: [`reproductions/README.md`](../../README.md#environment-variab
 
 ## Notes
 
+- Retrained weights: `crog_r50_ocid-vlg.pth` in the folder
+  [`reproductions/planar_language/crog/`](https://huggingface.co/IkariShinji/GraspPanda/tree/main/reproductions/planar_language/crog)
+  of the Hugging Face repository
+  [IkariShinji/GraspPanda](https://huggingface.co/IkariShinji/GraspPanda). License: MIT notices of
+  CROG and CLIP, non-commercial research use. The model card of that repository gives the evaluation
+  command.
 - The released weights are the checkpoint linked in
   [issue #2](https://github.com/HilbertXu/CROG/issues/2) of the repository. The issue states that
   the file may differ from the checkpoint of the paper.

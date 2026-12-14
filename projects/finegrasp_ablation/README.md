@@ -83,4 +83,6 @@ The sweep writes each run to `work_dirs/changes/<change>/seed0/` and the table o
   ([records](../../configs/economicgrasp/repeats/)).
 - `tests/unit/test_sweep.py` compares the config of `all` with `finegrasp_sunet14_g1b-realsense_10e`
   entry by entry.
-- The retrained weights are not released.
+- The weights of the model zoo row among the rows `none` are in the folder
+  [`library/economicgrasp/`](https://huggingface.co/IkariShinji/GraspPanda/tree/main/library/economicgrasp) of the
+  Hugging Face repository IkariShinji/GraspPanda. The weights of the other rows are not released.

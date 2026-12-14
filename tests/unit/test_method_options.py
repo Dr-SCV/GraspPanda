@@ -657,6 +657,10 @@ def test_a_third_party_implementation_is_named_as_such():
         _, model = generator.zoo_entry(method)
         unreleased = model.weights.source == "grasppanda" and not model.weights.url
         assert ("- The retrained weights are not released." in notes) == unreleased, method
+        for entry in generator.metafile_of(method).models:  # each published file, by name
+            weights = entry.weights
+            if weights is not None and weights.source == "grasppanda" and weights.url:
+                assert weights.url.rsplit("/", 1)[-1] in notes, (method, entry.name)
     assert third == ["GSNet"]
 
 

@@ -101,7 +101,9 @@ combination, with the recipe of EconomicGrasp. The row `all` has the model and d
   (`configs/gsnet/repeats/`). The model zoo lists another training of the same config.
 - The `sunet14` row under EconomicGrasp, the row `none: EconomicGrasp` and the `pointnet2` row
   under GraspNet-baseline are the retrained rows of the [model zoo](../model_zoo.md).
-- The retrained weights are not released.
+- The weights of the model zoo rows are in the folder
+  [`library/`](https://huggingface.co/IkariShinji/GraspPanda/tree/main/library) of the Hugging Face repository
+  IkariShinji/GraspPanda. The weights of the other rows are not released.
 
 ## Usage {#run}
 

@@ -32,7 +32,7 @@ Methods that predict suction grasps (contact point, direction and score) from RG
 
     **Diffusion-Suction**
 
-    - Weights: retrained
+    - Weights: [retrained](https://huggingface.co/IkariShinji/GraspPanda/tree/main/reproductions/suction/diffusion-suction)
     - Benchmark: SuctionNet-1Billion, RealSense, test seen / test similar / test novel
     - Evaluator: suctionnetAPI (SuctionNet-1Billion, RA-L 2021)
     - Reported values: Table I of the paper, RealSense
@@ -80,7 +80,7 @@ Methods that predict suction grasps (contact point, direction and score) from RG
     - suctionnetAPI applies non-maximum suppression (2 cm, 181 degrees) to the suction grasps of a view and keeps the 10 highest-scoring grasps of each object. A grasp that collides with the object models or the table counts as a failure.
     - The evaluation uses the dense object point clouds released for suctionnetAPI (`dense_point_clouds.zip` on the SuctionNet-1Billion page).
     - Training follows the schedule of `train.py`: 500 epochs, Adam, learning rate 1e-3 multiplied by 0.7 every 80 epochs, a new data chunk every 3 epochs, 2 mm noise on the input points and validation every 10 epochs after epoch 50.
-    - The recorded results use the checkpoint with the lowest validation loss, epoch 460 of 500. The checkpoint is not distributed.
+    - The recorded results use the checkpoint with the lowest validation loss, epoch 460 of 500.
     - At test time the network reads the point coordinates and their Open3D normals. The label maps of the h5 files are not network inputs. The ground-truth segmentation enters through the workspace crop.
     - GPU memory: 5.1 GB for training at batch size 4 and about 10.2 GB at batch size 8.
 

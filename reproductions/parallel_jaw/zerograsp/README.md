@@ -159,6 +159,11 @@ Common variables: [`reproductions/README.md`](../../README.md#environment-variab
 
 ## Notes
 
+- Retrained weights: `zerograsp_g1b-realsense_20e.ckpt` in the folder
+  [`reproductions/parallel_jaw/zerograsp/`](https://huggingface.co/IkariShinji/GraspPanda/tree/main/reproductions/parallel_jaw/zerograsp)
+  of the Hugging Face repository
+  [IkariShinji/GraspPanda](https://huggingface.co/IkariShinji/GraspPanda). License: CC BY-NC-SA 4.0.
+  The model card of that repository gives the evaluation command.
 - The ZeroGrasp-11B dataset is not required.
 - The `dump-self` stage loads the weights of the last training step,
   `epoch=19-step=32000.ckpt`.

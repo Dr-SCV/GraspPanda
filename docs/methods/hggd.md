@@ -336,7 +336,8 @@ grasppanda compose hggd/hggd_r34w8_g1b-realsense_15e \
 
 ## Notes
 
-- The retrained weights are not released.
+- Retrained weights of `hggd_r34w8_g1b-realsense_15e` and `hggd_r34w8_g1b-realsense-to-gc6d-d435_15e`: [`hggd_r34w8_g1b-realsense_15e_labels-1cm-30deg_seed0.pth`](https://huggingface.co/IkariShinji/GraspPanda/blob/0b0be2d7adaf8c138f74a19a8a618a7006d5d333/library/hggd/hggd_r34w8_g1b-realsense_15e_labels-1cm-30deg_seed0.pth). They load without conversion. License: CC BY-NC-SA 4.0.
+- Retrained weights of `hggd_r34w8_g1b-kinect_15e`: [`hggd_r34w8_g1b-kinect_15e_labels-1cm-30deg_seed0.pth`](https://huggingface.co/IkariShinji/GraspPanda/blob/0b0be2d7adaf8c138f74a19a8a618a7006d5d333/library/hggd/hggd_r34w8_g1b-kinect_15e_labels-1cm-30deg_seed0.pth). They load without conversion. License: CC BY-NC-SA 4.0.
 - The test pipeline reads no ground-truth input (`gt_assisted: none`).
 - [`tests/integration/test_hggd_parity.py`](https://github.com/Dr-SCV/GraspPanda/blob/main/tests/integration/test_hggd_parity.py) compares the output of each stage with the official implementation, with the same weights loaded into both.
 

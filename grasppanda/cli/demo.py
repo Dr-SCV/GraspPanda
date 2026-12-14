@@ -56,7 +56,12 @@ def register(commands: Any) -> None:
         ),
     )
     parser.add_argument("config", help="config file or name of a shipped config")
-    parser.add_argument("--weights", metavar="FILE", help="weights for the model of the config")
+    parser.add_argument(
+        "--weights",
+        metavar="FILE",
+        help="weights for the model of the config (default: the retrained weights that the model "
+        "zoo lists for the config, downloaded)",
+    )
     source = parser.add_argument_group("input (one of)")
     source.add_argument(
         "--example",

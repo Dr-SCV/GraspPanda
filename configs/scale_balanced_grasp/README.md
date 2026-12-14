@@ -53,7 +53,23 @@ collision-filter setting nor the weights.
 
 ## Weights
 
-The retrained weights are not released. Released weights of the official implementation:
+Retrained weights. The configs `sbg_pointnet2-transformer_g1b-realsense_18e` and
+`sbg_pointnet2-transformer_g1b-realsense-to-gc6d-d435_18e` load them without conversion:
+
+- File: [`sbg_pointnet2-transformer_g1b-realsense_18e_seed0.pth`](https://huggingface.co/IkariShinji/GraspPanda/blob/main/library/scale_balanced_grasp/sbg_pointnet2-transformer_g1b-realsense_18e_seed0.pth) on Hugging Face
+- SHA-256: `572ce817b1736b9bb995f769634a1581fe9449928098fe15064400b4076f6356`
+- License: CC BY-NC-SA 4.0. The weights are trained on GraspNet-1Billion (CC BY-NC-SA 4.0).
+
+`grasppanda demo` and `GraspInferencer` download the file of a config when no weights are
+given and check its SHA-256. Evaluation with the downloaded file:
+
+```bash
+curl -LO https://huggingface.co/IkariShinji/GraspPanda/resolve/0b0be2d7adaf8c138f74a19a8a618a7006d5d333/library/scale_balanced_grasp/sbg_pointnet2-transformer_g1b-realsense_18e_seed0.pth
+grasppanda test scale_balanced_grasp/sbg_pointnet2-transformer_g1b-realsense_18e \
+    --weights sbg_pointnet2-transformer_g1b-realsense_18e_seed0.pth
+```
+
+Released weights of the official implementation:
 
 - File: `log_full_model/checkpoint.tar` in the
   [Google Drive folder](https://drive.google.com/drive/folders/1Y2o0uAbhS6-yZhPkKMAAnL0tCpbiJfk0?usp=share_link) of the official implementation. Save it

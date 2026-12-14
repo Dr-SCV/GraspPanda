@@ -10,12 +10,15 @@ test pipeline of a config. `GraspInferencer` provides the same pipeline in Pytho
 
 | Requirement | Detail |
 |---|---|
-| Weights | Converted released weights of a method, or a checkpoint of a training ([Training and evaluation](train_test.md)) |
+| Weights | Retrained weights of the model zoo (downloaded when no weights are given), converted released weights of a method, or a checkpoint of a training ([Training and evaluation](train_test.md)) |
 | Extra | `spconv-*` for GSNet, EconomicGrasp and FineGrasp ([Installation](../get_started/installation.md#sparse-convolution)) |
 
 </div>
 
-GraspPanda downloads no weights. Each method page gives the download URL, the license and the
+When no weights are given, `grasppanda demo` and `GraspInferencer` download the retrained weights
+that `configs/<method>/metafile.yaml` lists for the config and check their SHA-256. Released
+weights are not downloaded. A downloaded file is stored in `$GRASPPANDA_CACHE/weights/`
+(default `~/.cache/grasppanda/weights/`). Each method page gives the download URL, license and
 conversion command of the released weights:
 [GraspNet-baseline](../methods/graspnet_baseline.md#run-in-five-minutes),
 [GSNet](../methods/gsnet.md#run-in-five-minutes),

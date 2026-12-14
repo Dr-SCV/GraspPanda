@@ -111,6 +111,11 @@ scripts: [`reproductions/README.md`](../../README.md#environment-variables).
 
 ## Notes
 
+- Retrained weights: `equiigd_packed.pt` and `equiigd_pile.pt` in the folder
+  [`reproductions/clutter_removal/equiigd/`](https://huggingface.co/IkariShinji/GraspPanda/tree/main/reproductions/clutter_removal/equiigd)
+  of the Hugging Face repository
+  [IkariShinji/GraspPanda](https://huggingface.co/IkariShinji/GraspPanda). License: Apache-2.0. The
+  model card of that repository gives the evaluation command.
 - Grasp success rate is the share of grasp attempts that succeed. Declutter rate is the share of
   placed objects that are removed. Both are averaged over the seeds.
 - The repository contains released EquiIGD weights for pile scenes only,

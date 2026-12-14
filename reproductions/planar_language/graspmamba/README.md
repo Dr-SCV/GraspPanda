@@ -20,7 +20,7 @@ the seen and unseen objects.
 | unseen | Success rate | 0.44 | unavailable |
 | seen and unseen | H | 0.59 | unavailable |
 
-Requires GraspMamba weights, which are not released.
+Requires the weights of the authors, which are not released.
 
 **GraspMamba, retrained**
 
@@ -106,6 +106,12 @@ Common variables: [`reproductions/README.md`](../../README.md#environment-variab
 
 ## Notes
 
+- Retrained weights: `graspmamba_grasp-anything_epoch30.pth` in the folder
+  [`reproductions/planar_language/graspmamba/`](https://huggingface.co/IkariShinji/GraspPanda/tree/main/reproductions/planar_language/graspmamba)
+  of the Hugging Face repository
+  [IkariShinji/GraspPanda](https://huggingface.co/IkariShinji/GraspPanda). License: NVIDIA Source
+  Code License-NC, research or evaluation use. The model card of that repository gives the
+  evaluation command.
 - `evaluate_test.py` scores the top 5 grasps. A grasp is correct if its IoU with a ground-truth
   rectangle exceeds 0.25 and the angle difference is below 30°.
 - The seen set of `evaluate_test.py` contains the 8223 training samples. The held-out rows use

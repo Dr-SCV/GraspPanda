@@ -322,17 +322,28 @@ def test_weights_are_required_and_must_fit(workdir):
     assert report.clean and len(report.matched) == 8
 
 
-def test_the_zoo_is_asked_when_no_weights_are_given():
+def test_the_zoo_is_asked_when_no_weights_are_given(monkeypatch):
+    from grasppanda.config import configs_root
+    from grasppanda.hub import find_model, zoo
+    from grasppanda.hub.weights import ChecksumError
+
     with pytest.raises(EngineError) as raised:  # a model that only its authors trained
         GraspInferencer("economicgrasp/economicgrasp_sunet14_g1b-kinect_10e")
     message = str(raised.value)
     assert "no retrained weights" in message and "not downloaded automatically" in message
     assert "tools.convert_checkpoint" in message and "README.md" in message
-    with pytest.raises(EngineError) as raised:  # one trained here whose weights wait
-        GraspInferencer("graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e")
-    message = str(raised.value)
-    assert "are not released" in message and "not downloaded automatically" in message
-    assert "tools.convert_checkpoint" in message
+    calls = []
+
+    def offline(url, sha256, cache_dir=None):
+        calls.append((url, sha256))
+        raise ChecksumError("offline")
+
+    monkeypatch.setattr(zoo, "fetch", offline)
+    name = "graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e"
+    with pytest.raises(EngineError, match="could not be downloaded: offline"):
+        GraspInferencer(name)  # retrained weights: the published file is fetched
+    _, model = find_model(configs_root() / f"{name}.yaml")
+    assert calls == [(model.weights.url, model.weights.sha256)]
 
 
 # -------------------------------------------------------------------- dataset frames

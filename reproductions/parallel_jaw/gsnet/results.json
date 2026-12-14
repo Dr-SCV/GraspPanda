@@ -18,7 +18,7 @@
     {
       "name": "GSNet, retrained, RealSense",
       "weights": "retrained",
-      "weights_source": null,
+      "weights_source": "https://huggingface.co/IkariShinji/GraspPanda/tree/main/reproductions/parallel_jaw/gsnet",
       "benchmark": "GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter off and on",
       "evaluator": "GraspPanda (equal to graspnetAPI)",
       "status": "measured",

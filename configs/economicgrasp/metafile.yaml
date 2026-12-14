@@ -51,11 +51,10 @@ models:
       # Retrained weights: checkpoint of epoch 10 of
       # `grasppanda train economicgrasp/economicgrasp_sunet14_g1b-realsense_10e`,
       # seed 0 (189,288,052 bytes). Training time: 17.0 h on one RTX 3090.
-      url: null
+      url: https://huggingface.co/IkariShinji/GraspPanda/resolve/0b0be2d7adaf8c138f74a19a8a618a7006d5d333/library/economicgrasp/economicgrasp_sunet14_g1b-realsense_10e_seed0.pth
       sha256: 22f17fd571a258352632c1404a77e0f2245e6e7e73416acfde2b69f59ea80f39
-      license: null
+      license: "CC BY-NC-SA 4.0; trained on GraspNet-1Billion (CC BY-NC-SA 4.0)"
       source: grasppanda
-      note: "The retrained weights are not released."
     author_weights: &realsense_author_weights
       # Released weights `economicgrasp_realsense.tar` of the official implementation, release v1.
       url: https://github.com/iSEE-Laboratory/EconomicGrasp/releases/download/v1/economicgrasp_realsense.tar
