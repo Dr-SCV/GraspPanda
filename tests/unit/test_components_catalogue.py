@@ -293,6 +293,7 @@ def test_the_catalogue_page_holds_every_component_and_only_in_tree_ones():
         assert f"]({chips.SLOT_PAGES[slot]})" in line
 
 
+@pytest.mark.slow(minutes=2)
 def test_the_swapping_page_states_what_the_matrix_test_proves():
     from . import test_swap_matrix as matrix
 

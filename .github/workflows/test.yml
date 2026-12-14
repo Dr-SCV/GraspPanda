@@ -37,11 +37,23 @@ jobs:
           pip install "numpy==${{ matrix.numpy }}"
           pip install -e ".[dev,spconv-cpu]"   # CPU build of spconv for the sparse components
       - name: Test
+        id: tests
         # One OpenMP thread for the small tensors of the tests. The CPU build of spconv runs
         # its convolutions on one thread with any setting (grasppanda/ops/sparse/_spconv.py).
+        # One test process per CPU of the runner. A process that has no tests left takes
+        # tests from another. The few tests that run for minutes are spread over the
+        # processes (tests/conftest.py).
         env:
           OMP_NUM_THREADS: "1"
-        run: pytest --cov=grasppanda --cov-report=term-missing
+        run: pytest -n auto --dist worksteal -m "not serial" --cov=grasppanda --cov-report=
+      - name: Test alone
+        # The tests marked `serial` assert a time, start processes that wait for each other,
+        # or take most of the memory. They run in one process with nothing beside them, also
+        # after a failure of the step above, and add to its coverage.
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
+        env:
+          OMP_NUM_THREADS: "1"
+        run: pytest -m serial --cov=grasppanda --cov-append --cov-report=term-missing
 
   package:
     name: build and install the wheel

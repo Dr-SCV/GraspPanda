@@ -34,6 +34,14 @@ runs them on every pull request.
 | Unit tests on CPU | `pytest tests/unit` | every change |
 | Documentation build | `mkdocs build --strict` | changes under `docs/` or to `mkdocs.yml` |
 
+- `pytest tests/unit -n auto --dist worksteal` runs the unit tests in one process per CPU.
+- A test that asserts a time, that starts processes that wait for each other, or that takes
+  most of the memory of the CI runner, has the marker `serial`. Continuous integration runs
+  these tests alone:
+  `pytest -n auto --dist worksteal -m "not serial"`, then `pytest -m serial`.
+- A test that takes more than a few seconds has the marker `slow`. A test of two minutes or
+  more states its minutes, `slow(minutes=3)`: with `-n`, these tests are spread over the
+  processes, the longest first.
 - Tests in `tests/integration/` need a dataset, a GPU or recorded reference values. They are
   skipped when the resource is absent.
 - New code has a unit test. A bug fix has a test that fails without the fix.

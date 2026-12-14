@@ -316,7 +316,8 @@ def test_compose_lifts_what_an_adapter_or_an_option_lifts_and_says_so(base, sets
     [
         (BASELINE, ["grouper=ball"]),  # an axis adapter
         (GSNET, ["assigner=scale-balanced"]),  # seed weights in the view and the head
-        (SBG, ["view=lattice-view"]),  # the decode option
+        # the decode option; this probe takes 9 GB of the 16 GB of a CI runner
+        pytest.param(SBG, ["view=lattice-view"], marks=pytest.mark.serial),
         (BASELINE, ["proposal=graspness-fps"]),  # graspness only
         (ECONOMIC, ["head=swad"]),  # dense labels on a compact recipe
         (GSNET, ["head=economic"]),  # compact labels on a dense recipe

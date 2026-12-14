@@ -211,6 +211,7 @@ def test_a_stage_preset_is_exactly_a_stage_of_a_shipped_reference_model():
         )
 
 
+@pytest.mark.slow(minutes=3)
 def test_every_preset_passes_the_signature_check_under_a_method_that_fits():
     """Composing a preset never trips over an option name or a value type: whatever is
     refused is refused by a contract between stages or by the dataset, not by the preset."""
