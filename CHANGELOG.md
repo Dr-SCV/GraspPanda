@@ -30,8 +30,14 @@ The format follows
 - Reproduction tables: an entry on test seen, test similar and test novel shows the three splits in the summary.
 - `tools/check_page_budgets.py` does not count the JSON data of a page script as words.
 
+#### Tests
+
+- Continuous integration runs the unit tests in one process per CPU with `pytest-xdist` (`pytest -n auto --dist worksteal`), which is part of the `dev` extra. Tests with the marker `serial` run alone in a second step.
+- Markers `serial` and `slow(minutes=...)` for tests, described in `CONTRIBUTING.md`. A program that a test starts is stopped after 15 minutes, and the failure prints the stacks of its processes.
+
 ### Fixed
 
+- `grasppanda.engine.distributed.shutdown` keeps the gloo backend of the process group until the process exits. With PyTorch 2.1, a run of several CPU processes could otherwise wait forever at its end.
 - HGGD: the reported rows "In repo" are listed under the collision filter on, the setting of the test script of the official implementation. The metafile and `results.json` stated different settings. EconomicGrasp: the reported rows state that the setting is that of the released test command.
 - SuctionNet-1Billion baseline: a note that Table IV of the paper prints 28.31 for both RGB-D rows on test seen; the values are recorded as printed.
 - Model zoo: a statement that the Scale-Balanced-Grasp rows are measured without object-balanced sampling.
