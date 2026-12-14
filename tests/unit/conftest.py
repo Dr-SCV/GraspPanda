@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+import contextlib
+import os
+import shlex
+import signal
+import subprocess
 import textwrap
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any, Literal
 
@@ -19,6 +24,63 @@ REPO = Path(__file__).resolve().parents[2]
 
 #: Seconds a test waits for one batch from loader workers before it fails.
 LOADER_TIMEOUT = 120.0
+
+#: Seconds a test waits for a program it starts before it fails. The limit ends a program
+#: that hangs; it is not a bound on speed. The slowest program of the suite, a two-process
+#: ``torchrun``, ends within 10 s on an idle machine and within 30 s on four CPUs shared
+#: with eight busy processes, so that 15 minutes are not reached by a slow machine.
+PROGRAM_TIMEOUT = 900.0
+
+
+def _processes_below(root: int) -> list[int]:
+    """Ids of the processes started by ``root`` and by their children, read from ``/proc``."""
+    parents: dict[int, int] = {}
+    for entry in Path("/proc").glob("[0-9]*/stat"):
+        with contextlib.suppress(OSError, ValueError, IndexError):
+            # "pid (name) state parent ...": the name may contain spaces and parentheses
+            parents[int(entry.parent.name)] = int(entry.read_text().rsplit(")", 1)[1].split()[1])
+    found: list[int] = []
+    level = [root]
+    while level:
+        level = [pid for pid, parent in parents.items() if parent in level]
+        found += level
+    return found
+
+
+def run_program(
+    command: Sequence[str], *, timeout: float = PROGRAM_TIMEOUT, **options: Any
+) -> subprocess.CompletedProcess:
+    """Run a program that starts processes of its own and capture its output as text.
+
+    When the time is up, ``subprocess.run`` kills the program, leaves the processes the
+    program started and drops what they printed. This function stops the program and
+    every process below it, and fails the test with their output. It stops them with
+    ``SIGABRT``: a Python process started with ``PYTHONFAULTHANDLER=1`` in its
+    environment then prints the stack of each of its threads, which says where it hung.
+    """
+    process = subprocess.Popen(
+        command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, **options
+    )
+    try:
+        stdout, stderr = process.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        family = [process.pid, *_processes_below(process.pid)]
+        for stop in (signal.SIGABRT, signal.SIGKILL):
+            for pid in family:
+                with contextlib.suppress(ProcessLookupError):
+                    os.kill(pid, stop)
+            with contextlib.suppress(subprocess.TimeoutExpired):
+                stdout, stderr = process.communicate(timeout=60)
+                break
+        else:  # a process outside the list holds the output open: report without it
+            stdout = stderr = "(no output: a process of the program is still running)"
+        pytest.fail(
+            f"`{shlex.join(map(str, command))}` did not end within {timeout:.0f} s.\n"
+            f"--- end of its standard output\n{stdout[-4000:]}\n"
+            f"--- end of its standard error\n{stderr[-12000:]}",
+            pytrace=False,
+        )
+    return subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
 
 
 def worker_loader(dataset: Dataset, context: str, **options: Any) -> DataLoader:
