@@ -257,6 +257,7 @@ def legal_models() -> list[dict]:
     return [matrix.node_of("GSNet", chosen) for chosen in _legal_sets()]
 
 
+@pytest.mark.slow(minutes=2)
 def test_every_stage_reads_what_it_declares_and_nothing_else():
     observation, everything = matrix.batch()
     seen: set[str] = set()

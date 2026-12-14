@@ -899,6 +899,7 @@ def node_of(detector: str, chosen: dict[str, str]) -> dict[str, Any]:
     return method(detector, backbone, **{slot: chosen[slot] for slot in STAGES})
 
 
+@pytest.mark.slow(minutes=9)
 def test_no_stage_set_passes_the_config_check_and_fails_later():
     """The systematic claim. Before the contracts were lifted into the skeleton, 168 of
     1536 combinations passed the check and failed at the first loss, and 64 failed only

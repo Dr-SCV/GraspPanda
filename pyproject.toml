@@ -162,10 +162,10 @@ testpaths = ["tests"]
 addopts = "-ra --strict-markers"
 markers = [
     "gpu: needs a CUDA device",
-    "slow: takes more than a few seconds",
+    "slow: takes more than a few seconds; slow(minutes=3) states how long, for the order with -n",
     "dataset: needs a real dataset on disk",
     "oracle: compares against values recorded from an upstream implementation",
-    "serial: starts processes that wait for each other, or asserts a time; CI runs it alone",
+    "serial: waits for processes it starts, asserts a time, or takes most of the memory; CI runs it alone",
 ]
 
 [tool.ruff]

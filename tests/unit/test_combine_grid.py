@@ -287,7 +287,7 @@ def test_the_cells_waiting_for_their_first_probe_leave_the_list_with_their_recor
     )
 
 
-@pytest.mark.slow
+@pytest.mark.slow(minutes=6)
 def test_every_recorded_cell_is_what_compose_writes_today(by_id):
     """A record belongs to a config. Change a preset, a shipped config or a contract rule
     and the cells whose composed config (or refusal) changed must be probed again.
@@ -432,6 +432,7 @@ def test_a_probe_that_ran_out_of_gpu_memory_never_stands_for_its_config():
     assert not grid._conclusive({"probe": {"verdict": "runs"}})
 
 
+@pytest.mark.slow(minutes=3)
 def test_a_probe_that_runs_out_of_memory_is_not_recorded(tmp_path, monkeypatch, capsys):
     """A probe that runs out of memory when the GPU is under load says nothing about its
     config: the runner probes the config again alone and, if memory stays short, leaves the
@@ -576,6 +577,7 @@ def test_the_methods_as_shipped_run(by_id):
         assert owner["config_hash"] == reference["config_hash"], cell_id
 
 
+@pytest.mark.slow(minutes=5)
 def test_a_run_merges_into_the_file_and_names_itself():
     """Probing the cells of one new component keeps every other cell of the file."""
     runner = tool("probe_grid")
@@ -706,6 +708,7 @@ def judge_two_record(cell_id: str, day: str = "2026-10-15", **changes) -> dict:
     }
 
 
+@pytest.mark.slow(minutes=5)
 def test_a_record_of_judge_two_carries_its_fields_and_old_records_stay_readable():
     runner = tool("probe_grid")
     first, second = (cell.id for cell in cells(("reference",))[:2])
@@ -796,6 +799,7 @@ def first_judge(payload: dict) -> dict:
     return found
 
 
+@pytest.mark.slow(minutes=3)
 def test_the_page_and_the_explorer_read_records_of_both_judges(measured, tmp_path, monkeypatch):
     """Records of the first judge with one record of judge 2 merged in: the page counts the
     records of judge 2 and defines its flags, and the explorer passes the new fields on;
@@ -1416,6 +1420,7 @@ def test_the_scene_encoder_pages_say_where_each_class_comes_from():
     assert typed == {sha256[:16] for *_, sha256 in cases}
 
 
+@pytest.mark.slow(minutes=3)
 def test_a_runs_unstable_probe_is_repeated_and_refusals_keep_their_kinds(tmp_path, monkeypatch):
     """A class counts a run as unstable only after a repeat: the runner probes a
     runs-unstable config a second time and the owner's record keeps the repeat, in the

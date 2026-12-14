@@ -67,6 +67,7 @@ def measured() -> dict:
     return json.loads(MEASURED.read_text(encoding="utf-8"))
 
 
+@pytest.mark.slow(minutes=2)
 def test_the_committed_data_is_what_the_generator_writes():
     generator = tool("make_explorer")
     assert not generator.stale(), "stale: run `python -m tools.make_explorer`."
