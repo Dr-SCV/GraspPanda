@@ -17,6 +17,25 @@ The format follows
 - Documentation page [Docker](https://dr-scv.github.io/GraspPanda/get_started/docker/).
 - Badges for tests, documentation, PyPI, Python versions, license and DOI in the README. `CITATION.cff` carries the DOI of the Zenodo record, and the installation instructions name the package on PyPI.
 
+### Changed
+
+#### Leaderboard and reproductions
+
+- Leaderboard: a rank is assigned among rows with the same collision-filter setting only. Each table has a ranking for the collision filter off and one for the collision filter on, and each row names its implementation, its weights and its collision filter.
+- Leaderboard: weights released by the authors come before retrained weights. A row measured in a different setting from its reported value is not ranked. The page states how the rows are chosen.
+- Leaderboard: reported values and the difference between measured and reported values are shown for like-for-like rows only. "All results" has a Comparison column.
+- The leaderboard figure, the hero of the README, the home page and the social card show one collision-filter setting per ranking and name it.
+- `results.json` has schema 2: each measured entry with a reported value has `comparison` with the class `like_for_like`, `retrained` or `different_setting` and a reason of one sentence.
+- Reproduction tables: the columns Difference (like-for-like entries) and Comparison (class and reason of the other entries). The agreement figures draw like-for-like entries only.
+- Reproduction tables: an entry on test seen, test similar and test novel shows the three splits in the summary.
+- `tools/check_page_budgets.py` does not count the JSON data of a page script as words.
+
+### Fixed
+
+- HGGD: the reported rows "In repo" are listed under the collision filter on, the setting of the test script of the official implementation. The metafile and `results.json` stated different settings. EconomicGrasp: the reported rows state that the setting is that of the released test command.
+- SuctionNet-1Billion baseline: a note that Table IV of the paper prints 28.31 for both RGB-D rows on test seen; the values are recorded as printed.
+- Model zoo: a statement that the Scale-Balanced-Grasp rows are measured without object-balanced sampling.
+
 ## [0.1.0] - 2026-12-13
 
 ### Added

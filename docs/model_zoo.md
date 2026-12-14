@@ -122,6 +122,10 @@ A retrained result meets the reproduction criterion when
 GraspNet-1Billion, with the same collision-filter setting. The table lists the differences
 for the rows whose reported value has a collision-filter setting: the one its source states,
 or for EconomicGrasp and HGGD the one of the released test command (see the notes above).
+The Scale-Balanced-Grasp rows are measured without object-balanced sampling, which the
+library does not implement and the official implementation provides as a separate test
+command. The [leaderboard](benchmarks/graspnet1b.md) therefore shows no difference from the
+reported values for these rows.
 
 ??? note "Measured minus reported"
 

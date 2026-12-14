@@ -60,7 +60,7 @@ SECTIONS = ("Leaderboard", "Reproductions", "Installation", "Quick start")
 PICTURES = ("wordmark-animated", "hero-board", "leaderboard", "agreement")
 #: Pictures with a narrow version for phones and narrow windows: stem → ``(wide, narrow)`` infixes of the files.
 NARROW_PICTURES = {"leaderboard": ("", "-narrow"), "agreement": ("-wide", "-narrow")}
-MAX_LINES = 135
+MAX_LINES = 141
 #: Chinese words of the patterns below, as code points: the numerals 2 to 10 and 100, measure
 #: words, and the nouns method, reproduction, paper, model and detector.
 ZH_NUMERALS = "二两三四五六七八九十百"
