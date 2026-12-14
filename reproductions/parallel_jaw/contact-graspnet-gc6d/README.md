@@ -25,6 +25,8 @@ filter of the port off and on.
 | collision filter off | AP0.8 (%) | — | 7.79 |
 | collision filter off | AP0.4 (%) | — | 3.37 |
 
+Comparison with the reported values: **like-for-like**. Released weights of the port with the collision threshold of its README (`--collision_thresh 0.01`) and graspclutter6dAPI; the collision filter runs on the CPU (port: GPU).
+
 **Contact-GraspNet, trained on GraspClutter6D**
 
 | Setting | Metric | Reported | Measured |

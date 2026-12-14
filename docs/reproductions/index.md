@@ -54,22 +54,32 @@ Each method has a folder under [`reproductions/`](https://github.com/Dr-SCV/Gras
 
 ## Comparison with reported values
 
-[![Measured against reported headline metric of each entry, as a difference in percent of the reported value, grouped by task family.](../assets/reproductions-light.png#only-light)](../assets/reproductions-light.png)
-[![Measured against reported headline metric of each entry, as a difference in percent of the reported value, grouped by task family.](../assets/reproductions-dark.png#only-dark)](../assets/reproductions-dark.png)
+[![Measured against reported headline metric of each like-for-like entry, as a difference in percent of the reported value, grouped by task family.](../assets/reproductions-light.png#only-light)](../assets/reproductions-light.png)
+[![Measured against reported headline metric of each like-for-like entry, as a difference in percent of the reported value, grouped by task family.](../assets/reproductions-dark.png#only-dark)](../assets/reproductions-dark.png)
 
-Headline metric of each entry with a reported and a measured value. The family pages list all entries.
+Headline metric of each like-for-like entry. Retrained entries and entries in a different setting are not drawn ([Table columns](#table-columns)). The family pages list all entries.
 
 <small>Open the figure at full size: [light](../assets/reproductions-light.png) · [dark](../assets/reproductions-dark.png).</small>
 
-## Table columns
+## Table columns {#table-columns}
 
 | Column | Content |
 |---|---|
 | Method | One row per entry of a method's `results.json`. A method with several checkpoints, cameras or settings has several rows. |
 | Weights | `released`: publicly released weights. `retrained`: weights trained by the `train` stage of `run.sh`. `none`: the method has no weights, or none are released. |
-| Headline metric | Main metric of the entry on its main split. The method README lists all metrics. |
+| Headline metric | Main metric of the entry on its main split. An entry on test seen, test similar and test novel lists the three splits. The method README lists all metrics. |
 | Reported | Value from the paper or from the source named in the method README. A dash (—) marks a value that the source does not report. |
 | Measured | Value measured with `run.sh`. `pending`: the run has not finished. `unavailable`: a required file, weight or tool is not publicly released. |
+| Difference | Measured minus reported, for a `like-for-like` entry only. |
+| Comparison | Comparison class of the entry. The reason follows unless it is `like-for-like`. |
+
+Each measured entry with a reported value has a comparison class and a reason (`comparison` in its `results.json`). The class refers to the headline metric.
+
+| Comparison | Meaning |
+|---|---|
+| `like-for-like` | Released weights, or a method without weights, run with the released code and settings on the benchmark of the reported value, with no recorded difference in weights, test data, protocol or inference settings. Software versions and the GraspPanda evaluator in place of graspnetAPI do not count. |
+| `retrained` | Weights trained by the `train` stage of `run.sh`, evaluated in the setting of the reported value. The values differ by a training run and by the stated differences of the training setup. |
+| `different setting` | A recorded difference in weights, method variant, test data, protocol, evaluator or inference settings, or a reported value from another paper. The two values do not measure the same thing: their gap does not show that a paper fails to reproduce. |
 
 Reported values have the decimals of their source, and measured values the decimals of the evaluation output. If that output is an unrounded float or has three or more decimals beyond the source, the measured values of the entry are rounded to the decimals of the source. Each `results.json` stores the values as recorded.
 

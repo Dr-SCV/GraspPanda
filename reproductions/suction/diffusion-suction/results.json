@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "diffusion-suction",
   "family": "suction",
   "method": "Diffusion-Suction",
@@ -30,6 +30,10 @@
         "higher_is_better": true,
         "reported": 31.9,
         "measured": 37.49
+      },
+      "comparison": {
+        "class": "different_setting",
+        "reason": "Retrained through a data converter written for the reproduction, with objectness in place of the visibility label and batch size 4 (`train.py`: 8); every view is cropped with the ground-truth segmentation."
       },
       "results": [
         {

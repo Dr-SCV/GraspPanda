@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "grconvnet",
   "family": "planar_language",
   "method": "GR-ConvNet",
@@ -30,6 +30,10 @@
         "higher_is_better": true,
         "reported": 97.7,
         "measured": 86.52
+      },
+      "comparison": {
+        "class": "different_setting",
+        "reason": "Each checkpoint is evaluated once on one split of 89 images (paper: image-wise accuracy cross-validated over three seeds)."
       },
       "results": [
         {
@@ -77,6 +81,7 @@
       "measured_on": null,
       "reported_source": "Table IV of the paper (RGB-D)",
       "headline": null,
+      "comparison": null,
       "results": [
         {
           "setting": "Jacquard",

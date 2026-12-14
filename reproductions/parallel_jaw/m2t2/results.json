@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "m2t2",
   "family": "parallel_jaw",
   "method": "M2T2",
@@ -31,6 +31,7 @@
         "reported": null,
         "measured": 15.68
       },
+      "comparison": null,
       "results": [
         {"setting": "test seen, width 0.08 m", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 15.68},
         {"setting": "test seen, width 0.08 m", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 18.82},

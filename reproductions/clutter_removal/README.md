@@ -5,26 +5,26 @@
 
 Methods that plan grasps from depth observations and remove objects one at a time from packed and pile scenes in PyBullet. The metrics are grasp success rate (successful grasps per attempt, %) and declutter rate (removed objects, %). Camera views, depth noise and number of rounds follow the protocol named in each method README (VGN, GIGA, EdgeGrasp, OrbitGrasp or TARGO).
 
-| Method | Venue | Weights | Headline metric | Reported | Measured |
-|---|---|---|---|---:|---:|
-| [EdgeGraspNet, 64 approach points](edgegrasp/) | ICRA 2023 | released | Grasp success rate on packed scenes (%) | 92.0 | 92.0 |
-| [EdgeGraspNet, 32 approach points](edgegrasp/) | ICRA 2023 | released | Grasp success rate on packed scenes (%) | 91.4 | 91.2 |
-| [EquiGIGA, released weights](equigiga/) | arXiv 2025 | released | Grasp success rate on packed scenes (%) | 94.5 | 86.7 |
-| [EquiGIGA, retrained, packed](equigiga/) | arXiv 2025 | retrained | Grasp success rate on packed scenes (%) | 94.5 | 94.0 |
-| [EquiGIGA, retrained, pile](equigiga/) | arXiv 2025 | retrained | Grasp success rate on pile scenes (%) | 79.1 | 72.0 |
-| [EquiIGD, released weights](equiigd/) | arXiv 2025 | released | Grasp success rate on pile scenes (%) | 79.5 | 75.0 |
-| [EquiIGD, retrained](equiigd/) | arXiv 2025 | retrained | Grasp success rate on pile scenes (%) | 79.5 | 68.0 |
-| [GIGA](giga/) | RSS 2021 | released | Grasp success rate on packed scenes (%) | 83.5 | 84.6 |
-| [GIGA, retrained](giga-self/) | RSS 2021 | retrained | Grasp success rate on packed scenes (%) | 83.5 | 77.3 |
-| [GIGA-Aff](giga-aff/) | RSS 2021 | released | Grasp success rate on packed scenes (%) | 77.2 | 77.8 |
-| [ICGNet](icgnet/) | ICRA 2024 | released | Grasp success rate on packed scenes (%) | 97.7 | 98.4 |
-| [IGD, N=1](igd/) | CoRL 2024 | released | Grasp success rate on packed scenes (%) | 92.9 | 94.9 |
-| [OrbitGrasp, single view](orbitgrasp/) | CoRL 2024 | released | Grasp success rate on packed scenes (%) | 98.4 | 98.0 |
-| [TARGO-Net](targo/) | IJCV 2026 | released | Target grasp success rate, average of the three occlusion ranges (%) | 81.68 | 81.41 |
-| [VGN, GIGA protocol](vgn/) | CoRL 2020 | released | Grasp success rate on packed scenes (%) | 74.5 | 74.5 |
-| [VGN, VGN protocol](vgn-pvgn/) | CoRL 2020 | released | Success rate on packed scenes (%) | 87.6 | 88.1 |
-| [VN-EdgeGraspNet, 64 approach points](vn-edgegrasp/) | ICRA 2023 | released | Grasp success rate on packed scenes (%) | 92.3 | 90.7 |
-| [VN-EdgeGraspNet, 32 approach points](vn-edgegrasp/) | ICRA 2023 | released | Grasp success rate on packed scenes (%) | 91.4 | 91.2 |
+| Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
+|---|---|---|---|---:|---:|---|---|
+| [EdgeGraspNet, 64 approach points](edgegrasp/) | ICRA 2023 | released | Grasp success rate on packed scenes (%) | 92.0 | 92.0 | — | **different setting**: The released test script classifies at most 1500 edges and renders one random view per attempt (paper: 4000 edges, fixed viewpoint), and the released weights are of epoch 180 (paper: 150 epochs). |
+| [EdgeGraspNet, 32 approach points](edgegrasp/) | ICRA 2023 | released | Grasp success rate on packed scenes (%) | 91.4 | 91.2 | — | **different setting**: The released test script classifies at most 1500 edges and renders one random view per attempt (paper: 2000 edges, fixed viewpoint), and the released weights are of epoch 180 (paper: 150 epochs). |
+| [EquiGIGA, released weights](equigiga/) | arXiv 2025 | released | Grasp success rate on packed scenes (%) | 94.5 | 86.7 | −7.8 | like-for-like |
+| [EquiGIGA, retrained, packed](equigiga/) | arXiv 2025 | retrained | Grasp success rate on packed scenes (%) | 94.5 | 94.0 | — | **retrained**: Weights trained by `run.sh` on data generated with the scripts of GIGA (paper: data of the authors' collection pipeline). |
+| [EquiGIGA, retrained, pile](equigiga/) | arXiv 2025 | retrained | Grasp success rate on pile scenes (%) | 79.1 | 72.0 | — | **retrained**: Weights trained by `run.sh` on data generated with the scripts of GIGA (paper: data of the authors' collection pipeline). |
+| [EquiIGD, released weights](equiigd/) | arXiv 2025 | released | Grasp success rate on pile scenes (%) | 79.5 | 75.0 | — | **different setting**: The only released EquiIGD weights are `full_equiigd_pile_dex_randview.pt`, evaluated here with the fixed side view of the validation command; that this file is the model of the reported row is not recorded. |
+| [EquiIGD, retrained](equiigd/) | arXiv 2025 | retrained | Grasp success rate on pile scenes (%) | 79.5 | 68.0 | — | **retrained**: Weights trained by `run.sh` on data generated with the scripts of GIGA (paper: data of the authors' collection pipeline). |
+| [GIGA](giga/) | RSS 2021 | released | Grasp success rate on packed scenes (%) | 83.5 | 84.6 | +1.1 | like-for-like |
+| [GIGA, retrained](giga-self/) | RSS 2021 | retrained | Grasp success rate on packed scenes (%) | 83.5 | 77.3 | — | **retrained**: Weights trained by `run.sh` with `scripts/train_giga.py` on data generated with the scripts of the official implementation (paper: data set of the authors). |
+| [GIGA-Aff](giga-aff/) | RSS 2021 | released | Grasp success rate on packed scenes (%) | 77.2 | 77.8 | +0.6 | like-for-like |
+| [ICGNet](icgnet/) | ICRA 2024 | released | Grasp success rate on packed scenes (%) | 97.7 | 98.4 | +0.7 | like-for-like |
+| [IGD, N=1](igd/) | CoRL 2024 | released | Grasp success rate on packed scenes (%) | 92.9 | 94.9 | +2.0 | like-for-like |
+| [OrbitGrasp, single view](orbitgrasp/) | CoRL 2024 | released | Grasp success rate on packed scenes (%) | 98.4 | 98.0 | −0.4 | like-for-like |
+| [TARGO-Net](targo/) | IJCV 2026 | released | Target grasp success rate, average of the three occlusion ranges (%) | 81.68 | 81.41 | −0.27 | like-for-like |
+| [VGN, GIGA protocol](vgn/) | CoRL 2020 | released | Grasp success rate on packed scenes (%) | 74.5 | 74.5 | 0.0 | like-for-like |
+| [VGN, VGN protocol](vgn-pvgn/) | CoRL 2020 | released | Success rate on packed scenes (%) | 87.6 | 88.1 | +0.5 | like-for-like |
+| [VN-EdgeGraspNet, 64 approach points](vn-edgegrasp/) | ICRA 2023 | released | Grasp success rate on packed scenes (%) | 92.3 | 90.7 | — | **different setting**: The released test script classifies at most 1500 edges and renders one random view per attempt (paper: 4000 edges, fixed viewpoint). |
+| [VN-EdgeGraspNet, 32 approach points](vn-edgegrasp/) | ICRA 2023 | released | Grasp success rate on packed scenes (%) | 91.4 | 91.2 | — | **different setting**: The released test script classifies at most 1500 edges and renders one random view per attempt (paper: 2000 edges, fixed viewpoint). |
 
 Shared data: [GIGA training data](giga-data/).
 

@@ -27,6 +27,8 @@ GraspNet-1Billion AP.
 | test novel, collision filter on | HPM AP0.3 (%) | 17.37 | 17.30 |
 | test novel, collision filter on | HPM AP0.7 (%) | 5.03 | 5.04 |
 
+Comparison with the reported values: **different setting**. The HPM values come from `--hpm_match_view`, an option that `code.patch` adds to `test.py`, and the batch size is 1 (`test.sh`: 3).
+
 **FGC-GraspNet, RealSense, AP**
 
 | Setting | Metric | Reported | Measured |

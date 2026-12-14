@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "swindrnet",
   "family": "depth_restoration",
   "method": "SwinDRNet",
@@ -30,6 +30,10 @@
         "higher_is_better": false,
         "reported": 0.015,
         "measured": 0.01499971654266119
+      },
+      "comparison": {
+        "class": "like_for_like",
+        "reason": "Released weights with `inference.py`; batch size 2 evaluates every frame (the default of 64 drops the last incomplete batch), and the DREDS-CatKnown archive holds 19,318 frames (paper: 19,380)."
       },
       "results": [
         {

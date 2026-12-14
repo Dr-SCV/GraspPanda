@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "graspgen-x",
   "family": "grasp_generation",
   "method": "GraspGen-X",
@@ -26,6 +26,7 @@
       "measured_on": null,
       "reported_source": "Table 1 of the paper, zero-shot",
       "headline": null,
+      "comparison": null,
       "results": [
         {
           "setting": "all 10 test grippers",

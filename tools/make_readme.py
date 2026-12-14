@@ -7,7 +7,7 @@ A README holds three generated blocks. Each block lies between the comments
 * ``hero``: the ``<picture>`` of the leaderboards at the top (``tools/make_hero.py``). It
   shows the still pictures for ``prefers-reduced-motion``, the narrow ones in windows that
   match :data:`NARROW`, and the dark ones on a dark page. Its description lists the method
-  names and the measured values of each leaderboard.
+  names and the measured values of each leaderboard, all without the collision filter.
 * ``reproduction-families``: task family, benchmarks and links to the result tables.
 * ``status``: development status, number of methods and number of result entries by status.
 
@@ -68,13 +68,13 @@ TEXTS: dict[str, dict[str, Any]] = {
         "table": "table",
         "documentation": "documentation",
         "hero": (
-            "Leaderboards of three benchmarks, with the measured AP of each method as a bar and "
-            "the reported value as a tick. {boards}."
+            "Leaderboards of three benchmarks without the collision filter, with the measured "
+            "AP of each method as a bar and the reported value as a tick. {boards}."
         ),
         "boards": {
-            "realsense": "GraspNet-1Billion, RealSense camera, test seen",
-            "kinect": "GraspNet-1Billion, Kinect camera, test seen",
-            "graspclutter6d": "GraspClutter6D, RealSense D435",
+            "realsense": "GraspNet-1Billion, RealSense camera, test seen, collision filter off",
+            "kinect": "GraspNet-1Billion, Kinect camera, test seen, collision filter off",
+            "graspclutter6d": "GraspClutter6D, RealSense D435, collision filter off",
         },
         "board": "{board}: {rows}",
         "board_join": "; ",
@@ -111,11 +111,14 @@ TEXTS: dict[str, dict[str, Any]] = {
         "results": "结果",
         "table": "表&NoBreak;格",
         "documentation": "文&NoBreak;档",
-        "hero": ("三个基准测试的排行榜。条形为各方法的 AP 实测值，短竖线标出报告值。{boards}。"),
+        "hero": (
+            "三个基准测试在碰撞过滤关闭时的排行榜。条形为各方法的 AP 实测值，短竖线标出报告值。"
+            "{boards}。"
+        ),
         "boards": {
-            "realsense": "GraspNet-1Billion，RealSense 相机，test seen",
-            "kinect": "GraspNet-1Billion，Kinect 相机，test seen",
-            "graspclutter6d": "GraspClutter6D，RealSense D435",
+            "realsense": "GraspNet-1Billion，RealSense 相机，test seen，碰撞过滤关闭",
+            "kinect": "GraspNet-1Billion，Kinect 相机，test seen，碰撞过滤关闭",
+            "graspclutter6d": "GraspClutter6D，RealSense D435，碰撞过滤关闭",
         },
         "board": "{board}：{rows}",
         "board_join": "；",

@@ -60,6 +60,8 @@ evaluated with the GraspPanda evaluator.
 | test novel, NMS only | AP0.8 (%) | — | 22.83 |
 | test novel, NMS only | AP0.4 (%) | — | 9.20 |
 
+Comparison with the reported values: **different setting**. Retrained on a training set built by the reproduction and evaluated with ground-truth instance masks (paper: SAM 2 masks) and the graspness channel as score (paper: graspness times quality).
+
 <!-- results:end -->
 
 Reported values: Table 3 of the paper, model trained on GraspNet-1Billion.

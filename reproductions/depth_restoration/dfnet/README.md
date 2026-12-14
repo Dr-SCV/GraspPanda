@@ -23,6 +23,8 @@ split: 52 scenes with 23,524 images from a RealSense D435 and a RealSense L515.
 | TransCG test | δ1.10 (%) | 95.67 | 95.67 |
 | TransCG test | δ1.25 (%) | 99.71 | 99.71 |
 
+Comparison with the reported values: **like-for-like**. Released checkpoint of the paper with `test.py` and `configs/default.yaml` of its commit.
+
 **DFNet, 2022-10-14 checkpoint**
 
 | Setting | Metric | Reported | Measured |
@@ -33,6 +35,8 @@ split: 52 scenes with 23,524 images from a RealSense D435 and a RealSense L515.
 | TransCG test | δ1.05 (%) | 84.94 | 84.93 |
 | TransCG test | δ1.10 (%) | 96.57 | 96.57 |
 | TransCG test | δ1.25 (%) | 99.85 | 99.85 |
+
+Comparison with the reported values: **like-for-like**. Released checkpoint of 2022-10-14 with `test.py` and `configs/default.yaml` of its commit; the reported values are those of the repository for this checkpoint.
 
 <!-- results:end -->
 

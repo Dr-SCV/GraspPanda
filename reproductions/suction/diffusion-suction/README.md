@@ -38,6 +38,8 @@ SuctionNet-1Billion and evaluates it on the RealSense test split with
 | test novel | Top-1 AP0.8 (%) | 2.42 | 2.19 |
 | test novel | Top-1 AP0.4 (%) | 17.67 | 19.99 |
 
+Comparison with the reported values: **different setting**. Retrained through a data converter written for the reproduction, with objectness in place of the visibility label and batch size 4 (`train.py`: 8); every view is cropped with the ground-truth segmentation.
+
 <!-- results:end -->
 
 Reported values: Table I of the paper, RealSense. Metric and evaluation protocol:

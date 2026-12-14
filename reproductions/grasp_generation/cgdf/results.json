@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "cgdf",
   "family": "grasp_generation",
   "method": "CGDF",
@@ -26,6 +26,7 @@
       "measured_on": null,
       "reported_source": "Table I of the paper",
       "headline": null,
+      "comparison": null,
       "results": [
         {
           "setting": "unconstrained",

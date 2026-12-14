@@ -1,6 +1,8 @@
 /* Leaderboard page (docs/benchmarks/graspnet1b.md, tools/make_benchmark_pages.py).
- * One live list, built from the JSON of the page, replaces the static lists. Rows are keyed
- * by method, so a row that exists in two benchmarks travels to its new rank. Every change
+ * One live list, built from the JSON of the page, replaces the static lists. It shows the
+ * leaderboard of one benchmark and one collision-filter setting: a rank is assigned among
+ * rows with the same setting only. Rows are keyed by method, so a row that exists in two
+ * benchmarks or in both settings travels to its new rank. Every change
  * runs on springs (critically damped or nearly so, settling in 350 to 550 ms) that keep
  * their velocity when a new input retargets them mid-flight. Only transform, opacity, filter
  * and clip-path change per frame. With reduced motion every change is instant. All motion
@@ -333,8 +335,12 @@
     var first = !this.d;
     if (first || this.d.name !== d.name) {
       this.method.innerHTML = '<span class="lb-name"><a href="' + d.href + '">' + escapeHtml(d.name) + "</a>" +
-        '<span class="lb-mark" title="Not ranked">&nbsp;‡</span></span><span class="lb-venue">' + escapeHtml(d.venue) + "</span>";
+        '<span class="lb-mark" title="Not ranked">&nbsp;‡</span></span><span class="lb-venue">' + escapeHtml(d.venue) + "</span>" +
+        '<span class="lb-tags"></span>';
     }
+    // implementation, weights and collision-filter setting of the row
+    var tags = this.method.querySelector(".lb-tags");
+    if (tags.textContent !== d.tags) tags.textContent = d.tags;
     this.method.querySelector(".lb-mark").style.display = d.ranked ? "none" : "";
     this.node.classList.toggle("lb-row--other", !d.ranked);
     if (d.why) { this.why.innerHTML = d.why; if (!this.why.parentNode) this.node.appendChild(this.why); }
@@ -385,15 +391,15 @@
   var headBand = el("i", "lb-band"); headBand.setAttribute("aria-hidden", "true");
   head.insertBefore(headBand, head.firstChild);
   var after = [];
-  var state = { bench: null, split: 0, mode: "measured" };
+  var state = { bench: null, filter: null, split: 0, mode: "measured" };
   var order = [];       // items in display order
   var listAnim = new Anim(function () { renderList(); });
   var hv = listAnim.spring(0, "layout", 0.05);  // visual height of the list
   var layoutH = 0;
 
   function checked(name) { var i = root.querySelector('input[name="' + name + '"]:checked'); return i ? i.value : null; }
-  function benchRows(key, split) {
-    var B = DATA.benches[key], list = B.rows.map(function (r) { return r; });
+  function benchRows(key, filter, split) {
+    var B = DATA.benches[key], list = B.rows[filter].map(function (r) { return r; });
     var by = function (a, b) { return (parseFloat(b.m[split]) - parseFloat(a.m[split])) || (a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1); };
     var ranked = list.filter(function (r) { return r.ranked; }).sort(by);
     var other = list.filter(function (r) { return !r.ranked; }).sort(by);
@@ -405,7 +411,7 @@
   }
 
   function apply(changed, instant) {
-    var R = benchRows(state.bench, state.split);
+    var R = benchRows(state.bench, state.filter, state.split);
     var want = R.ranked.concat(R.other.length ? ["group"] : [], R.other);
     var benchChanged = changed === "bench";
     var keys = {}, items = [];
@@ -593,11 +599,11 @@
   var capParts = [];
   (function buildCaption() {
     caption.innerHTML = "";
-    for (var i = 0; i < 3; i++) {
+    for (var i = 0; i < 4; i++) {
       var part = el("span", "lb-cap-part"), inner = el("span", "lb-cap-text");
       part.appendChild(inner);
       caption.appendChild(part);
-      if (i < 2) caption.appendChild(document.createTextNode(" "));
+      if (i < 3) caption.appendChild(document.createTextNode(" "));
       var P = { node: part, text: null, inner: inner };
       P.anim = new Anim((function (P) { return function () { renderPart(P); }; })(P));
       P.inP = P.anim.spring(1, "fade", 0.002);
@@ -606,7 +612,7 @@
   })();
   function captionTexts() {
     var B = DATA.benches[state.bench];
-    return [DATA.values[state.mode], B.scope, B.ranked[state.split]];
+    return [DATA.values[state.mode], B.scope, DATA.filters[state.filter], B.ranked[state.split]];
   }
   // Parts whose text changes, or that move because an earlier part changed length, cross-fade:
   // the old words fade where they stood and the new words blur in where they settle.
@@ -678,7 +684,7 @@
   var liveRegion = root.querySelector("[data-live]");
   function announce() {
     var B = DATA.benches[state.bench];
-    liveRegion.textContent = B.tab + ". " + B.ranked[state.split] + " " + DATA.values[state.mode];
+    liveRegion.textContent = B.tab + ". " + DATA.filters[state.filter] + " " + B.ranked[state.split] + " " + DATA.values[state.mode];
   }
 
   /* ================================================================ wiring */
@@ -705,6 +711,7 @@
   function sync(changed, instant) {
     var prevBench = state.bench;
     state.bench = checked("lb-bench") || "realsense";
+    state.filter = checked("lb-filter") || DATA.filterOrder[0];
     state.split = +(checked("lb-split") || 0);
     state.mode = checked("lb-mode") || "measured";
     var gc = DATA.benches[state.bench].family === "gc6d";
@@ -727,6 +734,7 @@
   root.addEventListener("change", function (ev) {
     var n = ev.target.name;
     if (n === "lb-bench") sync("bench");
+    else if (n === "lb-filter") sync("filter");
     else if (n === "lb-split") sync("split");
     else if (n === "lb-mode") sync("mode");
   });
@@ -744,8 +752,10 @@
       DATA.order.forEach(function (b) {
         var B = DATA.benches[b];
         B.ranked.forEach(function (r) {
-          m.innerHTML = [DATA.values[v], B.scope, r].map(function (t) { return '<span class="lb-cap-part"><span>' + escapeHtml(t) + "</span></span>"; }).join(" ");
-          h = Math.max(h, m.getBoundingClientRect().height);
+          DATA.filterOrder.forEach(function (f) {
+            m.innerHTML = [DATA.values[v], B.scope, DATA.filters[f], r].map(function (t) { return '<span class="lb-cap-part"><span>' + escapeHtml(t) + "</span></span>"; }).join(" ");
+            h = Math.max(h, m.getBoundingClientRect().height);
+          });
         });
       });
     });

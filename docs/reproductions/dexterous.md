@@ -11,12 +11,12 @@ hide:
 
 Methods that predict grasps for multi-fingered hands from an observation of a scene or an object. The metric is the success rate (%) of a lift test in a physics simulator. Scenes, hands and simulator follow each paper, for example the DexGraspNet 2.0 benchmark in Isaac Gym.
 
-| Method | Venue | Weights | Headline metric | Reported | Measured |
-|---|---|---|---|---:|---:|
-| [DexGraspNet 2.0, GraspNet-1Billion objects](#dexgraspnet2) | <span class="gp-nowrap">CoRL 2024</span> | released | GraspNet-1Billion objects, Dense, success rate (%) | 90.6 | 87.7 |
-| [DexGraspNet 2.0, ShapeNet objects](#dexgraspnet2) | <span class="gp-nowrap">CoRL 2024</span> | released | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> |
-| [DGS-Net](#dgs-net) | <span class="gp-nowrap">T-ASE 2026</span> | released | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> |
-| [T(R,O) Grasp++, eight-hand weights](#tro-grasp) | <span class="gp-nowrap">CoRL 2026</span> | released | mean of the eight hands, success rate (%) | 87.96 | 85.83 |
+| Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
+|---|---|---|---|---:|---:|---|---|
+| [DexGraspNet 2.0, GraspNet-1Billion objects](#dexgraspnet2) | <span class="gp-nowrap">CoRL 2024</span> | released | GraspNet-1Billion objects, Dense, success rate (%) | 90.6 | 87.7 | −2.9 | like-for-like |
+| [DexGraspNet 2.0, ShapeNet objects](#dexgraspnet2) | <span class="gp-nowrap">CoRL 2024</span> | released | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> | — | — |
+| [DGS-Net](#dgs-net) | <span class="gp-nowrap">T-ASE 2026</span> | released | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> | — | — |
+| [T(R,O) Grasp++, eight-hand weights](#tro-grasp) | <span class="gp-nowrap">CoRL 2026</span> | released | mean of the eight hands, success rate (%) | 87.96 | 85.83 | — | **different setting**: The Ability hand is evaluated on the 4,000 released scenes (paper: 20,000 scenes per hand), and 740 scenes whose mesh simplification fails are excluded. |
 
 - Column definitions: [Table columns](index.md#table-columns)
 - Scripts: [`reproductions/dexterous`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/dexterous)
@@ -34,6 +34,7 @@ Methods that predict grasps for multi-fingered hands from an observation of a sc
     - Benchmark: DexGraspNet 2.0 benchmark, GraspNet-1Billion objects, Dense, Random and Loose test scenes, Isaac Gym lift test of the top-scored grasp per view
     - Evaluator: official implementation
     - Reported values: Table 1 of the paper
+    - Comparison with the reported values: **like-for-like**. Released weights and scenes with `predict_dexterous.py`, one process per scene, so the random draws differ from those of the released launcher; Random and Loose average over 177 and 172 of 180 scenes.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -124,6 +125,7 @@ Methods that predict grasps for multi-fingered hands from an observation of a sc
     - Benchmark: T(R,O) Grasp++ benchmark, validation scenes (TRO-val-dataset) of eight hands, Isaac Gym lift test and collision check against the scene point cloud
     - Evaluator: official implementation
     - Reported values: Table 2 of the paper
+    - Comparison with the reported values: **different setting**. The Ability hand is evaluated on the 4,000 released scenes (paper: 20,000 scenes per hand), and 740 scenes whose mesh simplification fails are excluded.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|

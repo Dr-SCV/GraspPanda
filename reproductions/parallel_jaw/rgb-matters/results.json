@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "rgb-matters",
   "family": "parallel_jaw",
   "method": "RGB Matters (RGBD-Grasp)",
@@ -31,6 +31,10 @@
         "reported": 26.65,
         "measured": 11.51
       },
+      "comparison": {
+        "class": "different_setting",
+        "reason": "FAS searches a single width of 0.10 m (paper: widths of 1 to 10 cm) and `FAS=demo` keeps at most 30 grasps per frame; the training configuration of the released weights differs from the paper."
+      },
       "results": [
         {"setting": "test seen, FAS of demo.py", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 26.65, "measured": 11.51},
         {"setting": "test seen, FAS of demo.py", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 14.21},
@@ -59,6 +63,7 @@
         "reported": null,
         "measured": 15.33
       },
+      "comparison": null,
       "results": [
         {"setting": "test seen, FAS defaults", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 15.33},
         {"setting": "test seen, FAS defaults", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 19.01},

@@ -11,26 +11,26 @@ hide:
 
 Methods that plan grasps from depth observations and remove objects one at a time from packed and pile scenes in PyBullet. The metrics are grasp success rate (successful grasps per attempt, %) and declutter rate (removed objects, %). Camera views, depth noise and number of rounds follow the protocol named in each method README (VGN, GIGA, EdgeGrasp, OrbitGrasp or TARGO).
 
-| Method | Venue | Weights | Headline metric | Reported | Measured |
-|---|---|---|---|---:|---:|
-| [EdgeGraspNet, 64 approach points](#edgegrasp) | <span class="gp-nowrap">ICRA 2023</span> | released | Grasp success rate on packed scenes (%) | 92.0 | 92.0 |
-| [EdgeGraspNet, 32 approach points](#edgegrasp) | <span class="gp-nowrap">ICRA 2023</span> | released | Grasp success rate on packed scenes (%) | 91.4 | 91.2 |
-| [EquiGIGA, released weights](#equigiga) | <span class="gp-nowrap">arXiv 2025</span> | released | Grasp success rate on packed scenes (%) | 94.5 | 86.7 |
-| [EquiGIGA, retrained, packed](#equigiga) | <span class="gp-nowrap">arXiv 2025</span> | retrained | Grasp success rate on packed scenes (%) | 94.5 | 94.0 |
-| [EquiGIGA, retrained, pile](#equigiga) | <span class="gp-nowrap">arXiv 2025</span> | retrained | Grasp success rate on pile scenes (%) | 79.1 | 72.0 |
-| [EquiIGD, released weights](#equiigd) | <span class="gp-nowrap">arXiv 2025</span> | released | Grasp success rate on pile scenes (%) | 79.5 | 75.0 |
-| [EquiIGD, retrained](#equiigd) | <span class="gp-nowrap">arXiv 2025</span> | retrained | Grasp success rate on pile scenes (%) | 79.5 | 68.0 |
-| [GIGA](#giga) | <span class="gp-nowrap">RSS 2021</span> | released | Grasp success rate on packed scenes (%) | 83.5 | 84.6 |
-| [GIGA, retrained](#giga-self) | <span class="gp-nowrap">RSS 2021</span> | retrained | Grasp success rate on packed scenes (%) | 83.5 | 77.3 |
-| [GIGA-Aff](#giga-aff) | <span class="gp-nowrap">RSS 2021</span> | released | Grasp success rate on packed scenes (%) | 77.2 | 77.8 |
-| [ICGNet](#icgnet) | <span class="gp-nowrap">ICRA 2024</span> | released | Grasp success rate on packed scenes (%) | 97.7 | 98.4 |
-| [IGD, N=1](#igd) | <span class="gp-nowrap">CoRL 2024</span> | released | Grasp success rate on packed scenes (%) | 92.9 | 94.9 |
-| [OrbitGrasp, single view](#orbitgrasp) | <span class="gp-nowrap">CoRL 2024</span> | released | Grasp success rate on packed scenes (%) | 98.4 | 98.0 |
-| [TARGO-Net](#targo) | <span class="gp-nowrap">IJCV 2026</span> | released | Target grasp success rate, average of the three occlusion ranges (%) | 81.68 | 81.41 |
-| [VGN, GIGA protocol](#vgn) | <span class="gp-nowrap">CoRL 2020</span> | released | Grasp success rate on packed scenes (%) | 74.5 | 74.5 |
-| [VGN, VGN protocol](#vgn-pvgn) | <span class="gp-nowrap">CoRL 2020</span> | released | Success rate on packed scenes (%) | 87.6 | 88.1 |
-| [VN-EdgeGraspNet, 64 approach points](#vn-edgegrasp) | <span class="gp-nowrap">ICRA 2023</span> | released | Grasp success rate on packed scenes (%) | 92.3 | 90.7 |
-| [VN-EdgeGraspNet, 32 approach points](#vn-edgegrasp) | <span class="gp-nowrap">ICRA 2023</span> | released | Grasp success rate on packed scenes (%) | 91.4 | 91.2 |
+| Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
+|---|---|---|---|---:|---:|---|---|
+| [EdgeGraspNet, 64 approach points](#edgegrasp) | <span class="gp-nowrap">ICRA 2023</span> | released | Grasp success rate on packed scenes (%) | 92.0 | 92.0 | — | **different setting**: The released test script classifies at most 1500 edges and renders one random view per attempt (paper: 4000 edges, fixed viewpoint), and the released weights are of epoch 180 (paper: 150 epochs). |
+| [EdgeGraspNet, 32 approach points](#edgegrasp) | <span class="gp-nowrap">ICRA 2023</span> | released | Grasp success rate on packed scenes (%) | 91.4 | 91.2 | — | **different setting**: The released test script classifies at most 1500 edges and renders one random view per attempt (paper: 2000 edges, fixed viewpoint), and the released weights are of epoch 180 (paper: 150 epochs). |
+| [EquiGIGA, released weights](#equigiga) | <span class="gp-nowrap">arXiv 2025</span> | released | Grasp success rate on packed scenes (%) | 94.5 | 86.7 | −7.8 | like-for-like |
+| [EquiGIGA, retrained, packed](#equigiga) | <span class="gp-nowrap">arXiv 2025</span> | retrained | Grasp success rate on packed scenes (%) | 94.5 | 94.0 | — | **retrained**: Weights trained by `run.sh` on data generated with the scripts of GIGA (paper: data of the authors' collection pipeline). |
+| [EquiGIGA, retrained, pile](#equigiga) | <span class="gp-nowrap">arXiv 2025</span> | retrained | Grasp success rate on pile scenes (%) | 79.1 | 72.0 | — | **retrained**: Weights trained by `run.sh` on data generated with the scripts of GIGA (paper: data of the authors' collection pipeline). |
+| [EquiIGD, released weights](#equiigd) | <span class="gp-nowrap">arXiv 2025</span> | released | Grasp success rate on pile scenes (%) | 79.5 | 75.0 | — | **different setting**: The only released EquiIGD weights are `full_equiigd_pile_dex_randview.pt`, evaluated here with the fixed side view of the validation command; that this file is the model of the reported row is not recorded. |
+| [EquiIGD, retrained](#equiigd) | <span class="gp-nowrap">arXiv 2025</span> | retrained | Grasp success rate on pile scenes (%) | 79.5 | 68.0 | — | **retrained**: Weights trained by `run.sh` on data generated with the scripts of GIGA (paper: data of the authors' collection pipeline). |
+| [GIGA](#giga) | <span class="gp-nowrap">RSS 2021</span> | released | Grasp success rate on packed scenes (%) | 83.5 | 84.6 | +1.1 | like-for-like |
+| [GIGA, retrained](#giga-self) | <span class="gp-nowrap">RSS 2021</span> | retrained | Grasp success rate on packed scenes (%) | 83.5 | 77.3 | — | **retrained**: Weights trained by `run.sh` with `scripts/train_giga.py` on data generated with the scripts of the official implementation (paper: data set of the authors). |
+| [GIGA-Aff](#giga-aff) | <span class="gp-nowrap">RSS 2021</span> | released | Grasp success rate on packed scenes (%) | 77.2 | 77.8 | +0.6 | like-for-like |
+| [ICGNet](#icgnet) | <span class="gp-nowrap">ICRA 2024</span> | released | Grasp success rate on packed scenes (%) | 97.7 | 98.4 | +0.7 | like-for-like |
+| [IGD, N=1](#igd) | <span class="gp-nowrap">CoRL 2024</span> | released | Grasp success rate on packed scenes (%) | 92.9 | 94.9 | +2.0 | like-for-like |
+| [OrbitGrasp, single view](#orbitgrasp) | <span class="gp-nowrap">CoRL 2024</span> | released | Grasp success rate on packed scenes (%) | 98.4 | 98.0 | −0.4 | like-for-like |
+| [TARGO-Net](#targo) | <span class="gp-nowrap">IJCV 2026</span> | released | Target grasp success rate, average of the three occlusion ranges (%) | 81.68 | 81.41 | −0.27 | like-for-like |
+| [VGN, GIGA protocol](#vgn) | <span class="gp-nowrap">CoRL 2020</span> | released | Grasp success rate on packed scenes (%) | 74.5 | 74.5 | 0.0 | like-for-like |
+| [VGN, VGN protocol](#vgn-pvgn) | <span class="gp-nowrap">CoRL 2020</span> | released | Success rate on packed scenes (%) | 87.6 | 88.1 | +0.5 | like-for-like |
+| [VN-EdgeGraspNet, 64 approach points](#vn-edgegrasp) | <span class="gp-nowrap">ICRA 2023</span> | released | Grasp success rate on packed scenes (%) | 92.3 | 90.7 | — | **different setting**: The released test script classifies at most 1500 edges and renders one random view per attempt (paper: 4000 edges, fixed viewpoint). |
+| [VN-EdgeGraspNet, 32 approach points](#vn-edgegrasp) | <span class="gp-nowrap">ICRA 2023</span> | released | Grasp success rate on packed scenes (%) | 91.4 | 91.2 | — | **different setting**: The released test script classifies at most 1500 edges and renders one random view per attempt (paper: 2000 edges, fixed viewpoint). |
 
 - Column definitions: [Table columns](index.md#table-columns)
 - Scripts: [`reproductions/clutter_removal`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/clutter_removal)
@@ -48,6 +48,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
     - Benchmark: EdgeGrasp clutter-removal protocol with packed and pile scenes in PyBullet, one random view per grasp attempt, Gaussian noise on the points and 100 rounds for each of 5 runs (seeds 1-5)
     - Evaluator: official implementation
     - Reported values: Table I of the paper, equal to setting 64-4k of Table III
+    - Comparison with the reported values: **different setting**. The released test script classifies at most 1500 edges and renders one random view per attempt (paper: 4000 edges, fixed viewpoint), and the released weights are of epoch 180 (paper: 150 epochs).
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -62,6 +63,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
     - Benchmark: EdgeGrasp clutter-removal protocol with packed and pile scenes in PyBullet, one random view per grasp attempt, Gaussian noise on the points and 100 rounds for each of 5 runs (seeds 1-5)
     - Evaluator: official implementation
     - Reported values: Table III of the paper, setting 32-2k
+    - Comparison with the reported values: **different setting**. The released test script classifies at most 1500 edges and renders one random view per attempt (paper: 2000 edges, fixed viewpoint), and the released weights are of epoch 180 (paper: 150 epochs).
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -99,6 +101,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
     - Benchmark: GIGA clutter-removal protocol with packed and pile scenes in PyBullet, one fixed side view with dex depth noise and 100 rounds for each of seeds 0-4
     - Evaluator: official implementation
     - Reported values: Table 1 of the paper (arXiv v4)
+    - Comparison with the reported values: **like-for-like**. Released weights `full_equigiga_packed_dex.pt` and `full_equigiga_pile_dex.pt` with the validation command of the README; no difference from the paper is recorded.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -113,6 +116,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
     - Benchmark: GIGA clutter-removal protocol with packed scenes in PyBullet, one fixed side view with dex depth noise and 100 rounds for each of seeds 0-4
     - Evaluator: official implementation
     - Reported values: Table 1 of the paper (arXiv v4)
+    - Comparison with the reported values: **retrained**. Weights trained by `run.sh` on data generated with the scripts of GIGA (paper: data of the authors' collection pipeline).
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -125,6 +129,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
     - Benchmark: GIGA clutter-removal protocol with pile scenes in PyBullet, one fixed side view with dex depth noise and 100 rounds for each of seeds 0-4
     - Evaluator: official implementation
     - Reported values: Table 1 of the paper (arXiv v4)
+    - Comparison with the reported values: **retrained**. Weights trained by `run.sh` on data generated with the scripts of GIGA (paper: data of the authors' collection pipeline).
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -162,6 +167,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
     - Benchmark: GIGA clutter-removal protocol with packed and pile scenes in PyBullet, one fixed side view with dex depth noise and 100 rounds for each of seeds 0-4
     - Evaluator: official implementation
     - Reported values: Table 1 of the paper (arXiv v4), row EquiIGD (N=1)
+    - Comparison with the reported values: **different setting**. The only released EquiIGD weights are `full_equiigd_pile_dex_randview.pt`, evaluated here with the fixed side view of the validation command; that this file is the model of the reported row is not recorded.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -176,6 +182,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
     - Benchmark: GIGA clutter-removal protocol with packed and pile scenes in PyBullet, one fixed side view with dex depth noise and 100 rounds for each of seeds 0-4
     - Evaluator: official implementation
     - Reported values: Table 1 of the paper (arXiv v4), row EquiIGD (N=1)
+    - Comparison with the reported values: **retrained**. Weights trained by `run.sh` on data generated with the scripts of GIGA (paper: data of the authors' collection pipeline).
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -213,6 +220,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
     - Benchmark: GIGA clutter-removal protocol with packed and pile scenes in PyBullet, one fixed side view with dex depth noise and 100 rounds for each of seeds 0-4
     - Evaluator: official implementation
     - Reported values: Table I of the paper
+    - Comparison with the reported values: **like-for-like**. Released weights with the evaluation command of the README, one process per scene type and seed.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -248,6 +256,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
     - Benchmark: GIGA clutter-removal protocol with packed and pile scenes in PyBullet, one fixed side view with dex depth noise and 100 rounds for each of seeds 0-4
     - Evaluator: official implementation
     - Reported values: Table I of the paper
+    - Comparison with the reported values: **retrained**. Weights trained by `run.sh` with `scripts/train_giga.py` on data generated with the scripts of the official implementation (paper: data set of the authors).
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -285,6 +294,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
     - Benchmark: GIGA clutter-removal protocol with packed and pile scenes in PyBullet, one fixed side view with dex depth noise and 100 rounds for each of seeds 0-4
     - Evaluator: official implementation
     - Reported values: Table I of the paper, row GIGA-Aff
+    - Comparison with the reported values: **like-for-like**. Released weights with the evaluation command of the README, one process per scene type and seed.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -321,6 +331,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
     - Benchmark: EdgeGrasp clutter-removal protocol of the official `icg_benchmark` repository with packed and pile scenes in PyBullet, one random view per grasp attempt, Gaussian noise on the points and 100 rounds for each of 4 runs (seeds 1-4)
     - Evaluator: official implementation
     - Reported values: Table II of the paper
+    - Comparison with the reported values: **like-for-like**. Released weights and `config.yaml` with `scripts/test_icgnet.py` of the official benchmark repository.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -357,6 +368,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
     - Benchmark: GIGA clutter-removal protocol with packed and pile scenes in PyBullet, one fixed side view with dex depth noise and 100 rounds for each of seeds 0-4
     - Evaluator: official implementation
     - Reported values: Table 1 of the paper, row IGD (N=1)
+    - Comparison with the reported values: **like-for-like**. Released weights with the evaluation command of the README and N=1, the default of the implementation, one process per scene type and seed.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -394,6 +406,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
     - Benchmark: OrbitGrasp single-view test (`scripts/test_grasp_single.py`) with packed and pile scenes in PyBullet, one random view per grasp attempt, Gaussian noise on the points and 100 rounds for each of 5 runs (seeds 12345-12349)
     - Evaluator: official implementation
     - Reported values: Table 1 of the paper, single view, 3M training grasps
+    - Comparison with the reported values: **like-for-like**. Released weights with `scripts/test_grasp_single.py` and its seeds; `code.patch` evaluates one local point cloud per forward pass and counts one pile observation as a skip.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -432,6 +445,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
     - Benchmark: TARGO synthetic test set (`test_set_gaussian_0.005`) with 9,000 PyBullet scenes, 1,000 per occlusion bin of width 0.1 in \[0, 0.9), and one grasp at the target per scene
     - Evaluator: official implementation
     - Reported values: Table III of the paper, TARGO-Net trained on the full data
+    - Comparison with the reported values: **like-for-like**. Released weights on the released test set with the evaluation script of the repository.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -468,6 +482,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
     - Benchmark: GIGA clutter-removal protocol with packed and pile scenes in PyBullet, one fixed side view with dex depth noise and 100 rounds for each of seeds 0-4
     - Evaluator: GIGA implementation, `scripts/sim_grasp_multiple.py --type vgn`
     - Reported values: Table I of the GIGA paper (RSS 2021), row VGN
+    - Comparison with the reported values: **like-for-like**. Weights and protocol of the GIGA paper, whose VGN row is the reported value.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -505,6 +520,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
     - Benchmark: VGN clutter-removal protocol with packed and pile scenes of 5 objects in PyBullet, a TSDF fused from 6 views on a circle, no depth noise, a random grasp among those above the quality threshold and 200 rounds
     - Evaluator: official implementation
     - Reported values: Table 1 of the paper, rows with epsilon = 0.90, the default threshold of the official implementation
+    - Comparison with the reported values: **like-for-like**. Released weights with `scripts/sim_grasp.py`, its default seed 42 and its default threshold 0.90.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -540,6 +556,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
     - Benchmark: EdgeGrasp clutter-removal protocol with packed and pile scenes in PyBullet, one random view per grasp attempt, Gaussian noise on the points and 100 rounds for each of 5 runs (seeds 1-5)
     - Evaluator: official implementation
     - Reported values: Table I of the paper, equal to setting 64-4k of Table III
+    - Comparison with the reported values: **different setting**. The released test script classifies at most 1500 edges and renders one random view per attempt (paper: 4000 edges, fixed viewpoint).
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -554,6 +571,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
     - Benchmark: EdgeGrasp clutter-removal protocol with packed and pile scenes in PyBullet, one random view per grasp attempt, Gaussian noise on the points and 100 rounds for each of 5 runs (seeds 1-5)
     - Evaluator: official implementation
     - Reported values: Table III of the paper, setting 32-2k
+    - Comparison with the reported values: **different setting**. The released test script classifies at most 1500 edges and renders one random view per attempt (paper: 2000 edges, fixed viewpoint).
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|

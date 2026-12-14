@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "dfnet",
   "family": "depth_restoration",
   "method": "DFNet",
@@ -30,6 +30,10 @@
         "higher_is_better": false,
         "reported": 0.018,
         "measured": 0.018094
+      },
+      "comparison": {
+        "class": "like_for_like",
+        "reason": "Released checkpoint of the paper with `test.py` and `configs/default.yaml` of its commit."
       },
       "results": [
         {
@@ -97,6 +101,10 @@
         "higher_is_better": false,
         "reported": 0.018,
         "measured": 0.017547
+      },
+      "comparison": {
+        "class": "like_for_like",
+        "reason": "Released checkpoint of 2022-10-14 with `test.py` and `configs/default.yaml` of its commit; the reported values are those of the repository for this checkpoint."
       },
       "results": [
         {

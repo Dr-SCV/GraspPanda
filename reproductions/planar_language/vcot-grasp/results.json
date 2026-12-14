@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "vcot-grasp",
   "family": "planar_language",
   "method": "VCoT-Grasp",
@@ -30,6 +30,10 @@
         "higher_is_better": true,
         "reported": 69.16,
         "measured": 69.59
+      },
+      "comparison": {
+        "class": "like_for_like",
+        "reason": "Released weights with `eval_cli.py` on the test sets of the paper."
       },
       "results": [
         {
@@ -74,6 +78,10 @@
         "reported": 61.03,
         "measured": 61.15
       },
+      "comparison": {
+        "class": "like_for_like",
+        "reason": "Released weights with `eval_cli.py` on the test sets of the paper."
+      },
       "results": [
         {
           "setting": "test seen",
@@ -117,6 +125,10 @@
         "reported": 48.07,
         "measured": 47.69
       },
+      "comparison": {
+        "class": "like_for_like",
+        "reason": "Released weights with `eval_cli.py` on the test sets of the paper."
+      },
       "results": [
         {
           "setting": "test seen",
@@ -155,6 +167,7 @@
       "measured_on": null,
       "reported_source": "Tables III and IV of the paper",
       "headline": null,
+      "comparison": null,
       "results": [
         {
           "setting": "test seen",

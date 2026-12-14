@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "normal-std",
   "family": "suction",
   "method": "Normal-STD",
@@ -30,6 +30,10 @@
         "higher_is_better": true,
         "reported": 10.1,
         "measured": 10.1
+      },
+      "comparison": {
+        "class": "like_for_like",
+        "reason": "The method has no weights; `normal_std/inference.py` and suctionnetAPI as released."
       },
       "results": [
         {

@@ -21,6 +21,8 @@ folder runs `evaluate.py` of the official implementation with the two released C
 | sequential split, 32-channel checkpoint | Grasp accuracy (%) | — | 97.75 |
 | sequential split, 16-channel checkpoint | Grasp accuracy (%) | — | 96.63 |
 
+Comparison with the reported values: **different setting**. Each checkpoint is evaluated once on one split of 89 images (paper: image-wise accuracy cross-validated over three seeds).
+
 **GR-ConvNet, Jacquard**
 
 | Setting | Metric | Reported | Measured |

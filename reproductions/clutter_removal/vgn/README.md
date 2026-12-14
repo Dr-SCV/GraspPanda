@@ -23,6 +23,8 @@ The weights and the protocol of the VGN paper are evaluated in [vgn-pvgn](../vgn
 | pile | Grasp success rate (%) | 60.7 | 63.6 |
 | pile | Declutter rate (%) | 44.0 | 46.8 |
 
+Comparison with the reported values: **like-for-like**. Weights and protocol of the GIGA paper, whose VGN row is the reported value.
+
 <!-- results:end -->
 
 Reported values: Table I of the GIGA paper (RSS 2021), row VGN. Measured values are means over

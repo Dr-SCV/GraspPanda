@@ -11,36 +11,36 @@ hide:
 
 Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or RGB-D images. The benchmarks are the test splits of GraspNet-1Billion (test seen, test similar, test novel) and GraspClutter6D. The metric is average precision (AP, %) as defined by GraspNet-1Billion.
 
-| Method | Venue | Weights | Headline metric | Reported | Measured |
-|---|---|---|---|---:|---:|
-| [Contact-GraspNet, trained on GraspNet-1Billion](#contact-graspnet-gc6d) | <span class="gp-nowrap">ICRA 2021</span> | released | GraspClutter6D test AP (%), RealSense D435, collision filter on | 10.73 | 9.90 |
-| [Contact-GraspNet, trained on GraspClutter6D](#contact-graspnet-gc6d) | <span class="gp-nowrap">ICRA 2021</span> | released | GraspClutter6D test AP (%), RealSense D435, collision filter on | — | 22.61 |
-| [DexGraspNet 2.0, parallel gripper, rendered depth](#dexgraspnet2-gripper) | <span class="gp-nowrap">CoRL 2024</span> | released | test seen AP (%), RealSense, rendered depth | 77.4 | 77.36 |
-| [EconomicGrasp, RealSense](#economicgrasp) | <span class="gp-nowrap">ECCV 2024</span> | released | test seen AP (%), RealSense, collision filter off | 68.21 | 69.23 |
-| [FGC-GraspNet, RealSense, HPM](#fgc-graspnet) | <span class="gp-nowrap">ICRA 2022</span> | released | test seen HPM mAP (%), RealSense, collision filter on | 49.68 | 47.74 |
-| [FGC-GraspNet, RealSense, AP](#fgc-graspnet) | <span class="gp-nowrap">ICRA 2022</span> | released | test seen AP (%), RealSense, collision filter on | — | 56.33 |
-| [FineGrasp, RealSense](#finegrasp) | <span class="gp-nowrap">arXiv 2025</span> | released | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> |
-| [GraNet, RealSense](#granet) | <span class="gp-nowrap">IROS 2023</span> | released | test seen AP (%), RealSense, collision filter on | 43.33 | 43.15 |
-| [GraNet, Kinect](#granet) | <span class="gp-nowrap">IROS 2023</span> | released | test seen AP (%), Kinect, collision filter on | 41.48 | 41.35 |
-| [GraRe on RNGNet, RealSense](#grare) | <span class="gp-nowrap">arXiv 2026</span> | released | mean AP of the three test splits (%), RealSense | 59.98 | 59.92 |
-| [GraRe](#grare) · RNGNet detector, RealSense | <span class="gp-nowrap">arXiv 2026</span> | released | mean AP of the three test splits (%), RealSense | 58.10 | 58.10 |
-| [GraspNet-baseline, RealSense](#graspnet-baseline) | <span class="gp-nowrap">CVPR 2020</span> | released | test seen AP (%), RealSense, collision filter on | 47.47 | 47.84 |
-| [GSNet, retrained, RealSense](#gsnet) | <span class="gp-nowrap">ICCV 2021</span> | retrained | test seen AP (%), RealSense, collision filter off | 65.70 | 68.05 |
-| [HGGD, RealSense](#hggd) | <span class="gp-nowrap">RA-L 2023</span> | released | test seen AP (%), RealSense, collision filter on | 64.45 | 63.77 |
-| [M2T2, RealSense](#m2t2) | <span class="gp-nowrap">CoRL 2023</span> | released | test seen AP (%), RealSense, width 0.08 m | — | 15.68 |
-| [PCR, RealSense](#pcr) | <span class="gp-nowrap">CVPR 2024</span> | released | test seen AP (%), RealSense, protocol of evaluate.py | 66.67 | 65.68 |
-| [PCR + C-SJO, ground-truth masks, RealSense](#pcr) | <span class="gp-nowrap">CVPR 2024</span> | released | test seen AP (%), RealSense, protocol of evaluate.py | 66.69 | 65.16 |
-| [PCR + C-SJO, SAM3D masks, RealSense](#pcr) | <span class="gp-nowrap">CVPR 2024</span> | none | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> |
-| [PointNetGPD, RealSense](#pointnetgpd) | <span class="gp-nowrap">ICRA 2019</span> | released | test seen AP (%), RealSense, collision filter on | 25.96 | 6.38 |
-| [PointNetGPD, Kinect](#pointnetgpd) | <span class="gp-nowrap">ICRA 2019</span> | released | test seen AP (%), Kinect, collision filter on | 27.59 | 7.93 |
-| [REGNet, RealSense](#regnet) | <span class="gp-nowrap">ICRA 2021</span> | none | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> |
-| [RGB Matters, RealSense, FAS of demo.py](#rgb-matters) | <span class="gp-nowrap">ICRA 2021</span> | released | test seen AP (%), RealSense, FAS of demo.py | 26.65 | 11.51 |
-| [RGB Matters, RealSense, FAS defaults](#rgb-matters) | <span class="gp-nowrap">ICRA 2021</span> | released | test seen AP (%), RealSense, FAS defaults | — | 15.33 |
-| [RNGNet, RealSense](#rngnet) | <span class="gp-nowrap">CoRL 2024</span> | released | test seen AP (%), RealSense, collision filter off | 75.20 | 75.19 |
-| [RNGNet, Kinect](#rngnet) | <span class="gp-nowrap">CoRL 2024</span> | released | test seen AP (%), Kinect, collision filter off | 72.23 | 73.29 |
-| [Scale-Balanced-Grasp, RealSense](#scale-balanced-grasp) | <span class="gp-nowrap">CoRL 2022</span> | released | test seen AP (%), RealSense, collision filter off | 58.95 | 57.84 |
-| [ZeroGrasp, released weights, RealSense](#zerograsp) | <span class="gp-nowrap">CVPR 2025</span> | released | test seen AP (%), RealSense, collision filter on | — | 35.35 |
-| [ZeroGrasp, retrained, RealSense](#zerograsp) | <span class="gp-nowrap">CVPR 2025</span> | retrained | test seen AP (%), RealSense, collision filter on | 70.53 | 70.04 |
+| Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
+|---|---|---|---|---:|---:|---|---|
+| [Contact-GraspNet, trained on GraspNet-1Billion](#contact-graspnet-gc6d) | <span class="gp-nowrap">ICRA 2021</span> | released | GraspClutter6D test AP (%), RealSense D435, collision filter on | 10.73 | 9.90 | −0.83 | like-for-like |
+| [Contact-GraspNet, trained on GraspClutter6D](#contact-graspnet-gc6d) | <span class="gp-nowrap">ICRA 2021</span> | released | GraspClutter6D test AP (%), RealSense D435, collision filter on | — | 22.61 | — | — |
+| [DexGraspNet 2.0, parallel gripper, rendered depth](#dexgraspnet2-gripper) | <span class="gp-nowrap">CoRL 2024</span> | released | test seen / similar / novel AP (%), RealSense, rendered depth | 77.4 / 72.5 / 39.1 | 77.36 / 72.49 / 39.05 | −0.04 / −0.01 / −0.05 | like-for-like |
+| [EconomicGrasp, RealSense](#economicgrasp) | <span class="gp-nowrap">ECCV 2024</span> | released | test seen / similar / novel AP (%), RealSense, collision filter off | 68.21 / 61.19 / 25.48 | 69.23 / 61.47 / 25.18 | +1.02 / +0.28 / −0.30 | like-for-like |
+| [FGC-GraspNet, RealSense, HPM](#fgc-graspnet) | <span class="gp-nowrap">ICRA 2022</span> | released | test seen / similar / novel HPM mAP (%), RealSense, collision filter on | 49.68 / 40.09 / 26.01 | 47.74 / 39.93 / 26.01 | — | **different setting**: The HPM values come from `--hpm_match_view`, an option that `code.patch` adds to `test.py`, and the batch size is 1 (`test.sh`: 3). |
+| [FGC-GraspNet, RealSense, AP](#fgc-graspnet) | <span class="gp-nowrap">ICRA 2022</span> | released | test seen / similar / novel AP (%), RealSense, collision filter on | — | 56.33 / 50.69 / 21.60 | — | — |
+| [FineGrasp, RealSense](#finegrasp) | <span class="gp-nowrap">arXiv 2025</span> | released | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> | — | — |
+| [GraNet, RealSense](#granet) | <span class="gp-nowrap">IROS 2023</span> | released | test seen / similar / novel AP (%), RealSense, collision filter on | 43.33 / 39.98 / 14.90 | 43.15 / 39.90 / 14.84 | −0.18 / −0.08 / −0.06 | like-for-like |
+| [GraNet, Kinect](#granet) | <span class="gp-nowrap">IROS 2023</span> | released | test seen / similar / novel AP (%), Kinect, collision filter on | 41.48 / 35.29 / 11.57 | 41.35 / 35.08 / 11.43 | −0.13 / −0.21 / −0.14 | like-for-like |
+| [GraRe on RNGNet, RealSense](#grare) | <span class="gp-nowrap">arXiv 2026</span> | released | mean AP of the three test splits (%), RealSense | 59.98 | 59.92 | −0.06 | like-for-like |
+| [GraRe](#grare) · RNGNet detector, RealSense | <span class="gp-nowrap">arXiv 2026</span> | released | mean AP of the three test splits (%), RealSense | 58.10 | 58.10 | 0.00 | like-for-like |
+| [GraspNet-baseline, RealSense](#graspnet-baseline) | <span class="gp-nowrap">CVPR 2020</span> | released | test seen / similar / novel AP (%), RealSense, collision filter on | 47.47 / 42.27 / 16.61 | 47.84 / 42.76 / 16.94 | +0.37 / +0.49 / +0.33 | like-for-like |
+| [GSNet, retrained, RealSense](#gsnet) | <span class="gp-nowrap">ICCV 2021</span> | retrained | test seen / similar / novel AP (%), RealSense, collision filter off | 65.70 / 53.75 / 23.98 | 68.05 / 58.67 / 24.50 | — | **retrained**: Weights trained by `run.sh` with graspnet/graspness_unofficial, a fork of rhett-chen/graspness_implementation. |
+| [HGGD, RealSense](#hggd) | <span class="gp-nowrap">RA-L 2023</span> | released | test seen / similar / novel AP (%), RealSense, collision filter on | 64.45 / 53.59 / 24.59 | 63.77 / 52.97 / 24.24 | −0.68 / −0.62 / −0.35 | like-for-like |
+| [M2T2, RealSense](#m2t2) | <span class="gp-nowrap">CoRL 2023</span> | released | test seen / similar / novel AP (%), RealSense, width 0.08 m | — | 15.68 / 14.56 / 6.01 | — | — |
+| [PCR, RealSense](#pcr) | <span class="gp-nowrap">CVPR 2024</span> | released | test seen AP (%), RealSense, protocol of evaluate.py | 66.67 | 65.68 | −0.99 | like-for-like |
+| [PCR + C-SJO, ground-truth masks, RealSense](#pcr) | <span class="gp-nowrap">CVPR 2024</span> | released | test seen AP (%), RealSense, protocol of evaluate.py | 66.69 | 65.16 | — | **different setting**: The released `optimization.py` weights the score term with 0.1 and adds a distance term (paper: weight 0.01, no distance term). |
+| [PCR + C-SJO, SAM3D masks, RealSense](#pcr) | <span class="gp-nowrap">CVPR 2024</span> | none | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> | — | — |
+| [PointNetGPD, RealSense](#pointnetgpd) | <span class="gp-nowrap">ICRA 2019</span> | released | test seen / similar / novel AP (%), RealSense, collision filter on | 25.96 / 22.68 / 9.23 | 6.38 / 8.40 / 2.88 | — | **different setting**: The reported value is the baseline row of the GraspNet-1Billion paper; the measured value uses `main_lr_5.model`, one of nine classifiers of graspnet/PointNetGPD_revised, with a width of 0.08 m for every grasp. |
+| [PointNetGPD, Kinect](#pointnetgpd) | <span class="gp-nowrap">ICRA 2019</span> | released | test seen / similar / novel AP (%), Kinect, collision filter on | 27.59 / 24.38 / 10.66 | 7.93 / 9.15 / 3.14 | — | **different setting**: The reported value is the baseline row of the GraspNet-1Billion paper; the measured value uses `main_lr_5.model`, one of nine classifiers of graspnet/PointNetGPD_revised, with a width of 0.08 m for every grasp. |
+| [REGNet, RealSense](#regnet) | <span class="gp-nowrap">ICRA 2021</span> | none | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> | — | — |
+| [RGB Matters, RealSense, FAS of demo.py](#rgb-matters) | <span class="gp-nowrap">ICRA 2021</span> | released | test seen / similar / novel AP (%), RealSense, FAS of demo.py | 26.65 / 27.81 / 13.15 | 11.51 / 12.14 / 5.56 | — | **different setting**: FAS searches a single width of 0.10 m (paper: widths of 1 to 10 cm) and `FAS=demo` keeps at most 30 grasps per frame; the training configuration of the released weights differs from the paper. |
+| [RGB Matters, RealSense, FAS defaults](#rgb-matters) | <span class="gp-nowrap">ICRA 2021</span> | released | test seen / similar / novel AP (%), RealSense, FAS defaults | — | 15.33 / 14.57 / 6.52 | — | — |
+| [RNGNet, RealSense](#rngnet) | <span class="gp-nowrap">CoRL 2024</span> | released | test seen / similar / novel AP (%), RealSense, collision filter off | 75.20 / 66.62 / 32.38 | 75.19 / 66.62 / 32.38 | −0.01 / 0.00 / 0.00 | like-for-like |
+| [RNGNet, Kinect](#rngnet) | <span class="gp-nowrap">CoRL 2024</span> | released | test seen / similar / novel AP (%), Kinect, collision filter off | 72.23 / 58.43 / 26.05 | 73.29 / 58.96 / 26.41 | +1.06 / +0.53 / +0.36 | like-for-like |
+| [Scale-Balanced-Grasp, RealSense](#scale-balanced-grasp) | <span class="gp-nowrap">CoRL 2022</span> | released | test seen / similar / novel AP (%), RealSense, collision filter off | 58.95 / 52.97 / 22.63 | 57.84 / 51.58 / 21.99 | — | **different setting**: Inference with `command_test.sh`, without object-balanced sampling, which the repository provides as `command_test_obs.sh`; recorded as a difference from the paper. |
+| [ZeroGrasp, released weights, RealSense](#zerograsp) | <span class="gp-nowrap">CVPR 2025</span> | released | test seen / similar / novel AP (%), RealSense, collision filter on | — | 35.35 / 31.02 / 13.18 | — | — |
+| [ZeroGrasp, retrained, RealSense](#zerograsp) | <span class="gp-nowrap">CVPR 2025</span> | retrained | test seen / similar / novel AP (%), RealSense, collision filter on | 70.53 / 62.51 / 26.46 | 70.04 / 54.28 / 23.92 | — | **different setting**: Retrained on a training set built by the reproduction and evaluated with ground-truth instance masks (paper: SAM 2 masks) and the graspness channel as score (paper: graspness times quality). |
 
 - Column definitions: [Table columns](index.md#table-columns)
 - Scripts: [`reproductions/parallel_jaw`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw)
@@ -59,6 +59,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
     - Benchmark: GraspClutter6D test split, RealSense D435 (235 scenes, 3,055 frames), top-50 AP of graspclutter6dAPI
     - Evaluator: official implementation
     - Reported values: Table IX of the GraspClutter6D paper (arXiv 2504.06866), Contact-GraspNet trained on GraspNet-1Billion
+    - Comparison with the reported values: **like-for-like**. Released weights of the port with the collision threshold of its README (`--collision_thresh 0.01`) and graspclutter6dAPI; the collision filter runs on the CPU (port: GPU).
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -110,6 +111,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
     - Benchmark: GraspNet-1Billion test split, RealSense views, rendered depth as input, collision filter off
     - Evaluator: GraspPanda (equal to graspnetAPI)
     - Reported values: Table 2 of the paper, row 'Ours (render) #\*', RealSense
+    - Comparison with the reported values: **like-for-like**. Released weights and configuration with `eval_gripper.py`, rendered depth as in the reported row.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -144,6 +146,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
     - Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter off
     - Evaluator: GraspPanda (equal to graspnetAPI)
     - Reported values: README of the official implementation, results table (RealSense)
+    - Comparison with the reported values: **like-for-like**. Released weights with the test command of the README, which leaves the collision filter off; the README and the paper do not state the filter setting of the reported values.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -167,6 +170,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 
 ??? note "Notes"
 
+    - The README of the official implementation and the paper do not state the collision-filter setting of the reported values. They are listed under collision filter off: the test command of the README runs `test.py` without `--collision_thresh`, whose default 0 leaves the collision filter off, as in `configs/economicgrasp/metafile.yaml`.
     - License: MIT. `libs/pointnet2` of the repository contains the cylinder-query operator of GraspNet-baseline (`_ext_src/src/cylinder_query_gpu.cu`), whose license permits non-commercial research use only.
     - `EG_SKIP_EVAL= bash run.sh infer seen` also runs the graspnetAPI evaluation of `test.py` (about 1.4 h on the CPU). With the graspnetAPI fork of the environment, the evaluation prints AP, AP0.8 and AP0.4, saves `out/dump/ap_realsense_seen.npy` and exits with an `IndexError` at line 113 of `test.py`.
 
@@ -182,6 +186,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
     - Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), hybrid physical metric (HPM) of `test.py`, collision filter on
     - Evaluator: official implementation
     - Reported values: Results table of the paper, RealSense, HPM
+    - Comparison with the reported values: **different setting**. The HPM values come from `--hpm_match_view`, an option that `code.patch` adds to `test.py`, and the batch size is 1 (`test.sh`: 3).
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -275,6 +280,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
     - Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter on (threshold 0.01)
     - Evaluator: GraspPanda (equal to graspnetAPI)
     - Reported values: Table I of the paper, RealSense
+    - Comparison with the reported values: **like-for-like**. Released weights with `test_granet.py` and its default collision threshold 0.01.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -294,6 +300,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
     - Benchmark: GraspNet-1Billion test split, Kinect (scenes 100-189, 23,040 frames), collision filter on (threshold 0.01)
     - Evaluator: GraspPanda (equal to graspnetAPI)
     - Reported values: Table I of the paper, Kinect
+    - Comparison with the reported values: **like-for-like**. Released weights with `test_granet.py` and its default collision threshold 0.01.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -336,6 +343,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
     - Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), re-ranked RNGNet candidates, collision filter off
     - Evaluator: GraspPanda (equal to graspnetAPI)
     - Reported values: Table 1 of the paper, row RNGNet / RealSense, lambda 0.5
+    - Comparison with the reported values: **like-for-like**. Released weights, detector and lambda 0.5 of the paper with the GraRe runner.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -357,6 +365,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
     - Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), RNGNet candidates of the GraRe runner, collision filter off
     - Evaluator: GraspPanda (equal to graspnetAPI)
     - Reported values: Table 1 of the paper, row RNGNet / RealSense, detector
+    - Comparison with the reported values: **like-for-like**. Released RNGNet weights with the detector script of the GraRe runner.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -400,6 +409,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
     - Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter on (threshold 0.01)
     - Evaluator: GraspPanda (equal to graspnetAPI)
     - Reported values: README of the official implementation, RealSense table, row "In repo" (collision filter, threshold 0.01)
+    - Comparison with the reported values: **like-for-like**. Released weights with `test.py` and collision threshold 0.01, the setting of the README row of the reported values.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -439,6 +449,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
     - Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter off and on
     - Evaluator: GraspPanda (equal to graspnetAPI)
     - Reported values: Table 2 of the paper, row "Ours" (RealSense, without the collision filter); with the collision filter: the paper, as in configs/gsnet/metafile.yaml
+    - Comparison with the reported values: **retrained**. Weights trained by `run.sh` with graspnet/graspness_unofficial, a fork of rhett-chen/graspness_implementation.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -477,6 +488,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
     - Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter on
     - Evaluator: GraspPanda (equal to graspnetAPI)
     - Reported values: Table II of the paper (arXiv 2403.18546), RealSense, equal to the row "In repo" in the README of the official implementation
+    - Comparison with the reported values: **like-for-like**. Released weights with `test_graspnet.py`, the test code of the README, which always applies its collision filter; the README and the paper do not state the filter setting of the reported values.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -499,7 +511,8 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 
 ??? note "Notes"
 
-    - `test_graspnet.py` applies its collision filter and NMS before it writes the predictions.
+    - `test_graspnet.py` applies its collision filter and NMS before it writes the predictions. The script has no option that turns the collision filter off.
+    - The README of the official implementation and the paper do not state the collision-filter setting of the reported values. They are listed under collision filter on, the setting of `test_graspnet.py`, as in `configs/hggd/metafile.yaml`.
     - `infer` reads the preprocessed labels of the official implementation: `dataset_realsense.7z`, 1,208,634,206 bytes, SHA-256 `c311dde51510d448041af06e92a82ae6f5cade873287a95fbd23bd7d1d5c90ae`.
     - The README of the official implementation lists a second RealSense row, "In paper", with 59.36 / 51.20 / 22.17 AP on test seen / test similar / test novel.
 
@@ -567,6 +580,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
     - Benchmark: GraspNet-1Billion test split, RealSense, one TSDF-fused point cloud per scene, protocol of `evaluate.py` with the top 5 grasps per object, collision filter off
     - Evaluator: official implementation
     - Reported values: Table 1 of the paper, row +PCR
+    - Comparison with the reported values: **like-for-like**. Released weights with `command_test.sh` and the protocol of `evaluate.py`.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -587,6 +601,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
     - Benchmark: GraspNet-1Billion test split, RealSense, one TSDF-fused point cloud per scene, protocol of `evaluate.py` with the top 5 grasps per object, collision filter off
     - Evaluator: official implementation
     - Reported values: Table 2 of the paper, row + C-S (GT Mask)
+    - Comparison with the reported values: **different setting**. The released `optimization.py` weights the score term with 0.1 and adds a distance term (paper: weight 0.01, no distance term).
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -645,6 +660,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
     - Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter on (model-free filter of `inference.py`)
     - Evaluator: GraspPanda (equal to graspnetAPI)
     - Reported values: Table 3 of the GraspNet-1Billion paper (Fang et al., CVPR 2020), row Liang et al.
+    - Comparison with the reported values: **different setting**. The reported value is the baseline row of the GraspNet-1Billion paper; the measured value uses `main_lr_5.model`, one of nine classifiers of graspnet/PointNetGPD_revised, with a width of 0.08 m for every grasp.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -664,6 +680,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
     - Benchmark: GraspNet-1Billion test split, Kinect (scenes 100-189, 23,040 frames), collision filter on (model-free filter of `inference.py`)
     - Evaluator: GraspPanda (equal to graspnetAPI)
     - Reported values: Table 3 of the GraspNet-1Billion paper (Fang et al., CVPR 2020), row Liang et al.
+    - Comparison with the reported values: **different setting**. The reported value is the baseline row of the GraspNet-1Billion paper; the measured value uses `main_lr_5.model`, one of nine classifiers of graspnet/PointNetGPD_revised, with a width of 0.08 m for every grasp.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -739,6 +756,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
     - Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), weights trained on Kinect, collision and empty-grasp filters of FAS on
     - Evaluator: GraspPanda (equal to graspnetAPI)
     - Reported values: Table II of the paper, model trained on Kinect and tested on RealSense
+    - Comparison with the reported values: **different setting**. FAS searches a single width of 0.10 m (paper: widths of 1 to 10 cm) and `FAS=demo` keeps at most 30 grasps per frame; the training configuration of the released weights differs from the paper.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -798,6 +816,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
     - Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter off
     - Evaluator: GraspPanda (equal to graspnetAPI)
     - Reported values: Table 1 of the paper, RealSense, without collision filter
+    - Comparison with the reported values: **like-for-like**. Released weights with `test_graspnet.py`; reported and measured without the collision filter.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -817,6 +836,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
     - Benchmark: GraspNet-1Billion test split, Kinect (scenes 100-189, 23,040 frames), collision filter off
     - Evaluator: GraspPanda (equal to graspnetAPI)
     - Reported values: Table 1 of the paper, Kinect, without collision filter
+    - Comparison with the reported values: **like-for-like**. Released weights with `test_graspnet.py`; reported and measured without the collision filter.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -857,6 +877,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
     - Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter off
     - Evaluator: GraspPanda (equal to graspnetAPI)
     - Reported values: Table 2 of the paper (arXiv 2212.05275), row "Ours" (RealSense, without the collision filter)
+    - Comparison with the reported values: **different setting**. Inference with `command_test.sh`, without object-balanced sampling, which the repository provides as `command_test_obs.sh`; recorded as a difference from the paper.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -924,6 +945,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
     - Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), ground-truth instance masks, input adapter `g1b_dump.py`
     - Evaluator: GraspPanda (equal to graspnetAPI)
     - Reported values: Table 3 of the paper, model trained on GraspNet-1Billion
+    - Comparison with the reported values: **different setting**. Retrained on a training set built by the reproduction and evaluated with ground-truth instance masks (paper: SAM 2 masks) and the graspness channel as score (paper: graspness times quality).
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|

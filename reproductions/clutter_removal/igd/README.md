@@ -21,6 +21,8 @@ PyBullet, one fixed side view with `dex` depth noise, and 100 rounds for each of
 | pile | Grasp success rate (%) | 68.2 | 77.9 |
 | pile | Declutter rate (%) | 50.6 | 55.2 |
 
+Comparison with the reported values: **like-for-like**. Released weights with the evaluation command of the README and N=1, the default of the implementation, one process per scene type and seed.
+
 <!-- results:end -->
 
 Reported values: Table 1 of the paper, row IGD (N=1). Measured values are means over seeds 0-4.

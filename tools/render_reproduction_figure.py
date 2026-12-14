@@ -1,13 +1,15 @@
 """Draw the figures of the reproductions: measured headline values against reported ones.
 
-Each entry of a ``reproductions/<family>/<method>/results.json`` whose headline has a reported
-and a measured value is one mark at
+Each like-for-like entry of a ``reproductions/<family>/<method>/results.json`` (``comparison``
+with the class ``like_for_like``) whose headline has a reported and a measured value is one mark
+at
 
     (measured - reported) / |reported| * 100
 
 with the sign reversed where lower is better (``higher_is_better: false``). A positive value is
-better than reported. A filled circle marks released weights, a ring retrained weights and a
-diamond a method without weights. An entry without both values is not plotted.
+better than reported. A filled circle marks released weights and a diamond a method without
+weights. An entry without both values is not plotted, and neither is a retrained entry or an
+entry measured in a different setting: their two values do not measure the same thing.
 
 The figure has a light and a dark variant, 820 px wide at 2x (1640 px), written to
 ``resources/reproductions-{light,dark}.png`` and to the same files under ``docs/assets/``. It has
@@ -77,8 +79,8 @@ WEIGHTS = {"released": "released weights", "retrained": "retrained", "none": "no
 
 TITLE = "Measured against reported"
 SUBTITLE = (
-    "Difference between the measured and the reported headline value of each entry, "
-    "in % of the reported value."
+    "Difference between the measured and the reported headline value of each like-for-like "
+    "entry, in % of the reported value."
 )
 WORSE = "\N{LEFTWARDS ARROW} worse than reported"
 BETTER = "better than reported \N{RIGHTWARDS ARROW}"
@@ -86,8 +88,8 @@ AXIS = "Difference from reported, in % of the reported value"
 #: Legend of an entry beyond the axis of the agreement figure.
 OUTSIDE = "outside the axis, value shown"
 CAPTION = (
-    "The sign is reversed for metrics where lower is better. "
-    "Entries without a reported or a measured value are not plotted."
+    "The sign is reversed where lower is better. Retrained entries and entries in a "
+    "different setting are not plotted."
 )
 #: Texts of the figure. A change of a text makes the committed pictures stale.
 TEXTS = (TITLE, SUBTITLE, WORSE, BETTER, AXIS, CAPTION, *WEIGHTS.values())
@@ -95,6 +97,8 @@ MINUS = "\N{MINUS SIGN}"
 DIGEST = "Data-SHA256"  # PNG text chunk that holds :func:`digest`
 #: Ends of the axis of the agreement figure, in %.
 LIMIT = 100.0
+#: ``class`` of the ``comparison`` of the entries that are plotted.
+LIKE_FOR_LIKE = "like_for_like"
 
 # ------------------------------------------------------------------------------ data
 
@@ -125,7 +129,9 @@ def _number(value: Any) -> bool:
 
 
 def load(root: Path = ROOT) -> tuple[list[Entry], list[str]]:
-    """Entries to plot, and ``<folder>: <entry>`` of each entry that is not plotted."""
+    """Entries to plot, and ``<folder>: <entry>`` of each entry that is not plotted: an
+    entry without a reported and a measured headline value, and an entry whose ``comparison``
+    is not like-for-like."""
     families = dict(FAMILIES)
     plotted: list[Entry] = []
     skipped: list[str] = []
@@ -140,6 +146,12 @@ def load(root: Path = ROOT) -> tuple[list[Entry], list[str]]:
             reported, measured = head.get("reported"), head.get("measured")
             if not (_number(reported) and _number(measured)):
                 skipped.append(f"{path.parent.name}: {entry['name']}")
+                continue
+            comparison = entry.get("comparison")
+            if comparison is None:
+                raise SystemExit(f"{where}: {entry['name']}: comparison unset")
+            if comparison["class"] != LIKE_FOR_LIKE:
+                skipped.append(f"{path.parent.name}: {entry['name']} ({comparison['class']})")
                 continue
             if reported == 0:
                 raise SystemExit(f"{where}: {entry['name']}: no % of a reported 0")

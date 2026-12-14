@@ -21,6 +21,8 @@ three action heads on the seen and unseen test sets.
 | test unseen | Success rate (%) | 58.98 | 59.58 |
 | seen and unseen | Avg. (harmonic mean) (%) | 69.16 | 69.59 |
 
+Comparison with the reported values: **like-for-like**. Released weights with `eval_cli.py` on the test sets of the paper.
+
 **VCoT-Grasp, MLP head**
 
 | Setting | Metric | Reported | Measured |
@@ -29,6 +31,8 @@ three action heads on the seen and unseen test sets.
 | test unseen | Success rate (%) | 52.25 | 52.39 |
 | seen and unseen | Avg. (harmonic mean) (%) | 61.03 | 61.15 |
 
+Comparison with the reported values: **like-for-like**. Released weights with `eval_cli.py` on the test sets of the paper.
+
 **VCoT-Grasp, diffusion head**
 
 | Setting | Metric | Reported | Measured |
@@ -36,6 +40,8 @@ three action heads on the seen and unseen test sets.
 | test seen | Success rate (%) | 57.50 | 58.17 |
 | test unseen | Success rate (%) | 41.29 | 40.42 |
 | seen and unseen | Avg. (harmonic mean) (%) | 48.07 | 47.69 |
+
+Comparison with the reported values: **like-for-like**. Released weights with `eval_cli.py` on the test sets of the paper.
 
 **VCoT-Grasp, LM head, new token**
 

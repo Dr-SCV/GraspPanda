@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "graspmolmo",
   "family": "planar_language",
   "method": "GraspMolmo",
@@ -30,6 +30,10 @@
         "higher_is_better": true,
         "reported": 62.5,
         "measured": 63.54
+      },
+      "comparison": {
+        "class": "different_setting",
+        "reason": "The repository has no PRISM-Test evaluation script; the scoring script is written for the reproduction from the rule that the authors state in an issue."
       },
       "results": [
         {

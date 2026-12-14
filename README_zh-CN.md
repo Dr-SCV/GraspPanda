@@ -29,7 +29,7 @@ EconomicGrasp 使用其作者发布的权重，在本库自带的合成示例场
   <source media="(prefers-color-scheme: dark) and (max-width: 79.9375em)" srcset="resources/hero-board-narrow-dark.svg">
   <source media="(max-width: 79.9375em)" srcset="resources/hero-board-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="resources/hero-board-wide-dark.svg">
-  <img src="resources/hero-board-wide-light.svg" alt="三个基准测试的排行榜。条形为各方法的 AP 实测值，短竖线标出报告值。GraspNet-1Billion，RealSense 相机，test seen：RNGNet 75.19，FineGrasp 69.77，EconomicGrasp 69.23，GSNet 68.05，HGGD 63.77，Scale-Balanced-Grasp 57.84；GraspNet-1Billion，Kinect 相机，test seen：RNGNet 73.29，EconomicGrasp 63.71，HGGD 59.08，GraNet 41.35，PointNetGPD 7.93；GraspClutter6D，RealSense D435：GSNet 25.58，EconomicGrasp 23.24，Scale-Balanced-Grasp 21.90，FineGrasp 16.12，HGGD 14.19，GraspNet-baseline 7.44。">
+  <img src="resources/hero-board-wide-light.svg" alt="三个基准测试在碰撞过滤关闭时的排行榜。条形为各方法的 AP 实测值，短竖线标出报告值。GraspNet-1Billion，RealSense 相机，test seen，碰撞过滤关闭：RNGNet 75.19，FineGrasp 71.56，EconomicGrasp 69.23，GSNet 68.05，HGGD 58.36，Scale-Balanced-Grasp 57.78；GraspNet-1Billion，Kinect 相机，test seen，碰撞过滤关闭：RNGNet 73.29，EconomicGrasp 63.71，HGGD 56.98；GraspClutter6D，RealSense D435，碰撞过滤关闭：GSNet 25.58，Scale-Balanced-Grasp 21.76，EconomicGrasp 21.69，HGGD 14.24，FineGrasp 12.56，GraspNet-baseline 8.70。">
 </picture>
 
 <!-- hero:end -->
@@ -40,20 +40,20 @@ EconomicGrasp 使用其作者发布的权重，在本库自带的合成示例场
   <source media="(prefers-color-scheme: dark) and (max-width: 79.9375em)" srcset="resources/leaderboard-narrow-dark.svg">
   <source media="(max-width: 79.9375em)" srcset="resources/leaderboard-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="resources/leaderboard-dark.svg">
-  <img src="resources/leaderboard-light.svg" alt="GraspNet-1Billion 排行榜（RealSense 相机）。各方法在 test seen、test similar 和 test novel 上的 AP 实测值及报告值，按 test seen 排名。">
+  <img src="resources/leaderboard-light.svg" alt="GraspNet-1Billion 排行榜（RealSense 相机），每种碰撞过滤设置各有一个排名。各方法在 test seen、test similar 和 test novel 上的 AP 实测值，以及同条件（like-for-like）行的报告值，在每种设置内按 test seen 排名。">
 </picture>
 
-‡ 表示该行的设置与默认设置不同，不参与排名。[排行榜](https://dr-scv.github.io/GraspPanda/benchmarks/graspnet1b/)列出全部结果及其设置，涵盖两种相机和 GraspClutter6D。添加方法或结果，见[添加方法](https://dr-scv.github.io/GraspPanda/benchmarks/submit/)。
+每种碰撞过滤设置单独排名，名次只在设置相同的行之间比较。每行注明权重（作者发布或重新训练）和代码（官方代码或 GraspPanda），作者发布的权重优先于重新训练的权重。‡ 表示该行的设置与默认设置不同，不参与排名。[排行榜](https://dr-scv.github.io/GraspPanda/benchmarks/graspnet1b/)说明各行的选取规则，并列出全部结果及其设置，涵盖两种相机和 GraspClutter6D。添加方法或结果，见[添加方法](https://dr-scv.github.io/GraspPanda/benchmarks/submit/)。
 
 ## 复现
 
-每个标记对应复现中的一个结果条目。标记的位置为主要指标实测值与报告值之差，以报告值的百分比表示。
+每个标记对应复现中一个同条件（like-for-like）的结果条目：使用作者发布的权重（或方法没有权重），在报告值的设置下测得。标记的位置为主要指标实测值与报告值之差，以报告值的百分比表示。重新训练的条目和设置不同的条目不绘制，[表格](reproductions/)列出这些条目及其原因。
 
 <picture>
   <source media="(prefers-color-scheme: dark) and (max-width: 79.9375em)" srcset="resources/agreement-narrow-dark.svg">
   <source media="(max-width: 79.9375em)" srcset="resources/agreement-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="resources/agreement-wide-dark.svg">
-  <img src="resources/agreement-wide-light.svg" alt="每个复现结果条目的主要指标实测值与报告值之差，以报告值的百分比表示，每个任务类别一行。">
+  <img src="resources/agreement-wide-light.svg" alt="每个同条件（like-for-like）复现结果条目的主要指标实测值与报告值之差，以报告值的百分比表示，每个任务类别一行。">
 </picture>
 
 <details>

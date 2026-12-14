@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "scale-balanced-grasp",
   "family": "parallel_jaw",
   "method": "Scale-Balanced-Grasp",
@@ -30,6 +30,10 @@
         "higher_is_better": true,
         "reported": 58.95,
         "measured": 57.84
+      },
+      "comparison": {
+        "class": "different_setting",
+        "reason": "Inference with `command_test.sh`, without object-balanced sampling, which the repository provides as `command_test_obs.sh`; recorded as a difference from the paper."
       },
       "results": [
         {"setting": "test seen, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 58.95, "measured": 57.84},

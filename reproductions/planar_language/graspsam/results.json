@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "graspsam",
   "family": "planar_language",
   "method": "GraspSAM",
@@ -26,6 +26,7 @@
       "measured_on": null,
       "reported_source": "Table I of the paper, row GraspSAM-t (EfficientSAM ViT-t)",
       "headline": null,
+      "comparison": null,
       "results": [
         {
           "setting": "Base (seen objects)",
@@ -68,6 +69,10 @@
         "higher_is_better": true,
         "reported": 0.82,
         "measured": 0.786
+      },
+      "comparison": {
+        "class": "different_setting",
+        "reason": "Retrained for 50 epochs on the instances of the public Grasp-Anything release, a subset of the split files; Base is measured on training samples."
       },
       "results": [
         {

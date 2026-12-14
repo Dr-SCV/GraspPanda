@@ -16,6 +16,12 @@ A table row is one entry of a ``results.json``. The Measured cell holds the numb
 or ``unavailable``. Numbers are printed with the decimals of their source (:func:`shown`), and
 ``results.json`` keeps the recorded values.
 
+Each measured entry with a reported value states in ``comparison`` whether the two values are
+like-for-like (:data:`COMPARISONS`). A family table prints measured minus reported only for a
+like-for-like entry; any other entry has its class and its reason beside the two values. An
+entry whose headline is the test seen row of a benchmark with the splits test seen, test
+similar and test novel shows the three splits (:func:`headline_rows`).
+
     python -m tools.make_reproduction_pages                          # write the pages
     python -m tools.make_reproduction_pages --check                  # exit 1 if a page is stale
     python -m tools.make_reproduction_pages --validate [folder ...]  # schema and markers only
@@ -51,8 +57,8 @@ START, END = "<!-- results:start -->", "<!-- results:end -->"
 #: Figure of tools/render_reproduction_figure.py, shown in the README and on the overview page.
 FIGURE = "reproductions-{}.png"
 FIGURE_ALT = (
-    "Measured against reported headline metric of each entry, as a difference in percent of "
-    "the reported value, grouped by task family."
+    "Measured against reported headline metric of each like-for-like entry, as a difference in "
+    "percent of the reported value, grouped by task family."
 )
 
 #: Folder → (title, description), in page order.
@@ -137,8 +143,54 @@ CHIPS = {"pending": "gp-chip--warn", "unavailable": "gp-chip--muted"}
 #: Significant digits from which a number counts as an unrounded float (see :func:`shown`).
 LONG = 7
 DASH = "—"
-TABLE = ["Method", "Venue", "Weights", "Headline metric", "Reported", "Measured"]
+TABLE = [
+    "Method",
+    "Venue",
+    "Weights",
+    "Headline metric",
+    "Reported",
+    "Measured",
+    "Difference",
+    "Comparison",
+]
 RESULTS = ["Setting", "Metric", "Reported", "Measured"]
+#: Version of the format of ``results.json``. Version 2 added ``comparison`` to each entry.
+SCHEMA = 2
+#: ``class`` of the ``comparison`` of an entry → its label on the pages. Only the first class
+#: is like-for-like: its difference is printed and it enters the agreement figures.
+LIKE_FOR_LIKE = "like_for_like"
+COMPARISONS = {
+    LIKE_FOR_LIKE: "like-for-like",
+    "retrained": "retrained",
+    "different_setting": "different setting",
+}
+#: Classes whose measured value was obtained in the setting of the reported value. A row of
+#: another class is not ranked on the leaderboard (``tools/make_benchmark_pages.py``).
+SAME_SETTING = (LIKE_FOR_LIKE, "retrained")
+#: Label of a comparison class → its definition, for the pages.
+CLASSES = [
+    [
+        "`like-for-like`",
+        "Released weights, or a method without weights, run with the released code and "
+        "settings on the benchmark of the reported value, with no recorded difference in "
+        "weights, test data, protocol or inference settings. Software versions and the "
+        "GraspPanda evaluator in place of graspnetAPI do not count.",
+    ],
+    [
+        "`retrained`",
+        "Weights trained by the `train` stage of `run.sh`, evaluated in the setting of the "
+        "reported value. The values differ by a training run and by the stated differences of "
+        "the training setup.",
+    ],
+    [
+        "`different setting`",
+        "A recorded difference in weights, method variant, test data, protocol, evaluator or "
+        "inference settings, or a reported value from another paper. The two values do not "
+        "measure the same thing: their gap does not show that a paper fails to reproduce.",
+    ],
+]
+#: Minus sign of a difference (U+2212).
+MINUS = "\u2212"
 
 # Keys of ``results.json``, in file order.
 TOP = (
@@ -166,13 +218,20 @@ ENTRY = (
     "measured_on",
     "reported_source",
     "headline",
+    "comparison",
     "results",
 )
 HEADLINE = ("label", "higher_is_better", "reported", "measured")
+COMPARISON = ("class", "reason")
 RESULT = ("setting", "metric", "unit", "higher_is_better", "reported", "measured")
 COMPUTE = ("gpu", "peak_gpu_memory_gb", "time")
 EVALUATOR = re.compile(r"official|from: .+|written from .+|GraspPanda \(equal to graspnetAPI\)")
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+#: Setting of a result row on one of the three test splits, and the rest of the setting.
+SPLIT = re.compile(r"test (seen|similar|novel)((?:,.*)?)")
+SPLITS = ("seen", "similar", "novel")
+#: Start of the label of a headline on test seen, and the same for the three splits.
+SEEN, THREE = "test seen", "test seen / similar / novel"
 
 
 # ------------------------------------------------------------------------- method folders
@@ -472,21 +531,129 @@ def result_cells(entry: dict[str, Any], row: dict[str, Any]) -> tuple[str, str]:
     )
 
 
+def headline_rows(entry: dict[str, Any]) -> list[dict[str, Any]]:
+    """The result rows that the summary of an entry shows.
+
+    That is the row of the headline. If it is the test seen row of a benchmark with the splits
+    test seen, test similar and test novel, and the label of the headline starts with
+    ``test seen``, the rows of the three splits are shown: those with the metric, the unit and
+    the rest of the setting of the headline row. A summary of test seen alone would hide a
+    method that reaches the reported value there and not on the other splits. An entry without
+    a headline, or whose headline is no result row, has no rows."""
+    head = entry.get("headline")
+    if not head:
+        return []
+    first = next(
+        (
+            row
+            for row in entry["results"]
+            if row["reported"] == head["reported"] and row["measured"] == head["measured"]
+        ),
+        None,
+    )
+    if first is None:
+        return []
+    found = SPLIT.fullmatch(first["setting"])
+    if found is None or found.group(1) != SPLITS[0] or not head["label"].startswith(SEEN):
+        return [first]
+    rows = [first]
+    for split in SPLITS[1:]:
+        setting = f"test {split}{found.group(2)}"
+        same = [
+            row
+            for row in entry["results"]
+            if row["setting"] == setting
+            and (row["metric"], row.get("unit")) == (first["metric"], first.get("unit"))
+        ]
+        if len(same) != 1:
+            return [first]
+        rows += same
+    return rows
+
+
+def headline_values(entry: dict[str, Any]) -> tuple[list[str], list[str]]:
+    """Reported and measured values of the rows of :func:`headline_rows`, as printed. A
+    headline that is no result row has its own two values. An entry without a headline has
+    none."""
+    head = entry.get("headline")
+    if not head:
+        return [], []
+    rows = headline_rows(entry)
+    if not rows:
+        places = Places.of([head])
+        return (
+            [shown(head["reported"], places.reported, places.reported)],
+            [shown(head["measured"], places.measured, places.reported)],
+        )
+    cells = [result_cells(entry, row) for row in rows]
+    return [reported for reported, _ in cells], [measured for _, measured in cells]
+
+
+def joined(values: list[str]) -> str:
+    """``a / b / c``, or one dash if every value is absent."""
+    return DASH if all(value == DASH for value in values) else " / ".join(values)
+
+
 def headline_cells(entry: dict[str, Any]) -> tuple[str, str, str]:
-    """Label, reported and measured value of the headline of an entry. An entry without a
-    headline returns three dashes."""
+    """Label, reported and measured value of the headline of an entry, with the three test
+    splits where :func:`headline_rows` finds them. An entry without a headline returns three
+    dashes."""
     head = entry.get("headline")
     if not head:
         return DASH, DASH, DASH
-    for row in entry["results"]:
-        if row["reported"] == head["reported"] and row["measured"] == head["measured"]:
-            reported, measured = result_cells(entry, row)
-            break
-    else:
-        places = Places.of([head])
-        reported = shown(head["reported"], places.reported, places.reported)
-        measured = shown(head["measured"], places.measured, places.reported)
-    return text(head["label"], table=True), reported, measured
+    reported, measured = headline_values(entry)
+    label = head["label"]
+    if len(measured) == len(SPLITS):
+        label = THREE + label[len(SEEN) :]
+    return text(label, table=True), joined(reported), joined(measured)
+
+
+def difference(measured: str, reported: str) -> str:
+    """Measured minus reported of two printed values, exact, with the decimals of the value
+    that has more, a sign and a typographic minus; a dash if either value is absent."""
+    if DASH in (measured, reported):
+        return DASH
+    first, second = Decimal(measured), Decimal(reported)
+    places = max(_shape(first)[0], _shape(second)[0])
+    value = first - second
+    if value == 0:
+        return _fixed(value, places)
+    return ("+" if value > 0 else MINUS) + _fixed(abs(value), places)
+
+
+def comparison_class(entry: dict[str, Any]) -> str | None:
+    """``class`` of the comparison of an entry, or ``None`` for an entry without one."""
+    found = entry.get("comparison")
+    return found["class"] if found else None
+
+
+def difference_cell(entry: dict[str, Any]) -> str:
+    """Measured minus reported of the headline of a like-for-like entry, per value shown; a
+    dash for any other entry."""
+    if comparison_class(entry) != LIKE_FOR_LIKE or entry["status"] != "measured":
+        return DASH
+    reported, measured = headline_values(entry)
+    return joined([difference(m, r) for m, r in zip(measured, reported, strict=True)])
+
+
+def comparison_cell(entry: dict[str, Any]) -> str:
+    """Comparison of an entry in a family table: the label of its class, followed by the
+    reason unless the entry is like-for-like; a dash for an entry without a comparison."""
+    found = entry.get("comparison")
+    if not found:
+        return DASH
+    label = COMPARISONS[found["class"]]
+    if found["class"] == LIKE_FOR_LIKE:
+        return label
+    return f"**{label}**: {text(sentence(found['reason']), table=True)}"
+
+
+def comparison_line(entry: dict[str, Any]) -> str | None:
+    """Comparison of an entry as a sentence: the label of its class and its reason."""
+    found = entry.get("comparison")
+    if not found:
+        return None
+    return f"**{COMPARISONS[found['class']]}**. {text(sentence(found['reason']))}"
 
 
 def metric(row: dict[str, Any]) -> str:
@@ -528,14 +695,17 @@ def short_cell(words: str, site: bool) -> str:
 
 def family_rows(family: str, link: Callable[[Method], str], site: bool = False) -> list[list[str]]:
     """One row per entry of every method of a family. ``link(method)`` is the target of the
-    method name. A method without an entry has one row with the status ``pending``. With
-    ``site``, a status is a chip and a venue stays on one line."""
+    method name. A method without an entry has one row with the status ``pending``. The
+    Difference cell holds measured minus reported of a like-for-like entry, the Comparison
+    cell the class of the entry and, unless it is like-for-like, the reason. With ``site``, a
+    status is a chip and a venue stays on one line."""
     rows = []
     for method in methods(family):
         venue = short_cell(text(method.data["paper"]["venue"], table=True), site)
         if not method.entries:
             cell = method_cell(method, None, link(method))
-            rows.append([cell, venue, DASH, DASH, DASH, status_cell("pending", site)])
+            pending = status_cell("pending", site)
+            rows.append([cell, venue, DASH, DASH, DASH, pending, DASH, DASH])
             continue
         for entry in method.entries:
             label, reported, measured = headline_cells(entry)
@@ -549,6 +719,8 @@ def family_rows(family: str, link: Callable[[Method], str], site: bool = False) 
                     label,
                     reported,
                     measured,
+                    difference_cell(entry),
+                    comparison_cell(entry),
                 ]
             )
     return rows
@@ -575,7 +747,8 @@ def status_note(entry: dict[str, Any]) -> list[str]:
 
 def results_block(method: Method) -> list[str]:
     """Content between the markers of a method README: for each entry its name (if the method
-    has several entries), its results table and its status note."""
+    has several entries), its results table, its comparison with the reported values and its
+    status note."""
     lines: list[str] = []
     several = len(method.entries) > 1
     for entry in method.entries:
@@ -583,6 +756,8 @@ def results_block(method: Method) -> list[str]:
             lines += [f"**{text(entry['name'])}**", ""]
         if body := results_table(entry):
             lines += [*body, ""]
+        if found := comparison_line(entry):
+            lines += [f"Comparison with the reported values: {found}", ""]
         if note := status_note(entry):
             lines += [*note, ""]
     return lines[:-1]
@@ -638,7 +813,8 @@ def column_notes() -> list[str]:
         ],
         [
             "Headline metric",
-            "Main metric of the entry on its main split. The method README lists all metrics.",
+            "Main metric of the entry on its main split. An entry on test seen, test similar "
+            "and test novel lists the three splits. The method README lists all metrics.",
         ],
         [
             "Reported",
@@ -650,9 +826,19 @@ def column_notes() -> list[str]:
             "Value measured with `run.sh`. `pending`: the run has not finished. `unavailable`: "
             "a required file, weight or tool is not publicly released.",
         ],
+        ["Difference", "Measured minus reported, for a `like-for-like` entry only."],
+        [
+            "Comparison",
+            "Comparison class of the entry. The reason follows unless it is `like-for-like`.",
+        ],
     ]
     return [
         *table(["Column", "Content"], rows),
+        "",
+        "Each measured entry with a reported value has a comparison class and a reason "
+        "(`comparison` in its `results.json`). The class refers to the headline metric.",
+        "",
+        *table(["Comparison", "Meaning"], CLASSES),
         "",
         "Reported values have the decimals of their source, and measured values the decimals "
         "of the evaluation output. If that output is an unrounded float or has three or more "
@@ -897,6 +1083,8 @@ def entry_lines(entry: dict[str, Any]) -> list[str]:
         facts.append(f"- Evaluator: {evaluator}")
     if entry.get("reported_source"):
         facts.append(f"- Reported values: {text(entry['reported_source'])}")
+    if found := comparison_line(entry):
+        facts.append(f"- Comparison with the reported values: {found}")
     lines = [f"**{text(entry['name'])}**", "", *facts, ""]
     if body := results_table(entry):
         lines += [*body, ""]
@@ -1036,13 +1224,14 @@ def index_page() -> str:
         f"[![{FIGURE_ALT}](../assets/{FIGURE.format('dark')}#only-dark)]"
         f"(../assets/{FIGURE.format('dark')})",
         "",
-        "Headline metric of each entry with a reported and a measured value. The family pages "
+        "Headline metric of each like-for-like entry. Retrained entries and entries in a "
+        "different setting are not drawn ([Table columns](#table-columns)). The family pages "
         "list all entries.",
         "",
         f"<small>Open the figure at full size: [light](../assets/{FIGURE.format('light')}) · "
         f"[dark](../assets/{FIGURE.format('dark')}).</small>",
         "",
-        "## Table columns",
+        "## Table columns {#table-columns}",
         "",
         *column_notes(),
         "",
@@ -1092,7 +1281,7 @@ def options(values: tuple[str, ...]) -> str:
 
 #: Fields of ``results.json`` and their content, for the usage page.
 FIELDS = [
-    ["`schema`", "Version of the format: `1`."],
+    ["`schema`", f"Version of the format: `{SCHEMA}`."],
     ["`id`, `family`", "Names of the method folder and of the family folder."],
     ["`method`", "Name of the method."],
     ["`paper`", "`title`, `venue`, `url`."],
@@ -1122,6 +1311,14 @@ FIELDS = [
         "`entries[].headline`",
         "`label`, `higher_is_better`, `reported`, `measured` of the main metric. `null` unless "
         "the entry is `measured`.",
+    ],
+    [
+        "`entries[].comparison`",
+        f"`class` ({options(tuple(COMPARISONS))}) and `reason`, one sentence that states why. "
+        "Required for a `measured` entry with a result row that has a reported and a measured "
+        "value, `null` for any other entry. `different_setting` is also the class of a "
+        "retrained entry whose test data, protocol or inference settings differ from the "
+        "reported ones.",
     ],
     [
         "`entries[].results`",
@@ -1308,6 +1505,34 @@ def _entry_problems(entry: Any) -> list[str]:
         )
         pairs = [(row["reported"], row["measured"]) for row in rows]
         need((head["reported"], head["measured"]) in pairs, "headline: not a row of results")
+    comparison = entry["comparison"]
+    paired = status == "measured" and any(
+        row["reported"] is not None and row["measured"] is not None for row in rows
+    )
+    if comparison is None:
+        need(
+            not paired,
+            "comparison: required for a measured entry with a reported and a measured value",
+        )
+    elif need(_keys(comparison, COMPARISON), f"comparison: keys must be {', '.join(COMPARISON)}"):
+        need(paired, "comparison: must be null without a reported and a measured value")
+        need(
+            comparison["class"] in COMPARISONS,
+            f"comparison.class: expected one of {', '.join(COMPARISONS)}",
+        )
+        reason = comparison["reason"]
+        need(
+            _words(reason) and reason.endswith(".") and "\n" not in reason,
+            "comparison.reason: expected one sentence that ends with a period",
+        )
+        need(
+            comparison["class"] != "retrained" or entry["weights"] == "retrained",
+            "comparison.class: retrained requires retrained weights",
+        )
+        need(
+            comparison["class"] != LIKE_FOR_LIKE or entry["weights"] != "retrained",
+            "comparison.class: an entry with retrained weights is not like_for_like",
+        )
     if status == "measured":
         need(entry["measured_on"], "measured_on: required for a measured entry")
         need(entry["status_note"] is None, "status_note: must be null for a measured entry")
@@ -1344,8 +1569,8 @@ def _results_problems(folder: Path) -> list[str]:
         return bool(ok)
 
     need(
-        raw.startswith('{\n  "schema": 1,\n') and raw.endswith("}\n"),
-        'expected JSON with 2-space indentation, "schema": 1 first and a final newline',
+        raw.startswith(f'{{\n  "schema": {SCHEMA},\n') and raw.endswith("}\n"),
+        f'expected JSON with 2-space indentation, "schema": {SCHEMA} first and a final newline',
     )
     if not need(_keys(data, TOP), f"top-level keys must be {', '.join(TOP)}, in this order"):
         return found

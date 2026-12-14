@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "vgn-pvgn",
   "family": "clutter_removal",
   "method": "VGN",
@@ -30,6 +30,10 @@
         "higher_is_better": true,
         "reported": 87.6,
         "measured": 88.1
+      },
+      "comparison": {
+        "class": "like_for_like",
+        "reason": "Released weights with `scripts/sim_grasp.py`, its default seed 42 and its default threshold 0.90."
       },
       "results": [
         {

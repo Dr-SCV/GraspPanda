@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "fgc-graspnet",
   "family": "parallel_jaw",
   "method": "FGC-GraspNet",
@@ -31,6 +31,10 @@
         "reported": 49.68,
         "measured": 47.74
       },
+      "comparison": {
+        "class": "different_setting",
+        "reason": "The HPM values come from `--hpm_match_view`, an option that `code.patch` adds to `test.py`, and the batch size is 1 (`test.sh`: 3)."
+      },
       "results": [
         {"setting": "test seen, collision filter on", "metric": "HPM mAP", "unit": "%", "higher_is_better": true, "reported": 49.68, "measured": 47.74},
         {"setting": "test seen, collision filter on", "metric": "HPM AP0.3", "unit": "%", "higher_is_better": true, "reported": 53.06, "measured": 50.08},
@@ -59,6 +63,7 @@
         "reported": null,
         "measured": 56.33
       },
+      "comparison": null,
       "results": [
         {"setting": "test seen, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 56.33},
         {"setting": "test seen, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 68.46},

@@ -93,7 +93,7 @@ Each method folder stores its results in `results.json`. `python -m tools.make_r
 
     | Field | Content |
     |---|---|
-    | `schema` | Version of the format: `1`. |
+    | `schema` | Version of the format: `2`. |
     | `id`, `family` | Names of the method folder and of the family folder. |
     | `method` | Name of the method. |
     | `paper` | `title`, `venue`, `url`. |
@@ -109,6 +109,7 @@ Each method folder stores its results in `results.json`. `python -m tools.make_r
     | `entries[].measured_on` | Date of the measurement, `YYYY-MM-DD`. |
     | `entries[].reported_source` | Source of the reported values. |
     | `entries[].headline` | `label`, `higher_is_better`, `reported`, `measured` of the main metric. `null` unless the entry is `measured`. |
+    | `entries[].comparison` | `class` (`like_for_like`, `retrained` or `different_setting`) and `reason`, one sentence that states why. Required for a `measured` entry with a result row that has a reported and a measured value, `null` for any other entry. `different_setting` is also the class of a retrained entry whose test data, protocol or inference settings differ from the reported ones. |
     | `entries[].results` | Rows with `setting`, `metric`, `unit`, `higher_is_better`, `reported`, `measured`. |
     | `compute` | `gpu`, `peak_gpu_memory_gb`, `time`. |
     | `deviations` | Differences from the paper. |

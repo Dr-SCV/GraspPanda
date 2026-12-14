@@ -26,6 +26,8 @@ Gym evaluator of [SE(3)-DiffusionFields](../se3dif).
 | Bowl | EMD | 0.3126 | 0.3146 |
 | Pencil | EMD | 0.2872 | 0.2876 |
 
+Comparison with the reported values: **like-for-like**. Released weights with `test_full.py` for the EMD rows; the success rates are not like-for-like: they use the Isaac Gym evaluator of SE(3)-DiffusionFields without the shaking step of the paper.
+
 **EquiGraspFlow, partial point clouds**
 
 | Setting | Metric | Reported | Measured |
@@ -38,6 +40,8 @@ Gym evaluator of [SE(3)-DiffusionFields](../se3dif).
 | Mug | EMD | 0.4086 | 0.4081 |
 | Bowl | EMD | 0.2675 | 0.2682 |
 | Pencil | EMD | 0.2648 | 0.2634 |
+
+Comparison with the reported values: **like-for-like**. Released weights with `test_partial.py` for the EMD rows; the success rates are not like-for-like: they use the Isaac Gym evaluator of SE(3)-DiffusionFields without the shaking step of the paper, on 100 grasps per input (paper: 25).
 
 <!-- results:end -->
 

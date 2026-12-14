@@ -44,13 +44,11 @@ split, 90 scenes and 23,040 frames per camera.
 | FineGrasp | RealSense | off | 71.67 / 62.83 / 27.40 | 71.56 / 62.80 / 27.42 | 69.77 / 59.72 / 25.77 |
 | FineGrasp | RealSense | on | 73.71 / 64.56 / 28.14 | 73.69 / 64.62 / 28.18 | 72.43 / 61.87 / 26.94 |
 | HGGD | RealSense | off | — | 58.36 / 47.95 / 22.08 | 57.83 / 48.53 / 22.71 |
-| HGGD | RealSense | on | — | 63.72 / 52.91 / 24.16 | 63.61 / 54.31 / 24.95 |
+| HGGD | RealSense | on | 64.45 / 53.59 / 24.59 | 63.72 / 52.91 / 24.16 | 63.61 / 54.31 / 24.95 |
 | HGGD | RealSense | not stated | 59.36 / 51.20 / 22.17 | — | — |
-| HGGD | RealSense | not stated | 64.45 / 53.59 / 24.59 | — | — |
 | HGGD | Kinect | off | — | 56.98 / 43.97 / 18.56 | 59.08 / 46.05 / 17.13 |
-| HGGD | Kinect | on | — | 60.30 / 46.85 / 19.22 | 62.77 / 49.45 / 18.28 |
+| HGGD | Kinect | on | 61.17 / 47.02 / 19.37 | 60.30 / 46.85 / 19.22 | 62.77 / 49.45 / 18.28 |
 | HGGD | Kinect | not stated | 60.26 / 48.59 / 18.43 | — | — |
-| HGGD | Kinect | not stated | 61.17 / 47.02 / 19.37 | — | — |
 
 </div>
 
@@ -59,12 +57,14 @@ split, 90 scenes and 23,040 frames per camera.
   (`gt_assisted: workspace`). HGGD reads the full image.
 - The collision filter uses a voxel size of 0.005 m for EconomicGrasp and 0.01 m for the
   other methods. The `on` rows of HGGD apply its collision filter followed by grasp NMS.
-- The `not stated` rows of HGGD are the rows "In paper" and "In repo" of the README of its
-  official implementation, in this order. The `not stated` row of GraspNet-baseline is the
-  row "In paper" of the README of its official implementation.
+- The `not stated` rows of HGGD and of GraspNet-baseline are the rows "In paper" of the
+  READMEs of their official implementations.
 - The README of the official implementation of EconomicGrasp does not state the
   collision-filter setting of its results. Its test command runs without the collision
   filter, and the values are listed under `off`.
+- The README of the official implementation of HGGD does not state the collision-filter
+  setting of its rows "In repo". Its test script applies the collision filter to every
+  prediction, and the values are listed under `on`.
 - Each measured value is one evaluation with seed 0. Each retrained row is one training with
   seed 0.
 - Three trainings of GSNet with the same config and seed differ by up to 1.12 AP. Three
@@ -120,7 +120,8 @@ RealSense D435.
 A retrained result meets the reproduction criterion when
 `|Measured − Reported| ≤ 1.0 AP` on each of test seen, test similar and test novel of
 GraspNet-1Billion, with the same collision-filter setting. The table lists the differences
-for the rows whose reported value states the collision-filter setting.
+for the rows whose reported value has a collision-filter setting: the one its source states,
+or for EconomicGrasp and HGGD the one of the released test command (see the notes above).
 
 ??? note "Measured minus reported"
 
@@ -135,6 +136,8 @@ for the rows whose reported value states the collision-filter setting.
     | EconomicGrasp | Kinect | off | +1.12 / +0.55 / +0.19 | — |
     | FineGrasp | RealSense | off | −0.11 / −0.03 / +0.02 | −1.90 / −3.11 / −1.63 |
     | FineGrasp | RealSense | on | −0.02 / +0.06 / +0.04 | −1.28 / −2.69 / −1.20 |
+    | HGGD | RealSense | on | −0.73 / −0.68 / −0.43 | −0.84 / +0.72 / +0.36 |
+    | HGGD | Kinect | on | −0.87 / −0.17 / −0.15 | +1.60 / +2.43 / −1.09 |
 
 ## Recording a result
 

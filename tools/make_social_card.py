@@ -7,11 +7,13 @@ writes ``resources/social-preview.png`` (the social preview of the repository, u
 Settings → Social preview) and the same file as ``docs/assets/social-card.png``, the
 ``og:image`` of every page of the documentation.
 
-The card shows the ranked rows of the RealSense leaderboard (``rows()`` of
-``tools/make_leaderboard_figure.py``) on a plane in perspective: a tile per method and test
-split, colored by its measured AP on the dark ramp of the leaderboard figure, with the reported
-AP small at its right. The front rows are sharp; rows farther away are blurred and darker. The
-wordmark ``docs/assets/wordmark-dark.svg`` (``tools/make_brand_assets.py``) stands above the
+The card shows the RealSense ranking without the collision filter (``rows()`` of
+``tools/make_leaderboard_figure.py``, the first collision-filter setting of the leaderboard
+page) on a plane in perspective: a tile per method and test split, colored by its measured AP
+on the dark ramp of the leaderboard figure, with the reported AP of a like-for-like row small
+at its right. Every row has the same collision-filter setting, which the caption names. The
+front rows are sharp; rows farther away are blurred and darker. The wordmark
+``docs/assets/wordmark-dark.svg`` (``tools/make_brand_assets.py``) stands above the
 headline. Headless Chrome draws the page with Archivo and JetBrains Mono of
 ``docs/assets/fonts`` (SIL Open Font License 1.1).
 
@@ -44,7 +46,7 @@ SIZE = (1280, 640)
 LIMIT = 500 * 1024
 DIGEST = "Data-SHA256"  # PNG text chunk that holds :func:`digest`
 HEADLINE = "Benchmark grasp detectors"
-CAPTION = "GraspNet-1Billion, RealSense, measured AP (%)"
+CAPTION = "GraspNet-1Billion, RealSense, collision filter off, measured AP (%)"
 #: The dark tokens of ``docs/stylesheets/extra.css``: page, ink and muted.
 GROUND, INK, MUTED = "#0e1116", "#e4e8ed", "#a4adb9"
 
@@ -227,13 +229,14 @@ def _rgba(color: str, alpha: float) -> str:
 
 
 def data() -> list[dict[str, Any]]:
-    """The ranked rows of the leaderboard with the color, the text color and the halo of each
-    tile."""
+    """The rows of the ranking without the collision filter with the color, the text color
+    and the halo of each tile."""
     figure = tool("make_leaderboard_figure")
     stops = figure.THEMES["dark"].stops
+    first = figure.filters()[0]
     found = []
     for row in figure.rows():
-        if row.setting:
+        if row.group != first:
             continue
         tiles = []
         for measured, text, reported in zip(row.measured, row.measured_text, row.reported_text):

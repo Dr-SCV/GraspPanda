@@ -33,7 +33,7 @@ scene of the package: the 30 grasps of highest score after the collision filter
   <source media="(prefers-color-scheme: dark) and (max-width: 79.9375em)" srcset="resources/hero-board-narrow-dark.svg">
   <source media="(max-width: 79.9375em)" srcset="resources/hero-board-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="resources/hero-board-wide-dark.svg">
-  <img src="resources/hero-board-wide-light.svg" alt="Leaderboards of three benchmarks, with the measured AP of each method as a bar and the reported value as a tick. GraspNet-1Billion, RealSense camera, test seen: RNGNet 75.19, FineGrasp 69.77, EconomicGrasp 69.23, GSNet 68.05, HGGD 63.77, Scale-Balanced-Grasp 57.84; GraspNet-1Billion, Kinect camera, test seen: RNGNet 73.29, EconomicGrasp 63.71, HGGD 59.08, GraNet 41.35, PointNetGPD 7.93; GraspClutter6D, RealSense D435: GSNet 25.58, EconomicGrasp 23.24, Scale-Balanced-Grasp 21.90, FineGrasp 16.12, HGGD 14.19, GraspNet-baseline 7.44.">
+  <img src="resources/hero-board-wide-light.svg" alt="Leaderboards of three benchmarks without the collision filter, with the measured AP of each method as a bar and the reported value as a tick. GraspNet-1Billion, RealSense camera, test seen, collision filter off: RNGNet 75.19, FineGrasp 71.56, EconomicGrasp 69.23, GSNet 68.05, HGGD 58.36, Scale-Balanced-Grasp 57.78; GraspNet-1Billion, Kinect camera, test seen, collision filter off: RNGNet 73.29, EconomicGrasp 63.71, HGGD 56.98; GraspClutter6D, RealSense D435, collision filter off: GSNet 25.58, Scale-Balanced-Grasp 21.76, EconomicGrasp 21.69, HGGD 14.24, FineGrasp 12.56, GraspNet-baseline 8.70.">
 </picture>
 
 <!-- hero:end -->
@@ -44,24 +44,31 @@ scene of the package: the 30 grasps of highest score after the collision filter
   <source media="(prefers-color-scheme: dark) and (max-width: 79.9375em)" srcset="resources/leaderboard-narrow-dark.svg">
   <source media="(max-width: 79.9375em)" srcset="resources/leaderboard-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="resources/leaderboard-dark.svg">
-  <img src="resources/leaderboard-light.svg" alt="Leaderboard of GraspNet-1Billion with the RealSense camera. Measured AP of each method on test seen, test similar and test novel, with the reported values, ranked by test seen.">
+  <img src="resources/leaderboard-light.svg" alt="Leaderboards of GraspNet-1Billion with the RealSense camera, one per collision-filter setting. Measured AP of each method on test seen, test similar and test novel, with the reported values of like-for-like rows, ranked by test seen within each setting.">
 </picture>
 
-‡ The setting differs from the default and the row is not ranked. The
-[leaderboard](https://dr-scv.github.io/GraspPanda/benchmarks/graspnet1b/) lists every result
-with its setting, for both cameras and for GraspClutter6D. To add a method or a result, see
+Each collision-filter setting has its own ranking: a rank compares rows with the same setting
+only. Each row names its weights (released by the authors, or retrained) and its code (the
+official code, or GraspPanda), and released weights come before retrained ones. ‡ The setting
+differs from the default and the row is not ranked. The
+[leaderboard](https://dr-scv.github.io/GraspPanda/benchmarks/graspnet1b/) states how the rows
+are chosen and lists every result with its setting, for both cameras and for GraspClutter6D.
+To add a method or a result, see
 [Adding a method](https://dr-scv.github.io/GraspPanda/benchmarks/submit/).
 
 ## Reproductions
 
-Each mark is one result entry of a reproduction. Its position is the difference between the
-measured and the reported headline value, in % of the reported value.
+Each mark is one like-for-like result entry of a reproduction: released weights, or a method
+without weights, measured in the setting of the reported value. Its position is the
+difference between the measured and the reported headline value, in % of the reported value.
+Retrained entries and entries measured in a different setting are not drawn. The
+[tables](reproductions/) list them with the reason.
 
 <picture>
   <source media="(prefers-color-scheme: dark) and (max-width: 79.9375em)" srcset="resources/agreement-narrow-dark.svg">
   <source media="(max-width: 79.9375em)" srcset="resources/agreement-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="resources/agreement-wide-dark.svg">
-  <img src="resources/agreement-wide-light.svg" alt="Difference between the measured and the reported headline value of each reproduction entry, in % of the reported value, one strip per task family.">
+  <img src="resources/agreement-wide-light.svg" alt="Difference between the measured and the reported headline value of each like-for-like reproduction entry, in % of the reported value, one strip per task family.">
 </picture>
 
 <details>

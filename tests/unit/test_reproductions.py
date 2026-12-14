@@ -133,12 +133,16 @@ def sample() -> dict:
                 "reported": 65.7,
                 "measured": 65.12,
             },
+            "comparison": {
+                "class": "like_for_like",
+                "reason": "Released weights with the test command of the README.",
+            },
             "results": [row(65.7, 65.12), row(None, 53.75)],
         }
         return {**base, **fields}
 
     return {
-        "schema": 1,
+        "schema": PAGES.SCHEMA,
         "id": "method",
         "family": "parallel_jaw",
         "method": "Method",
@@ -159,6 +163,7 @@ def sample() -> dict:
                 status_note="Requires the Kinect weights, which are not released.",
                 measured_on=None,
                 headline=None,
+                comparison=None,
                 results=[row(61.19, None)],
             ),
         ],
@@ -191,7 +196,21 @@ def test_the_validation_reports_schema_problems(tmp_path):
         return change
 
     headline = sample()["entries"][0]["headline"]
+    comparison = sample()["entries"][0]["comparison"]
     cases = {
+        "comparison: required": entry(0, comparison=None),
+        "comparison: keys must be": entry(0, comparison={"class": "like_for_like"}),
+        "comparison.class: expected": entry(0, comparison={**comparison, "class": "same"}),
+        "comparison.reason: expected one sentence": entry(
+            0, comparison={**comparison, "reason": "no period"}
+        ),
+        "comparison.class: retrained requires": entry(
+            0, comparison={**comparison, "class": "retrained"}
+        ),
+        "comparison.class: an entry with retrained weights": entry(
+            0, weights="retrained", weights_source=None
+        ),
+        "comparison: must be null": entry(1, comparison=comparison),
         "status: expected": entry(0, status="done"),
         "weights: expected": entry(0, weights="custom"),
         "weights_source: required": entry(0, weights_source=None),
@@ -210,6 +229,7 @@ def test_the_validation_reports_schema_problems(tmp_path):
         "code.commit": lambda data: data["code"].update(commit="0123456"),
         "paper.url": lambda data: data["paper"].update(url="example.org"),
         "top-level keys": lambda data: data.pop("notes"),
+        "schema": lambda data: data.update(schema=1),
         "id: expected": lambda data: data.update(id="other"),
         "deviations: expected": lambda data: data.update(deviations=[" padded "]),
     }
@@ -221,6 +241,14 @@ def test_the_validation_reports_schema_problems(tmp_path):
     pending = sample()
     pending["entries"][1].update(status="pending", status_note=None)
     assert not PAGES.validate(folder_of(pending, tmp_path / "pending"))
+    for index, (weights, found) in enumerate(
+        (("retrained", "retrained"), ("retrained", "different_setting"), ("none", "like_for_like"))
+    ):
+        other = sample()
+        other["entries"][0].update(
+            weights=weights, weights_source=None, comparison={**comparison, "class": found}
+        )
+        assert not PAGES.validate(folder_of(other, tmp_path / f"class-{index}")), (weights, found)
     unmarked = folder_of(sample(), tmp_path / "unmarked", readme="# Method\n")
     assert any("README.md: expected one" in problem for problem in PAGES.validate(unmarked))
 
@@ -490,28 +518,149 @@ def shows(cell: str, value) -> bool:
     return abs(Decimal(cell) - value) <= half
 
 
+def split_rows(entry: dict) -> list[dict] | None:
+    """The rows of test seen, test similar and test novel that share the metric, the unit and
+    the rest of the setting of the headline of an entry on test seen; ``None`` for any other
+    headline."""
+    head = entry["headline"]
+    first = next(
+        row
+        for row in entry["results"]
+        if (row["reported"], row["measured"]) == (head["reported"], head["measured"])
+    )
+    if not (first["setting"].startswith("test seen") and head["label"].startswith("test seen")):
+        return None
+    rest = first["setting"][len("test seen") :]
+    rows = [first]
+    for split in ("similar", "novel"):
+        same = [
+            row
+            for row in entry["results"]
+            if row["setting"] == f"test {split}{rest}"
+            and (row["metric"], row["unit"]) == (first["metric"], first["unit"])
+        ]
+        if len(same) != 1:
+            return None
+        rows += same
+    return rows
+
+
 @pytest.mark.parametrize("family", list(PAGES.FAMILIES))
 def test_a_family_table_shows_the_entries_of_its_results(family):
     """The table of a family README has no Status column and one row per entry, in order. The
-    Measured cell holds the headline number, ``pending`` or ``unavailable``."""
+    Measured cell holds the headline number, ``pending`` or ``unavailable``. An entry whose
+    headline is test seen of the three test splits shows the three splits, so that a summary
+    of test seen does not hide the other two. Measured minus reported is printed for a
+    like-for-like entry only; any other compared entry has its class and its reason."""
     page = (REPRO / family / "README.md").read_text(encoding="utf-8")
     lines = [line for line in page.splitlines() if line.startswith("|")]
     assert cells(lines[0]) == PAGES.TABLE and "Status" not in PAGES.TABLE
+    assert PAGES.TABLE[-2:] == ["Difference", "Comparison"]
     rows = [cells(line) for line in lines[2:]]
     entries = [
         (method, entry) for method in PAGES.methods(family) for entry in method.entries or [None]
     ]
     assert len(rows) == len(entries), f"{family}: {len(rows)} rows for {len(entries)} entries"
+    dash = PAGES.DASH
     for row, (method, entry) in zip(rows, entries):
         assert f"]({method.id}/)" in row[0], (family, row[0])
         if entry is None:
-            assert row[2:] == [PAGES.DASH, PAGES.DASH, PAGES.DASH, "pending"], row
+            assert row[2:] == [dash, dash, dash, "pending", dash, dash], row
         elif entry["status"] != "measured":
-            assert row[2:] == [entry["weights"], PAGES.DASH, PAGES.DASH, entry["status"]], row
+            assert row[2:] == [entry["weights"], dash, dash, entry["status"], dash, dash], row
         else:
             head = entry["headline"]
             assert row[2] == entry["weights"], row
-            assert shows(row[4], head["reported"]) and shows(row[5], head["measured"]), row
+            found = split_rows(entry) or [head]
+            reported = row[4].split(" / ") if row[4] != dash else [dash] * len(found)
+            measured = row[5].split(" / ")
+            assert len(reported) == len(measured) == len(found), row
+            assert (len(found) == 3) == row[3].startswith("test seen / similar / novel"), row
+            for shown_reported, shown_measured, values in zip(reported, measured, found):
+                assert shows(shown_reported, values["reported"]), row
+                assert shows(shown_measured, values["measured"]), row
+            comparison = entry["comparison"]
+            if comparison is None:
+                assert row[6:] == [dash, dash], row
+            elif comparison["class"] == "like_for_like":
+                assert row[7] == "like-for-like", row
+                differences = row[6].split(" / ")
+                assert len(differences) == len(found), row
+                for shown, shown_reported, shown_measured in zip(differences, reported, measured):
+                    value = Decimal(shown.replace(PAGES.MINUS, "-"))
+                    assert value == Decimal(shown_measured) - Decimal(shown_reported), row
+                    assert shown[0] in "+" + PAGES.MINUS or value == 0, row
+            else:
+                label = PAGES.COMPARISONS[comparison["class"]]
+                assert row[6] == dash, f"a difference for an entry that is {label}: {row}"
+                assert row[7].startswith(f"**{label}**: ") and len(row[7]) > len(label) + 20, row
+
+
+def test_the_summary_of_a_three_split_entry_does_not_hide_a_split():
+    """ZeroGrasp, retrained: AP on test seen is close to the reported value and AP on test
+    similar and test novel is not. The table of the family shows the three splits of every
+    such entry, and no difference for an entry that is not like-for-like."""
+    method = next(m for m in PAGES.methods("parallel_jaw") if m.id == "zerograsp")
+    entry = next(e for e in method.entries if e["name"] == "ZeroGrasp, retrained, RealSense")
+    label, reported, measured = PAGES.headline_cells(entry)
+    assert label == "test seen / similar / novel AP (%), RealSense, collision filter on"
+    assert reported == "70.53 / 62.51 / 26.46" and measured == "70.04 / 54.28 / 23.92"
+    assert entry["comparison"]["class"] == "different_setting"
+    assert PAGES.difference_cell(entry) == PAGES.DASH
+    assert PAGES.comparison_cell(entry).startswith("**different setting**: Retrained")
+    shown = 0
+    for family in PAGES.FAMILIES:
+        for method in PAGES.methods(family):
+            for entry in method.entries:
+                if entry["status"] != "measured":
+                    continue
+                rows = PAGES.headline_rows(entry)
+                assert len(rows) in (1, 3), entry["name"]
+                shown += len(rows) == 3
+                # one split only where the other two do not share the setting of the headline
+                assert (len(rows) == 3) == (split_rows(entry) is not None), entry["name"]
+    assert shown >= 20
+
+
+def test_a_difference_is_exact_and_signed():
+    assert PAGES.difference("70.04", "70.53") == PAGES.MINUS + "0.49"
+    assert PAGES.difference("77.36", "77.4") == PAGES.MINUS + "0.04"
+    assert PAGES.difference("0.3422", "0.3417") == "+0.0005"
+    assert PAGES.difference("58.10", "58.10") == "0.00"
+    assert PAGES.difference(PAGES.DASH, "58.10") == PAGES.DASH
+
+
+def test_every_compared_entry_has_a_class_and_the_pages_explain_the_classes():
+    """Each measured entry with a reported value has one of the three comparison classes with
+    a reason of one sentence; any other entry has none. The pages explain the classes once
+    and repeat the reason of each entry that is not like-for-like beside its numbers."""
+    counts = dict.fromkeys(PAGES.COMPARISONS, 0)
+    for folder in METHODS:
+        for entry in results(folder)["entries"]:
+            paired = entry["status"] == "measured" and any(
+                row["reported"] is not None and row["measured"] is not None
+                for row in entry["results"]
+            )
+            assert (entry["comparison"] is not None) == paired, (name(folder), entry["name"])
+            if paired:
+                found = entry["comparison"]
+                counts[found["class"]] += 1
+                assert found["reason"].endswith(".") and len(found["reason"].split()) >= 6
+                assert (found["class"] == "like_for_like") <= (entry["weights"] != "retrained")
+                assert (found["class"] == "retrained") <= (entry["weights"] == "retrained")
+    assert list(counts) == ["like_for_like", "retrained", "different_setting"]
+    assert all(counts.values()), counts
+    index = (REPRO / "README.md").read_text(encoding="utf-8")
+    site = (REPO / "docs" / "reproductions" / "index.md").read_text(encoding="utf-8")
+    for page in (index, site):
+        assert page.count("| Comparison | Meaning |") == 1
+        for label in PAGES.COMPARISONS.values():
+            assert page.count(f"| `{label}` |") == 1, label
+        assert "does not show that a paper fails to reproduce" in page
+    family = (REPO / "docs" / "reproductions" / "parallel_jaw.md").read_text(encoding="utf-8")
+    assert "- Comparison with the reported values: **like-for-like**." in family
+    assert "- Comparison with the reported values: **different setting**." in family
+    assert "- Comparison with the reported values: **retrained**." in family
 
 
 @pytest.mark.parametrize("folder", METHODS, ids=name)
@@ -552,6 +701,20 @@ def test_the_figure_matches_the_results():
     figure = tool("render_reproduction_figure")
     pages = [(family, title) for family, (title, _) in PAGES.FAMILIES.items()]
     assert list(figure.FAMILIES) == pages, "the families of the figure differ from the pages"
+    plotted, skipped = figure.load()
+    like = {
+        (folder.name, entry["name"])
+        for folder in METHODS
+        for entry in results(folder)["entries"]
+        if (entry["comparison"] or {}).get("class") == figure.LIKE_FOR_LIKE
+    }
+    assert {(entry.folder, entry.name) for entry in plotted} == like
+    assert not any(entry.weights == "retrained" for entry in plotted)
+    assert any(line.endswith("(retrained)") for line in skipped)
+    assert any(line.endswith("(different_setting)") for line in skipped)
+    assert "like-for-like" in figure.SUBTITLE and "Retrained entries" in figure.CAPTION
+    assert "like-for-like" in tool("make_agreement_figure").ALT
+    assert "like-for-like" in PAGES.FIGURE_ALT
     stale = [path.relative_to(REPO).as_posix() for path in figure.stale(figure.load()[0])]
     assert not stale, f"stale: {stale}; run `python -m tools.render_reproduction_figure`"
 

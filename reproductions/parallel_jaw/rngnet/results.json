@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "rngnet",
   "family": "parallel_jaw",
   "method": "RNGNet",
@@ -31,6 +31,10 @@
         "reported": 75.20,
         "measured": 75.19
       },
+      "comparison": {
+        "class": "like_for_like",
+        "reason": "Released weights with `test_graspnet.py`; reported and measured without the collision filter."
+      },
       "results": [
         {"setting": "test seen, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 75.20, "measured": 75.19},
         {"setting": "test seen, collision filter off", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 85.01},
@@ -58,6 +62,10 @@
         "higher_is_better": true,
         "reported": 72.23,
         "measured": 73.29
+      },
+      "comparison": {
+        "class": "like_for_like",
+        "reason": "Released weights with `test_graspnet.py`; reported and measured without the collision filter."
       },
       "results": [
         {"setting": "test seen, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 72.23, "measured": 73.29},

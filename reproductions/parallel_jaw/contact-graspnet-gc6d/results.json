@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "contact-graspnet-gc6d",
   "family": "parallel_jaw",
   "method": "Contact-GraspNet (GraspClutter6D port)",
@@ -31,6 +31,10 @@
         "reported": 10.73,
         "measured": 9.90
       },
+      "comparison": {
+        "class": "like_for_like",
+        "reason": "Released weights of the port with the collision threshold of its README (`--collision_thresh 0.01`) and graspclutter6dAPI; the collision filter runs on the CPU (port: GPU)."
+      },
       "results": [
         {"setting": "collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 10.73, "measured": 9.90},
         {"setting": "collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 13.18, "measured": 12.15},
@@ -56,6 +60,7 @@
         "reported": null,
         "measured": 22.61
       },
+      "comparison": null,
       "results": [
         {"setting": "collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 22.61},
         {"setting": "collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 27.86},

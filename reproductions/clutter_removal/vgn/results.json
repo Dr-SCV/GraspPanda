@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "vgn",
   "family": "clutter_removal",
   "method": "VGN",
@@ -30,6 +30,10 @@
         "higher_is_better": true,
         "reported": 74.5,
         "measured": 74.5
+      },
+      "comparison": {
+        "class": "like_for_like",
+        "reason": "Weights and protocol of the GIGA paper, whose VGN row is the reported value."
       },
       "results": [
         {

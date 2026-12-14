@@ -5,26 +5,26 @@
 
 Methods that predict planar grasps (oriented rectangles in the image) from RGB or RGB-D images, and methods that condition the grasp on a language instruction. The benchmarks are Cornell, Jacquard, OCID-Grasp, OCID-VLG, Grasp-Anything, Grasp-Anything++, Grasp-Anything-6D, VCoT-GraspSet and PRISM. The main metric is grasp accuracy under the rectangle metric (angle difference and Jaccard index).
 
-| Method | Venue | Weights | Headline metric | Reported | Measured |
-|---|---|---|---|---:|---:|
-| [CROG, released weights](crog/) | CoRL 2023 | released | OCID-VLG test, J@1 (%) | 77.2 | 81.69 |
-| [CROG, retrained](crog/) | CoRL 2023 | retrained | OCID-VLG test, J@1 (%) | 77.2 | 86.43 |
-| [Det-Seg-Refine, Det-Seg variant](det-seg-refine/) | ICRA 2021 | released | OCID-Grasp, grasp accuracy (%) | 89.02 | 88.98 |
-| [GR-ConvNet, Cornell](grconvnet/) | IROS 2020 | released | Cornell, image-wise split, grasp accuracy (%), 32-channel checkpoint | 97.7 | 86.52 |
-| [GR-ConvNet, Jacquard](grconvnet/) | IROS 2020 | released | — | — | unavailable |
-| [GraspMamba, released weights](graspmamba/) | IROS 2025 | none | — | — | unavailable |
-| [GraspMamba, retrained](graspmamba/) | IROS 2025 | retrained | H, arithmetic mean of seen and unseen | 0.59 | 0.5061 |
-| [GraspMolmo](graspmolmo/) | CoRL 2025 | released | PRISM-Test, top-1 accuracy (%) | 62.5 | 63.54 |
-| [GraspSAM-t, released weights](graspsam/) | ICRA 2025 | none | — | — | unavailable |
-| [GraspSAM-t, retrained](graspsam/) | ICRA 2025 | retrained | H, harmonic mean of Base and New | 0.82 | 0.786 |
-| [LGD](lgd/) | CVPR 2024 | released | H, harmonic mean of seen and unseen | 0.45 | 0.3439 |
-| [LGrasp6D](lgrasp6d/) | ECCV 2024 | none | — | — | unavailable |
-| [MapleGrasp](maplegrasp/) | WACV 2026 | none | — | — | unavailable |
-| [SSG + CLIP](ssg/) | ICRA 2023 | none | — | — | unavailable |
-| [VCoT-Grasp, LM head, pretrained token](vcot-grasp/) | IROS 2026 | released | Avg., harmonic mean of seen and unseen (%) | 69.16 | 69.59 |
-| [VCoT-Grasp, MLP head](vcot-grasp/) | IROS 2026 | released | Avg., harmonic mean of seen and unseen (%) | 61.03 | 61.15 |
-| [VCoT-Grasp, diffusion head](vcot-grasp/) | IROS 2026 | released | Avg., harmonic mean of seen and unseen (%) | 48.07 | 47.69 |
-| [VCoT-Grasp, LM head, new token](vcot-grasp/) | IROS 2026 | none | — | — | unavailable |
+| Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
+|---|---|---|---|---:|---:|---|---|
+| [CROG, released weights](crog/) | CoRL 2023 | released | OCID-VLG test, J@1 (%) | 77.2 | 81.69 | — | **different setting**: The checkpoint is linked from an issue of the repository, which states that it may differ from the checkpoint of the paper; expressions are truncated at 17 tokens (paper: 20). |
+| [CROG, retrained](crog/) | CoRL 2023 | retrained | OCID-VLG test, J@1 (%) | 77.2 | 86.43 | — | **retrained**: Weights trained by `run.sh` with the released config (expressions truncated at 17 tokens; paper: 20), the batch of 24 as micro-batches of 8 with gradient accumulation. |
+| [Det-Seg-Refine, Det-Seg variant](det-seg-refine/) | ICRA 2021 | released | OCID-Grasp, grasp accuracy (%) | 89.02 | 88.98 | — | **different setting**: Evaluated on test fold 0, the fold in the dataset archive (paper: mean of 5-fold cross-validation). |
+| [GR-ConvNet, Cornell](grconvnet/) | IROS 2020 | released | Cornell, image-wise split, grasp accuracy (%), 32-channel checkpoint | 97.7 | 86.52 | — | **different setting**: Each checkpoint is evaluated once on one split of 89 images (paper: image-wise accuracy cross-validated over three seeds). |
+| [GR-ConvNet, Jacquard](grconvnet/) | IROS 2020 | released | — | — | unavailable | — | — |
+| [GraspMamba, released weights](graspmamba/) | IROS 2025 | none | — | — | unavailable | — | — |
+| [GraspMamba, retrained](graspmamba/) | IROS 2025 | retrained | H, arithmetic mean of seen and unseen | 0.59 | 0.5061 | — | **different setting**: Retrained and evaluated on the public Grasp-Anything release, which holds 9137 of the 15089 seen and 4198 of the 8009 unseen instances, with learning rate 1e-4 (paper: 1e-3). |
+| [GraspMolmo](graspmolmo/) | CoRL 2025 | released | PRISM-Test, top-1 accuracy (%) | 62.5 | 63.54 | — | **different setting**: The repository has no PRISM-Test evaluation script; the scoring script is written for the reproduction from the rule that the authors state in an issue. |
+| [GraspSAM-t, released weights](graspsam/) | ICRA 2025 | none | — | — | unavailable | — | — |
+| [GraspSAM-t, retrained](graspsam/) | ICRA 2025 | retrained | H, harmonic mean of Base and New | 0.82 | 0.786 | — | **different setting**: Retrained for 50 epochs on the instances of the public Grasp-Anything release, a subset of the split files; Base is measured on training samples. |
+| [LGD](lgd/) | CVPR 2024 | released | H, harmonic mean of seen and unseen | 0.45 | 0.3439 | — | **different setting**: Evaluated on the public Grasp-Anything++ release; the README of the repository states that the paper used a larger dataset. |
+| [LGrasp6D](lgrasp6d/) | ECCV 2024 | none | — | — | unavailable | — | — |
+| [MapleGrasp](maplegrasp/) | WACV 2026 | none | — | — | unavailable | — | — |
+| [SSG + CLIP](ssg/) | ICRA 2023 | none | — | — | unavailable | — | — |
+| [VCoT-Grasp, LM head, pretrained token](vcot-grasp/) | IROS 2026 | released | Avg., harmonic mean of seen and unseen (%) | 69.16 | 69.59 | +0.43 | like-for-like |
+| [VCoT-Grasp, MLP head](vcot-grasp/) | IROS 2026 | released | Avg., harmonic mean of seen and unseen (%) | 61.03 | 61.15 | +0.12 | like-for-like |
+| [VCoT-Grasp, diffusion head](vcot-grasp/) | IROS 2026 | released | Avg., harmonic mean of seen and unseen (%) | 48.07 | 47.69 | −0.38 | like-for-like |
+| [VCoT-Grasp, LM head, new token](vcot-grasp/) | IROS 2026 | none | — | — | unavailable | — | — |
 
 - Usage, requirements and table columns: [`reproductions/README.md`](../README.md)
 - All metrics, differences from the paper and notes of each method: [documentation](https://dr-scv.github.io/GraspPanda/reproductions/planar_language/)

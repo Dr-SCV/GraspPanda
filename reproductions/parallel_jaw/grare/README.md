@@ -29,6 +29,8 @@ GraspPanda evaluator evaluates the candidates of RNGNet and the re-ranked candid
 | test novel | AP0.8 (%) | — | 40.32 |
 | test novel | AP0.4 (%) | — | 20.10 |
 
+Comparison with the reported values: **like-for-like**. Released weights, detector and lambda 0.5 of the paper with the GraRe runner.
+
 **RNGNet detector, RealSense**
 
 | Setting | Metric | Reported | Measured |
@@ -43,6 +45,8 @@ GraspPanda evaluator evaluates the candidates of RNGNet and the re-ranked candid
 | test novel | AP (%) | 32.03 | 32.03 |
 | test novel | AP0.8 (%) | — | 39.86 |
 | test novel | AP0.4 (%) | — | 20.02 |
+
+Comparison with the reported values: **like-for-like**. Released RNGNet weights with the detector script of the GraRe runner.
 
 <!-- results:end -->
 

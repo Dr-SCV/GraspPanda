@@ -8,8 +8,10 @@ So each page has two budgets, both counted on the Markdown source:
 * **total**: everything, folds included, so that folds do not become a store for pages that
   belong in the explorer or a data file.
 
-Words are counted outside fenced code, HTML comments and tags; a CJK character counts as
-half a word. Table rows are data rows (the header and its separator line are not counted).
+Words are counted outside fenced code, HTML comments, tags and the JSON of a
+``<script type="application/json">`` element, which a script reads and a reader does not; a
+CJK character counts as half a word. Table rows are data rows (the header and its separator
+line are not counted).
 Snippets (``--8<-- "file"``) are expanded. Visible code blocks of guides, method and slot
 pages are held to :data:`CODE_LINES` lines.
 
@@ -137,6 +139,8 @@ OUTSIDE = {
 
 SNIPPET = re.compile(r'^([ \t]*)--8<--[ \t]+"([^"]+)"[ \t]*$', re.M)
 CJK = re.compile("[\u3000-\u9fff\uff00-\uffef]")
+#: Data of a page for its script. A reader does not see it, so its words are not counted.
+DATA = re.compile(r'<script type="application/json"[^>]*>.*?</script>', re.S)
 WORD = re.compile(r"[A-Za-z0-9][A-Za-z0-9'’._/-]*")
 
 
@@ -175,6 +179,7 @@ def words(line: str) -> float:
 def count(text: str) -> Count:
     """Visible and total words and rows of a Markdown page."""
     text = re.sub(r"<!--.*?-->", "", expand(text), flags=re.S)
+    text = DATA.sub("", text)
     text = re.sub(r"\A---\n.*?\n---\n", "", text, flags=re.S)  # front matter is not read
     result = Count()
     words_visible = words_total = 0.0

@@ -356,7 +356,8 @@ def test_the_status_line_counts_the_methods_and_the_rows_of_the_family_tables():
     table = [row for family in PAGES.FAMILIES for row in PAGES.family_rows(family, lambda _: "")]
     assert sum(counts.entries.values()) == len(table)
     for status in ("pending", "unavailable"):
-        assert counts.entries[status] == sum(row[-1] == status for row in table)
+        measured = PAGES.TABLE.index("Measured")
+        assert counts.entries[status] == sum(row[measured] == status for row in table)
     line = block(ENGLISH, "status")
     shown = [int(number) for number in re.findall(r"\d+", line)]
     present = {status: number for status, number in counts.entries.items() if number}
@@ -438,23 +439,34 @@ def test_the_descriptions_of_the_pictures_are_those_of_the_generators():
 
 
 def test_the_hero_lists_the_ranked_rows_of_each_leaderboard():
-    """Each leaderboard of the hero is the leaderboard of the page: the first ranked rows,
-    with the measured value, in rank order. The description names each of them."""
+    """Each leaderboard of the hero is the ranking of the page with the collision filter off:
+    its first rows, with the measured value, in rank order, and the reported value of a
+    like-for-like row only. The description names each row, and the caption of each board and
+    the description name the collision-filter setting, so no board ranks rows of two
+    settings."""
     bench = tool("make_benchmark_pages")
     boards = HERO.boards()
     assert [board.key for board in boards] == list(bench.TABLES)
     description = README.hero_description(README.TEXTS["en"])
+    collision = bench.FILTERS[0]
+    assert collision == "off"
     for board in boards:
-        leaders = bench.leaderboard(board.key)
-        ranked = [line for rank, line in zip(bench.ranks(leaders), leaders) if rank]
+        ranked = bench.ranked(board.key, collision)[: HERO.ROWS]
+        assert ranked and all(line.collision_filter == collision for line in ranked)
         assert [(row.name, row.text.strip()) for row in board.rows] == [
-            (line.name, line.measured[0]) for line in ranked[: HERO.ROWS]
+            (line.name, line.measured[0]) for line in ranked
+        ]
+        assert [row.reported is not None for row in board.rows] == [
+            bench.compared(line) for line in ranked
         ]
         shown = ", ".join(f"{row.name} {row.text.strip()}" for row in board.rows)
         assert f"{README.TEXTS['en']['boards'][board.key]}: {shown}" in description
         assert (HERO.TICK in board.caption) == any(row.reported is not None for row in board.rows)
+        assert f"collision filter {collision}" in board.caption, board.key
+        assert f"collision filter {collision}" in README.TEXTS["en"]["boards"][board.key]
     for texts in README.TEXTS.values():
         assert list(texts["boards"]) == [board.key for board in boards], texts["file"]
+    assert all("碰撞过滤关闭" in name for name in README.TEXTS["zh-CN"]["boards"].values())
 
 
 def test_the_hero_pictures_are_current():

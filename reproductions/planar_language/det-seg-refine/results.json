@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "det-seg-refine",
   "family": "planar_language",
   "method": "Det-Seg-Refine",
@@ -30,6 +30,10 @@
         "higher_is_better": true,
         "reported": 89.02,
         "measured": 88.98
+      },
+      "comparison": {
+        "class": "different_setting",
+        "reason": "Evaluated on test fold 0, the fold in the dataset archive (paper: mean of 5-fold cross-validation)."
       },
       "results": [
         {

@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "graspmamba",
   "family": "planar_language",
   "method": "GraspMamba",
@@ -26,6 +26,7 @@
       "measured_on": null,
       "reported_source": "Table I of the IROS 2025 camera-ready paper (https://www.csc.liv.ac.uk/~anguyen/assets/pdfs/2025_IROS_GraspMamba.pdf), row GraspMamba + SigLIP",
       "headline": null,
+      "comparison": null,
       "results": [
         {
           "setting": "seen",
@@ -68,6 +69,10 @@
         "higher_is_better": true,
         "reported": 0.59,
         "measured": 0.5061
+      },
+      "comparison": {
+        "class": "different_setting",
+        "reason": "Retrained and evaluated on the public Grasp-Anything release, which holds 9137 of the 15089 seen and 4198 of the 8009 unseen instances, with learning rate 1e-4 (paper: 1e-3)."
       },
       "results": [
         {

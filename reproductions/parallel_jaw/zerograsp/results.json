@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "zerograsp",
   "family": "parallel_jaw",
   "method": "ZeroGrasp",
@@ -31,6 +31,7 @@
         "reported": null,
         "measured": 35.35
       },
+      "comparison": null,
       "results": [
         {"setting": "test seen, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 35.35},
         {"setting": "test seen, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 43.92},
@@ -67,6 +68,10 @@
         "higher_is_better": true,
         "reported": 70.53,
         "measured": 70.04
+      },
+      "comparison": {
+        "class": "different_setting",
+        "reason": "Retrained on a training set built by the reproduction and evaluated with ground-truth instance masks (paper: SAM 2 masks) and the graspness channel as score (paper: graspness times quality)."
       },
       "results": [
         {"setting": "test seen, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 70.53, "measured": 70.04},

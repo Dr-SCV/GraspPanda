@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "6dof-graspnet",
   "family": "grasp_generation",
   "method": "6-DoF GraspNet",
@@ -30,6 +30,10 @@
         "higher_is_better": true,
         "reported": 59.11,
         "measured": 28.03
+      },
+      "comparison": {
+        "class": "different_setting",
+        "reason": "The reported value is from the EquiGraspFlow paper, for a PyTorch port retrained on four categories with a VAE sampler; the measured value uses the released GAN checkpoint trained on all ACRONYM categories, in Isaac Gym without the shaking step."
       },
       "results": [
         {
@@ -81,6 +85,10 @@
         "higher_is_better": true,
         "reported": 17.18,
         "measured": 28.1
+      },
+      "comparison": {
+        "class": "different_setting",
+        "reason": "The reported value is from the EquiGraspFlow paper, for a PyTorch port retrained on four categories with a VAE sampler; the measured value uses the released GAN checkpoint in Isaac Gym without the shaking step, with 100 grasps per input (reported: 25)."
       },
       "results": [
         {

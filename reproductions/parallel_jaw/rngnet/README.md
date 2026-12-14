@@ -26,6 +26,8 @@ split, with collision filter off, and evaluates the predictions with the GraspPa
 | test novel, collision filter off | AP0.8 (%) | — | 40.44 |
 | test novel, collision filter off | AP0.4 (%) | — | 19.85 |
 
+Comparison with the reported values: **like-for-like**. Released weights with `test_graspnet.py`; reported and measured without the collision filter.
+
 **RNGNet, Kinect**
 
 | Setting | Metric | Reported | Measured |
@@ -39,6 +41,8 @@ split, with collision filter off, and evaluates the predictions with the GraspPa
 | test novel, collision filter off | AP (%) | 26.05 | 26.41 |
 | test novel, collision filter off | AP0.8 (%) | — | 32.66 |
 | test novel, collision filter off | AP0.4 (%) | — | 16.43 |
+
+Comparison with the reported values: **like-for-like**. Released weights with `test_graspnet.py`; reported and measured without the collision filter.
 
 <!-- results:end -->
 

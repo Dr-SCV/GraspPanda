@@ -40,6 +40,8 @@ paper.
 | syn-novel | δ1.10 (%) | 80.04 | 82.61 |
 | syn-novel | δ1.25 (%) | 98.10 | 97.75 |
 
+Comparison with the reported values: **like-for-like**. Released weights and `config.yaml.sample` with `eval_depth_completion.py` on the splits of the reported table.
+
 <!-- results:end -->
 
 Reported values: Table I of the paper.

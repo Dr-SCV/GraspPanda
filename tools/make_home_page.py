@@ -3,10 +3,12 @@
 The slate field of ``overrides/home.html`` shows the ranked rows of the leaderboard of each
 benchmark of :data:`BOARDS`: GraspNet-1Billion with the RealSense camera, with the Kinect
 camera, and GraspClutter6D. ``docs/javascripts/hero.js`` cycles through them. The rows are
-those of ``leaderboard()`` of ``tools/make_benchmark_pages.py``, the source of the leaderboard
-page: the first :data:`ROWS` ranked rows of a table with the method, its venue, the first
-measured value (AP on test seen, or AP on GraspClutter6D) and the first reported value where
-there is one. Rows with a setting of their own are not ranked and not shown.
+those of ``ranked()`` of ``tools/make_benchmark_pages.py``, the source of the leaderboard
+page, for its first collision-filter setting (the filter off): the first :data:`ROWS` rows
+of a table with the method, its venue, the first measured value (AP on test seen, or AP on
+GraspClutter6D) and the first reported value of a like-for-like row. Every row of a list has
+the same collision-filter setting, which the caption names. Rows that are not ranked are not
+shown.
 
 The tool writes, between the two marker comments of the template, the rows of the first
 benchmark as HTML (every method of any benchmark has a row; those of the other benchmarks are
@@ -46,21 +48,21 @@ ROWS = 6
 BOARDS = {
     "realsense": (
         "RealSense",
-        "Measured AP (%) on test seen of GraspNet-1Billion, RealSense camera. A tick marks the "
-        "reported value.",
-        "Leaderboard of GraspNet-1Billion, RealSense camera, test seen",
+        "Measured AP (%) on test seen of GraspNet-1Billion, RealSense camera, collision filter "
+        "off. A tick marks the reported value.",
+        "Leaderboard of GraspNet-1Billion, RealSense camera, test seen, collision filter off",
     ),
     "kinect": (
         "Kinect",
-        "Measured AP (%) on test seen of GraspNet-1Billion, Kinect camera. A tick marks the "
-        "reported value.",
-        "Leaderboard of GraspNet-1Billion, Kinect camera, test seen",
+        "Measured AP (%) on test seen of GraspNet-1Billion, Kinect camera, collision filter "
+        "off. A tick marks the reported value.",
+        "Leaderboard of GraspNet-1Billion, Kinect camera, test seen, collision filter off",
     ),
     "graspclutter6d": (
         "GraspClutter6D",
-        "Measured AP (%) on the GraspClutter6D test split, RealSense D435. The library models "
-        "are trained on GraspNet-1Billion, RealSense.",
-        "Leaderboard of GraspClutter6D, RealSense D435",
+        "Measured AP (%) on the GraspClutter6D test split, RealSense D435, collision filter "
+        "off. The library models are trained on GraspNet-1Billion, RealSense.",
+        "Leaderboard of GraspClutter6D, RealSense D435, collision filter off",
     ),
 }
 #: Tables whose caption names the training data of the library models: each row shown must
@@ -88,16 +90,14 @@ def slug(name: str) -> str:
 def boards() -> list[dict[str, Any]]:
     """The benchmarks in the order of :data:`BOARDS`, each with its ranked rows."""
     bench = tool("make_benchmark_pages")
-    dash = bench.pages().DASH
     found = []
     for table, (tab, caption, label) in BOARDS.items():
-        leaders = bench.leaderboard(table)
-        ranked = [line for rank, line in zip(bench.ranks(leaders), leaders, strict=True) if rank]
+        ranked = bench.ranked(table, bench.FILTERS[0])
         rows = []
         for line in ranked[:ROWS]:
             if table in LIBRARY_ONLY and not line.library:
                 raise SystemExit(f"{table}: {line.name} is not a library model; see LIBRARY_ONLY")
-            reported = line.reported[0]
+            reported = line.reported[0] if bench.compared(line) else None
             rows.append(
                 {
                     "key": slug(line.name),
@@ -105,7 +105,7 @@ def boards() -> list[dict[str, Any]]:
                     "venue": line.venue,
                     "value": float(line.measured[0]),
                     "text": f"{line.measured[0]:>5}",
-                    "reported": None if reported == dash else float(reported),
+                    "reported": None if reported is None else float(reported),
                 }
             )
         found.append({"key": table, "tab": tab, "caption": caption, "label": label, "rows": rows})

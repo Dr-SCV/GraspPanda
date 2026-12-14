@@ -24,6 +24,8 @@ set, and with the RGB+Raw checkpoint on STD-CatKnown and STD-CatNovel.
 | HISS | δ1.10 (%) | 99.22 | 93.75 |
 | HISS | δ1.25 (%) | 99.76 | 97.48 |
 
+Comparison with the reported values: **different setting**. Released weights trained on mixed datasets, evaluated with the configuration shipped with them: 10 sampling steps without alignment (per-benchmark configuration: 128 steps with alignment), on 195 frames of the released test set (paper: 300 images).
+
 **D3RoMa, RGB+Raw, HISS**
 
 | Setting | Metric | Reported | Measured |
@@ -34,6 +36,8 @@ set, and with the RGB+Raw checkpoint on STD-CatKnown and STD-CatNovel.
 | HISS | δ1.05 (%) | 97.86 | 80.93 |
 | HISS | δ1.10 (%) | 99.22 | 91.82 |
 | HISS | δ1.25 (%) | 99.76 | 97.39 |
+
+Comparison with the reported values: **different setting**. Released weights trained on mixed datasets, evaluated with the configuration shipped with them: 10 sampling steps without alignment (per-benchmark configuration: 128 steps with alignment), on 195 frames of the released test set (paper: 300 images).
 
 **D3RoMa, RGB+Raw, STD**
 
@@ -51,6 +55,8 @@ set, and with the RGB+Raw checkpoint on STD-CatKnown and STD-CatNovel.
 | STD-CatNovel | δ1.05 (%) | 91.19 | 93.72 |
 | STD-CatNovel | δ1.10 (%) | 96.17 | 98.05 |
 | STD-CatNovel | δ1.25 (%) | 99.51 | 99.93 |
+
+Comparison with the reported values: **different setting**. The reported model is trained on DREDS and its weights are not released; measured with the mixed-dataset weights, 10 sampling steps and no alignment.
 
 <!-- results:end -->
 

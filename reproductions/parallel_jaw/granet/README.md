@@ -27,6 +27,8 @@ evaluated with the GraspPanda evaluator.
 | test novel, collision filter on | AP0.8 (%) | 18.66 | 18.60 |
 | test novel, collision filter on | AP0.4 (%) | 7.76 | 6.66 |
 
+Comparison with the reported values: **like-for-like**. Released weights with `test_granet.py` and its default collision threshold 0.01.
+
 **GraNet, Kinect**
 
 | Setting | Metric | Reported | Measured |
@@ -40,6 +42,8 @@ evaluated with the GraspPanda evaluator.
 | test novel, collision filter on | AP (%) | 11.57 | 11.43 |
 | test novel, collision filter on | AP0.8 (%) | 14.31 | 14.18 |
 | test novel, collision filter on | AP0.4 (%) | 5.24 | 5.24 |
+
+Comparison with the reported values: **like-for-like**. Released weights with `test_granet.py` and its default collision threshold 0.01.
 
 <!-- results:end -->
 

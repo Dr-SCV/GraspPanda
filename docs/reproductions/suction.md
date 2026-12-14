@@ -11,14 +11,14 @@ hide:
 
 Methods that predict suction grasps (contact point, direction and score) from RGB-D or depth images of cluttered scenes. The benchmark is the RealSense test split of SuctionNet-1Billion with test seen, test similar and test novel. The metrics are top-50 AP and top-1 AP (%) of the SuctionNet-1Billion evaluator.
 
-| Method | Venue | Weights | Headline metric | Reported | Measured |
-|---|---|---|---|---:|---:|
-| [Diffusion-Suction](#diffusion-suction) | <span class="gp-nowrap">IROS 2025</span> | retrained | test seen, top-50 AP (%) | 31.90 | 37.49 |
-| [Normal-STD](#normal-std) | <span class="gp-nowrap">RA-L 2021</span> | none | test seen, top-50 AP (%) | 10.10 | 10.10 |
-| [SuctionNet-1Billion baseline, DeepLabV3+, RGB-D](#suctionnet-baseline) | <span class="gp-nowrap">RA-L 2021</span> | released | test seen, top-50 AP (%) | 28.31 | 28.25 |
-| [SuctionNet-1Billion baseline, DeepLabV3+, depth](#suctionnet-baseline) | <span class="gp-nowrap">RA-L 2021</span> | released | test seen, top-50 AP (%) | 22.89 | 22.96 |
-| [SuctionNet-1Billion baseline, FCN, RGB-D](#suctionnet-baseline) | <span class="gp-nowrap">RA-L 2021</span> | released | test seen, top-50 AP (%) | 28.31 | 28.26 |
-| [UISN, UOIS-Net masks](#uisn) | <span class="gp-nowrap">RA-L 2024</span> | released | test seen, top-50 AP (%) | 37.98 | 37.03 |
+| Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
+|---|---|---|---|---:|---:|---|---|
+| [Diffusion-Suction](#diffusion-suction) | <span class="gp-nowrap">IROS 2025</span> | retrained | test seen / similar / novel, top-50 AP (%) | 31.90 / 31.59 / 10.00 | 37.49 / 39.95 / 11.07 | — | **different setting**: Retrained through a data converter written for the reproduction, with objectness in place of the visibility label and batch size 4 (`train.py`: 8); every view is cropped with the ground-truth segmentation. |
+| [Normal-STD](#normal-std) | <span class="gp-nowrap">RA-L 2021</span> | none | test seen / similar / novel, top-50 AP (%) | 10.10 / 19.23 / 3.50 | 10.10 / 19.23 / 3.50 | 0.00 / 0.00 / 0.00 | like-for-like |
+| [SuctionNet-1Billion baseline, DeepLabV3+, RGB-D](#suctionnet-baseline) | <span class="gp-nowrap">RA-L 2021</span> | released | test seen / similar / novel, top-50 AP (%) | 28.31 / 26.64 / 8.23 | 28.25 / 25.90 / 7.79 | −0.06 / −0.74 / −0.44 | like-for-like |
+| [SuctionNet-1Billion baseline, DeepLabV3+, depth](#suctionnet-baseline) | <span class="gp-nowrap">RA-L 2021</span> | released | test seen / similar / novel, top-50 AP (%) | 22.89 / 28.83 / 7.31 | 22.96 / 28.91 / 7.35 | +0.07 / +0.08 / +0.04 | like-for-like |
+| [SuctionNet-1Billion baseline, FCN, RGB-D](#suctionnet-baseline) | <span class="gp-nowrap">RA-L 2021</span> | released | test seen / similar / novel, top-50 AP (%) | 28.31 / 26.15 / 7.79 | 28.26 / 25.99 / 7.95 | −0.05 / −0.16 / +0.16 | like-for-like |
+| [UISN, UOIS-Net masks](#uisn) | <span class="gp-nowrap">RA-L 2024</span> | released | test seen / similar / novel, top-50 AP (%) | 37.98 / 37.83 / 9.47 | 37.03 / 35.32 / 8.98 | −0.95 / −2.51 / −0.49 | like-for-like |
 
 - Column definitions: [Table columns](index.md#table-columns)
 - Scripts: [`reproductions/suction`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/suction)
@@ -36,6 +36,7 @@ Methods that predict suction grasps (contact point, direction and score) from RG
     - Benchmark: SuctionNet-1Billion, RealSense, test seen / test similar / test novel
     - Evaluator: suctionnetAPI (SuctionNet-1Billion, RA-L 2021)
     - Reported values: Table I of the paper, RealSense
+    - Comparison with the reported values: **different setting**. Retrained through a data converter written for the reproduction, with objectness in place of the visibility label and batch size 4 (`train.py`: 8); every view is cropped with the ground-truth segmentation.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -95,6 +96,7 @@ Methods that predict suction grasps (contact point, direction and score) from RG
     - Benchmark: SuctionNet-1Billion, RealSense, test seen / test similar / test novel
     - Evaluator: official implementation
     - Reported values: Table IV of the paper, row "Normal STD", RealSense
+    - Comparison with the reported values: **like-for-like**. The method has no weights; `normal_std/inference.py` and suctionnetAPI as released.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -144,6 +146,7 @@ Methods that predict suction grasps (contact point, direction and score) from RG
     - Benchmark: SuctionNet-1Billion, RealSense, test seen / test similar / test novel
     - Evaluator: official implementation
     - Reported values: Table IV of the paper, row "Ours", RealSense
+    - Comparison with the reported values: **like-for-like**. Released weights with `inference.py` and suctionnetAPI as released.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -172,6 +175,7 @@ Methods that predict suction grasps (contact point, direction and score) from RG
     - Benchmark: SuctionNet-1Billion, RealSense, test seen / test similar / test novel
     - Evaluator: official implementation
     - Reported values: Table VII of the paper, row "Only Depth", RealSense, AP only
+    - Comparison with the reported values: **like-for-like**. Released weights with `inference.py` and suctionnetAPI as released.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -200,6 +204,7 @@ Methods that predict suction grasps (contact point, direction and score) from RG
     - Benchmark: SuctionNet-1Billion, RealSense, test seen / test similar / test novel
     - Evaluator: official implementation
     - Reported values: Table IV of the paper, row "Zeng et al.", RealSense
+    - Comparison with the reported values: **like-for-like**. Released weights with `inference.py` and suctionnetAPI as released.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
@@ -231,6 +236,7 @@ Methods that predict suction grasps (contact point, direction and score) from RG
 
 ??? note "Notes"
 
+    - Table IV of the paper (arXiv 2103.12311 v2) prints the same RealSense top-50 AP on test seen, 28.31, in its rows "Zeng et al." and "Ours". The two RGB-D entries record the value as printed. The other 17 reported values of the two rows differ.
     - A suction grasp counts as a success when the product of its seal score and its wrench score reaches a threshold. AP is the precision of the top-k suction grasps of a view, averaged over k = 1 to 50 (top-50) or taken at k = 1 (top-1), over the thresholds 0.2, 0.4, 0.6 and 0.8, and over the views of a split. AP0.8 and AP0.4 use one threshold.
     - suctionnetAPI applies non-maximum suppression (2 cm, 181 degrees) to the suction grasps of a view and keeps the 10 highest-scoring grasps of each object. A grasp that collides with the object models or the table counts as a failure.
     - The evaluation uses the dense object point clouds released for suctionnetAPI (`dense_point_clouds.zip` on the SuctionNet-1Billion page).
@@ -249,6 +255,7 @@ Methods that predict suction grasps (contact point, direction and score) from RG
     - Benchmark: SuctionNet-1Billion, RealSense, test seen / test similar / test novel
     - Evaluator: official implementation
     - Reported values: Table I of the paper, row "UOIS-Net+UISN (Ours)", RealSense
+    - Comparison with the reported values: **like-for-like**. Released weights `realsense.tar` with `inference.py` and suctionnetAPI; the normals are computed during inference with the parameters of the repository.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|

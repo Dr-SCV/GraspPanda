@@ -39,6 +39,8 @@ with `eval.py` of the implementation, which calls
 | test novel | Top-1 AP0.8 (%) | 2.76 | 2.08 |
 | test novel | Top-1 AP0.4 (%) | 15.47 | 17.88 |
 
+Comparison with the reported values: **like-for-like**. Released weights `realsense.tar` with `inference.py` and suctionnetAPI; the normals are computed during inference with the parameters of the repository.
+
 <!-- results:end -->
 
 Reported values: Table I of the paper, row "UOIS-Net+UISN (Ours)", RealSense. Metric and

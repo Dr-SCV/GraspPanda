@@ -32,15 +32,19 @@ models:
       source: author
       convert: "python -m tools.convert_checkpoint HGGD_realsense_checkpoint hggd_realsense.pth --source-format hggd --camera realsense"
     results:
-      # The sources do not state the collision-filter setting.
+      # The README of the official implementation and the paper do not state the
+      # collision-filter setting of either row. The row "In repo" is listed under the setting
+      # of the released test script: test_graspnet.py, which test_graspnet.sh runs, applies
+      # its collision filter to every prediction and has no option that turns it off. No
+      # script is released for the row "In paper", whose setting stays null.
       - provenance: reported
-        collision_filter: null
+        collision_filter: null    # not stated by the source
         AP: {seen: 59.36, similar: 51.20, novel: 22.17}
         source: "paper; row 'In paper' of the repository README"
       - provenance: reported
-        collision_filter: null
+        collision_filter: true
         AP: {seen: 64.45, similar: 53.59, novel: 24.59}
-        source: "repository README, row 'In repo' (also the arXiv version)"
+        source: "repository README, row 'In repo' (also the arXiv version). The README and the paper do not state the collision filter. The test script of the official implementation, test_graspnet.py, applies its collision filter to every prediction, and the row is listed under that setting."
       # GraspNet-1Billion, complete test split (90 scenes, 23,040 frames), evaluated with
       # `grasppanda test` and GraspNet1BEvaluator.
       - provenance: author-ckpt
@@ -139,14 +143,16 @@ models:
       source: author
       convert: "python -m tools.convert_checkpoint HGGD_kinect_checkpoint hggd_kinect.pth --source-format hggd --camera kinect"
     results:
+      # As for RealSense: the sources state no collision-filter setting, and the row
+      # "In repo" has the setting of the released test script.
       - provenance: reported
-        collision_filter: null
+        collision_filter: null    # not stated by the source
         AP: {seen: 60.26, similar: 48.59, novel: 18.43}
         source: "paper; row 'In paper' of the repository README"
       - provenance: reported
-        collision_filter: null
+        collision_filter: true
         AP: {seen: 61.17, similar: 47.02, novel: 19.37}
-        source: "repository README, row 'In repo'"
+        source: "repository README, row 'In repo'. The README and the paper do not state the collision filter. The test script of the official implementation, test_graspnet.py, applies its collision filter to every prediction, and the row is listed under that setting."
       # GraspNet-1Billion, complete test split (90 scenes, 23,040 frames), evaluated with
       # `grasppanda test` and GraspNet1BEvaluator.
       - provenance: author-ckpt

@@ -35,6 +35,8 @@ Requires GraspMamba weights, which are not released.
 | unseen (4198 samples) | Success rate, top-1 | — | 0.2923 |
 | held-out seen and unseen, top-1 | H, harmonic mean | — | 0.3546 |
 
+Comparison with the reported values: **different setting**. Retrained and evaluated on the public Grasp-Anything release, which holds 9137 of the 15089 seen and 4198 of the 8009 unseen instances, with learning rate 1e-4 (paper: 1e-3).
+
 <!-- results:end -->
 
 Reported values: Table I of the IROS 2025

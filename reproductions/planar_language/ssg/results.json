@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "ssg",
   "family": "planar_language",
   "method": "SSG",
@@ -26,6 +26,7 @@
       "measured_on": null,
       "reported_source": "Table 2 of the CROG paper (arXiv 2311.05779), row SSG + CLIP",
       "headline": null,
+      "comparison": null,
       "results": [
         {
           "setting": "test",

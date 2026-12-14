@@ -25,6 +25,8 @@ GraspNet-1Billion, with the collision filter of `test_graspnet.py`.
 | test novel, collision filter on | AP0.8 (%) | — | 30.05 |
 | test novel, collision filter on | AP0.4 (%) | — | 15.19 |
 
+Comparison with the reported values: **like-for-like**. Released weights with `test_graspnet.py`, the test code of the README, which always applies its collision filter; the README and the paper do not state the filter setting of the reported values.
+
 <!-- results:end -->
 
 Reported values: Table II of the paper ([arXiv 2403.18546](https://arxiv.org/abs/2403.18546)),

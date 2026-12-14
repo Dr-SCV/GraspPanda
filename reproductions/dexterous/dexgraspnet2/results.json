@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "dexgraspnet2",
   "family": "dexterous",
   "method": "DexGraspNet 2.0",
@@ -26,6 +26,7 @@
       "measured_on": "2026-12-01",
       "reported_source": "Table 1 of the paper",
       "headline": {"label": "GraspNet-1Billion objects, Dense, success rate (%)", "higher_is_better": true, "reported": 90.6, "measured": 87.7},
+      "comparison": {"class": "like_for_like", "reason": "Released weights and scenes with `predict_dexterous.py`, one process per scene, so the random draws differ from those of the released launcher; Random and Loose average over 177 and 172 of 180 scenes."},
       "results": [
         {"setting": "GraspNet-1Billion objects, Dense", "metric": "success rate", "unit": "%", "higher_is_better": true, "reported": 90.6, "measured": 87.7},
         {"setting": "GraspNet-1Billion objects, Random", "metric": "success rate", "unit": "%", "higher_is_better": true, "reported": 83.7, "measured": 77.2},
@@ -43,6 +44,7 @@
       "measured_on": null,
       "reported_source": "Table 1 of the paper",
       "headline": null,
+      "comparison": null,
       "results": [
         {"setting": "ShapeNet objects, Dense", "metric": "success rate", "unit": "%", "higher_is_better": true, "reported": 81.0, "measured": null},
         {"setting": "ShapeNet objects, Random", "metric": "success rate", "unit": "%", "higher_is_better": true, "reported": 85.4, "measured": null},

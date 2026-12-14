@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "vn-edgegrasp",
   "family": "clutter_removal",
   "method": "VN-EdgeGraspNet",
@@ -30,6 +30,10 @@
         "higher_is_better": true,
         "reported": 92.3,
         "measured": 90.7
+      },
+      "comparison": {
+        "class": "different_setting",
+        "reason": "The released test script classifies at most 1500 edges and renders one random view per attempt (paper: 4000 edges, fixed viewpoint)."
       },
       "results": [
         {
@@ -81,6 +85,10 @@
         "higher_is_better": true,
         "reported": 91.4,
         "measured": 91.2
+      },
+      "comparison": {
+        "class": "different_setting",
+        "reason": "The released test script classifies at most 1500 edges and renders one random view per attempt (paper: 2000 edges, fixed viewpoint)."
       },
       "results": [
         {

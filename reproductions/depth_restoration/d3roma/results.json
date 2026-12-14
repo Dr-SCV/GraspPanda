@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "d3roma",
   "family": "depth_restoration",
   "method": "D3RoMa",
@@ -30,6 +30,10 @@
         "higher_is_better": false,
         "reported": 0.0378,
         "measured": 0.08305128831986566
+      },
+      "comparison": {
+        "class": "different_setting",
+        "reason": "Released weights trained on mixed datasets, evaluated with the configuration shipped with them: 10 sampling steps without alignment (per-benchmark configuration: 128 steps with alignment), on 195 frames of the released test set (paper: 300 images)."
       },
       "results": [
         {
@@ -98,6 +102,10 @@
         "reported": 0.0378,
         "measured": 0.09092458616942167
       },
+      "comparison": {
+        "class": "different_setting",
+        "reason": "Released weights trained on mixed datasets, evaluated with the configuration shipped with them: 10 sampling steps without alignment (per-benchmark configuration: 128 steps with alignment), on 195 frames of the released test set (paper: 300 images)."
+      },
       "results": [
         {
           "setting": "HISS",
@@ -164,6 +172,10 @@
         "higher_is_better": false,
         "reported": 0.0109,
         "measured": 0.016974225556684864
+      },
+      "comparison": {
+        "class": "different_setting",
+        "reason": "The reported model is trained on DREDS and its weights are not released; measured with the mixed-dataset weights, 10 sampling steps and no alignment."
       },
       "results": [
         {

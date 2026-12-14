@@ -18,6 +18,8 @@ seen and unseen objects of the Grasp-Anything++ test split.
 | unseen (595 samples) | Success rate, top-1 | 0.42 | 0.3277 |
 | seen and unseen | H, harmonic mean | 0.45 | 0.3439 |
 
+Comparison with the reported values: **different setting**. Evaluated on the public Grasp-Anything++ release; the README of the repository states that the paper used a larger dataset.
+
 <!-- results:end -->
 
 Reported values: Table 2 of the paper, row LGD with CLIP.

@@ -29,6 +29,8 @@ with the top 5 grasps per object.
 | test novel, 29 scenes (scene 187 excluded) | AP0.4 (%) | 19.70 | 21.83 |
 | test novel, 30 scenes | AP (%) | — | 34.58 |
 
+Comparison with the reported values: **like-for-like**. Released weights with `command_test.sh` and the protocol of `evaluate.py`.
+
 **PCR + C-SJO, ground-truth masks, RealSense**
 
 | Setting | Metric | Reported | Measured |
@@ -43,6 +45,8 @@ with the top 5 grasps per object.
 | test novel, 29 scenes (scene 187 excluded) | AP0.8 (%) | — | 41.58 |
 | test novel, 29 scenes (scene 187 excluded) | AP0.4 (%) | — | 21.72 |
 | test novel, 30 scenes | AP (%) | — | 34.42 |
+
+Comparison with the reported values: **different setting**. The released `optimization.py` weights the score term with 0.1 and adds a distance term (paper: weight 0.01, no distance term).
 
 **PCR + C-SJO, SAM3D masks, RealSense**
 

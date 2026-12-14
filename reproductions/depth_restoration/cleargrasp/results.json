@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "cleargrasp",
   "family": "depth_restoration",
   "method": "ClearGrasp",
@@ -30,6 +30,10 @@
         "higher_is_better": false,
         "reported": 0.039,
         "measured": 0.039
+      },
+      "comparison": {
+        "class": "like_for_like",
+        "reason": "Released weights and `config.yaml.sample` with `eval_depth_completion.py` on the splits of the reported table."
       },
       "results": [
         {
