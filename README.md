@@ -9,8 +9,10 @@ their reported results.
 
 [![tests](https://github.com/Dr-SCV/GraspPanda/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/Dr-SCV/GraspPanda/actions/workflows/test.yml)
 [![docs](https://github.com/Dr-SCV/GraspPanda/actions/workflows/docs.yml/badge.svg?branch=main)](https://dr-scv.github.io/GraspPanda/)
+[![PyPI](https://img.shields.io/pypi/v/grasppanda)](https://pypi.org/project/grasppanda/)
 [![Python 3.10 | 3.11 | 3.12](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-3776ab)](pyproject.toml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25169503.svg)](https://doi.org/10.5281/zenodo.25169503)
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Dr-SCV/GraspPanda/blob/main/notebooks/quickstart.ipynb)
 
 [Quick start](#quick-start) · [Leaderboard](https://dr-scv.github.io/GraspPanda/benchmarks/graspnet1b/) · [Library methods](https://dr-scv.github.io/GraspPanda/methods/) · [Model zoo](https://dr-scv.github.io/GraspPanda/model_zoo/) · [Reproductions](reproductions/) · [Documentation](https://dr-scv.github.io/GraspPanda/) · [简体中文](README_zh-CN.md)
@@ -94,6 +96,9 @@ pip install -e ".[spconv-cu126]"
 
 GraspPanda requires Linux, Python 3.10 or later and PyTorch 2.1 or later. On a machine without
 a GPU, replace `cu126` with `cpu` in both commands.
+`pip install "grasppanda[spconv-cu126]"` installs the release from
+[PyPI](https://pypi.org/project/grasppanda/) without a clone; the converter of released weights
+and the reproductions are in the repository only.
 [Docker](https://dr-scv.github.io/GraspPanda/get_started/docker/) describes images with
 the installation for the CPU and for CUDA.
 

@@ -12,6 +12,7 @@ authors:
     given-names: "Yiming"
     affiliation: "Swansea University"
 license: Apache-2.0
+doi: "10.5281/zenodo.25169503"
 repository-code: "https://github.com/Dr-SCV/GraspPanda"
 url: "https://dr-scv.github.io/GraspPanda"
 keywords:

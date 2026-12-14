@@ -195,19 +195,23 @@ def test_the_numbers_of_the_quick_start_are_those_of_the_measured_runs():
 
 @pytest.mark.parametrize("name", READMES)
 def test_the_badges_state_what_the_project_files_state(name):
-    """Tests, documentation, Python versions, license and the notebook, in this order, before
-    the links of the header. No badge of a package index: the README has none until the
-    maintainer adds it."""
+    """Tests, documentation, PyPI, Python versions, license, DOI and the notebook, in this
+    order, before the links of the header. The DOI is that of ``CITATION.cff``."""
     header = readme_tests.preamble(name)
     badges = re.findall(r"^\[!\[([^\]]+)\]\(([^)]+)\)\]\(([^)]+)\)$", header, re.M)
+    pictures = [picture for _, picture, _ in badges]
+    (doi,) = re.findall(r'^doi: "(10\.5281/zenodo\.\d+)"$', text("CITATION.cff"), re.M)
     assert [target for _, _, target in badges] == [
         f"{REPOSITORY}/actions/workflows/test.yml",
         f"{SITE}/",
+        f"https://pypi.org/project/{PROJECT['name']}/",
         "pyproject.toml",
         "LICENSE",
+        f"https://doi.org/{doi}",
         COLAB,
     ]
-    pictures = [picture for _, picture, _ in badges]
+    assert pictures[2] == f"https://img.shields.io/pypi/v/{PROJECT['name']}"
+    assert pictures[5] == f"https://zenodo.org/badge/DOI/{doi}.svg"
     for workflow_file, picture in zip(("test.yml", "docs.yml"), pictures):
         assert picture == f"{REPOSITORY}/actions/workflows/{workflow_file}/badge.svg?branch=main"
         assert (REPO / ".github" / "workflows" / workflow_file).is_file()
@@ -216,9 +220,9 @@ def test_the_badges_state_what_the_project_files_state(name):
         for item in PROJECT["classifiers"]
         if re.fullmatch(r"Programming Language :: Python :: \d+\.\d+", item)
     ]
-    assert badges[2][0] == "Python " + " | ".join(versions)
-    assert f"python-{'%20%7C%20'.join(versions)}-" in pictures[2]
-    assert f"license-{PROJECT['license'].replace('-', '--')}-" in pictures[3]
+    assert badges[3][0] == "Python " + " | ".join(versions)
+    assert f"python-{'%20%7C%20'.join(versions)}-" in pictures[3]
+    assert f"license-{PROJECT['license'].replace('-', '--')}-" in pictures[4]
     assert (REPO / NOTEBOOK).is_file()
     assert f"]({COLAB})" in text(QUICK_START)
 

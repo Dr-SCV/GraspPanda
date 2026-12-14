@@ -8,6 +8,19 @@ The format follows
 
 ### Added
 
+#### Documentation and project files
+
+- Quick start in the README: the commands that download the released EconomicGrasp weights, convert them and predict grasps on the example scene, with the picture that they write.
+- Colab notebook `notebooks/quickstart.ipynb`: installation, released weights with SHA-256 verification, grasps on the example scene, on a depth image and on a point cloud. It runs on a CPU runtime without an account.
+- Docker images `ghcr.io/dr-scv/grasppanda` for the CPU (`cpu`, `latest`) and for CUDA 12.6 (`cu126`), built from `docker/Dockerfile` with the build argument `VARIANT`. `docker/quickstart.sh` runs the quick start in a container and writes the picture to a mounted folder.
+- Workflow `docker.yml` builds and pushes the images of each release.
+- Documentation page [Docker](https://dr-scv.github.io/GraspPanda/get_started/docker/).
+- Badges for tests, documentation, PyPI, Python versions, license and DOI in the README. `CITATION.cff` carries the DOI of the Zenodo record, and the installation instructions name the package on PyPI.
+
+## [0.1.0] - 2026-12-13
+
+### Added
+
 #### Library
 
 - Detectors for GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp and HGGD, with configs in `configs/<method>/`.
