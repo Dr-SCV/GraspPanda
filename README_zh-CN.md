@@ -7,8 +7,10 @@
 
 [![tests](https://github.com/Dr-SCV/GraspPanda/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/Dr-SCV/GraspPanda/actions/workflows/test.yml)
 [![docs](https://github.com/Dr-SCV/GraspPanda/actions/workflows/docs.yml/badge.svg?branch=main)](https://dr-scv.github.io/GraspPanda/)
+[![PyPI](https://img.shields.io/pypi/v/grasppanda)](https://pypi.org/project/grasppanda/)
 [![Python 3.10 | 3.11 | 3.12](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-3776ab)](pyproject.toml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25169503.svg)](https://doi.org/10.5281/zenodo.25169503)
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Dr-SCV/GraspPanda/blob/main/notebooks/quickstart.ipynb)
 
 [快速上手](#快速上手) · [排行榜](https://dr-scv.github.io/GraspPanda/benchmarks/graspnet1b/) · [库中的方法](https://dr-scv.github.io/GraspPanda/methods/) · [模型库](https://dr-scv.github.io/GraspPanda/model_zoo/) · [复现](reproductions/) · [文档](https://dr-scv.github.io/GraspPanda/) · [English](README.md)
@@ -84,7 +86,7 @@ cd GraspPanda
 pip install -e ".[spconv-cu126]"
 ```
 
-GraspPanda 需要 Linux、Python 3.10 及以上版本和 PyTorch 2.1 及以上版本。在没有 GPU 的机器上，将两条命令中的 `cu126` 替换为 `cpu`。[Docker](https://dr-scv.github.io/GraspPanda/get_started/docker/)（英文）介绍已装好 CPU 版和 CUDA 版环境的镜像。
+GraspPanda 需要 Linux、Python 3.10 及以上版本和 PyTorch 2.1 及以上版本。在没有 GPU 的机器上，将两条命令中的 `cu126` 替换为 `cpu`。`pip install "grasppanda[spconv-cu126]"` 从 [PyPI](https://pypi.org/project/grasppanda/) 安装已发布的版本，无需克隆仓库；已发布权重的转换器和复现脚本只在仓库中。[Docker](https://dr-scv.github.io/GraspPanda/get_started/docker/)（英文）介绍已装好 CPU 版和 CUDA 版环境的镜像。
 
 ## 快速上手
 

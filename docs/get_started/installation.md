@@ -1,7 +1,8 @@
 # Installation
 
-GraspPanda is installed from a clone of the repository. [Docker](docker.md) describes images
-that hold this installation.
+GraspPanda is installed from a clone of the repository or from
+[PyPI](#installation-from-pypi). [Docker](docker.md) describes images that hold the installation
+from a clone.
 
 ## Requirements
 
@@ -31,6 +32,19 @@ pip install -e .
 The index URL selects the CUDA version of the PyTorch build.
 [pytorch.org](https://pytorch.org/get-started/locally/) lists the index of each CUDA version and
 of the CPU build.
+
+## Installation from PyPI
+
+```bash
+pip install torch --index-url https://download.pytorch.org/whl/cu126
+pip install "grasppanda[spconv-cu126]"
+```
+
+The package [grasppanda](https://pypi.org/project/grasppanda/) holds the library, the
+`grasppanda` command and the configs of the methods. `tools/convert_checkpoint.py`, which
+converts released weights, and the reproductions are in the repository only, so the
+[quick start](index.md) requires the clone. The DOI of the releases is
+[10.5281/zenodo.25169503](https://doi.org/10.5281/zenodo.25169503).
 
 ## Sparse convolution
 

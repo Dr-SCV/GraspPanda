@@ -260,8 +260,13 @@ def command_problem(words: list[str], state: dict, monkeypatch) -> str | None:
         state["build"] = index.rsplit("/", 1)[1]
         prefix = "https://download.pytorch.org/whl/"
         return None if index.startswith(prefix) else f"{line}: not a PyTorch index"
-    if words[:3] == ["pip", "install", "-e"]:
-        named = set(re.fullmatch(r"\.\[([\w,-]+)\]", words[3]).group(1).split(","))
+    # The clone (``-e ".[extra]"``) or the package on PyPI (``"<name>[extra]"``).
+    package = (
+        re.fullmatch(rf"{PROJECT['name']}(\[[\w,-]+\])", words[2]) if len(words) == 3 else None
+    )
+    if words[:3] == ["pip", "install", "-e"] or (words[:2] == ["pip", "install"] and package):
+        target = "." + package.group(1) if package else words[3]
+        named = set(re.fullmatch(r"\.\[([\w,-]+)\]", target).group(1).split(","))
         if not named <= set(extras):
             return f"{line}: no extra {sorted(named - set(extras))}"
         build = "spconv-" + state.get("build", "")
