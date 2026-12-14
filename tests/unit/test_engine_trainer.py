@@ -376,6 +376,7 @@ def test_log_reports_losses_metrics_rate_timings_and_eta(tmp_path):
     assert sum("iter 4/4" in line for line in lines) == 2  # the last batch of every epoch
     assert "mem " not in progress[0]  # GPU memory is reported on CUDA only
 
+
 @pytest.mark.parametrize("failure_type", [RuntimeError, KeyboardInterrupt])
 @pytest.mark.parametrize("cleanup_fails", [False, True])
 def test_after_run_on_training_failure(tmp_path, failure_type, cleanup_fails):
