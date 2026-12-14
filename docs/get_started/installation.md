@@ -1,6 +1,7 @@
 # Installation
 
-GraspPanda is installed from a clone of the repository.
+GraspPanda is installed from a clone of the repository. [Docker](docker.md) describes images
+that hold this installation.
 
 ## Requirements
 

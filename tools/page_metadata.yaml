@@ -22,6 +22,11 @@ get_started/installation.md:
   description: >-
     Install GraspPanda from source on Linux with Python 3.10 or later and PyTorch 2.1 or
     later, select the spconv build of your CUDA version and add extras.
+get_started/docker.md:
+  title: "Docker images of GraspPanda for CPU and CUDA"
+  description: >-
+    Run GraspPanda in a Docker container with PyTorch and spconv for the CPU or CUDA 12.6,
+    predict grasps with one command and build the images from the repository.
 get_started/run_a_method.md:
   title: "Run a 6-DoF grasp detector with released weights"
   description: >-

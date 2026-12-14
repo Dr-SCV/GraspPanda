@@ -31,11 +31,12 @@ HOME = "docs/index.md"
 FAQ = "docs/faq.md"
 QUICK_START = "docs/get_started/index.md"
 INSTALLATION = "docs/get_started/installation.md"
+DOCKER = "docs/get_started/docker.md"
 INFERENCE = "docs/get_started/run_a_method.md"
 TRAINING = "docs/get_started/train_test.md"
 COMPONENT = "docs/get_started/swap.md"
 TOUR = "docs/get_started/quickstart.md"
-STARTED = (QUICK_START, INSTALLATION, INFERENCE, TRAINING, COMPONENT, TOUR)
+STARTED = (QUICK_START, INSTALLATION, DOCKER, INFERENCE, TRAINING, COMPONENT, TOUR)
 FRONT = (HOME, *STARTED, FAQ)
 #: Files with ``grasppanda compose`` commands that a reader runs first.
 COMPOSE_EXAMPLES = (QUICK_START, COMPONENT)
@@ -398,6 +399,10 @@ def command_problem(words: list[str], state: dict, monkeypatch) -> str | None:
         return None
     if words == ["pip", "install", "-e", "."]:
         return None
+    if words[0] == "docker":  # the command that runs in the container is examined here
+        from .test_quick_start import docker_problem
+
+        return docker_problem(words, state, monkeypatch, command_problem)
     return readme_tests.command_problem(words, state, monkeypatch)
 
 
@@ -417,7 +422,7 @@ def test_every_option_and_subcommand_named_in_the_text_exists(name):
     that starts with ``grasppanda`` names a subcommand."""
     known = readme_tests.subcommands()
     options = {option for parser in known.values() for option in parser._option_string_actions}
-    others = ("torchrun", "pip", "python", "bash", "curl", "conda", "git")
+    others = ("torchrun", "pip", "python", "bash", "curl", "conda", "git", "docker")
     for span in re.findall(r"`([^`\n]+)`", prose(text(name))):
         words = span.split()
         if words[0] in others:

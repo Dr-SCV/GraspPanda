@@ -99,6 +99,7 @@ nav:
   - Getting started:
       - get_started/index.md
       - Installation: get_started/installation.md
+      - Docker: get_started/docker.md
       - Inference with released weights: get_started/run_a_method.md
       - Training and evaluation: get_started/train_test.md
       - Replacing a component: get_started/swap.md
