@@ -8,6 +8,7 @@ import shlex
 import signal
 import subprocess
 import textwrap
+import time
 from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any, Literal
@@ -26,9 +27,9 @@ REPO = Path(__file__).resolve().parents[2]
 LOADER_TIMEOUT = 120.0
 
 #: Seconds a test waits for a program it starts before it fails. The limit ends a program
-#: that hangs; it is not a bound on speed. The slowest program of the suite, a two-process
-#: ``torchrun``, ends within 10 s on an idle machine and within 30 s on four CPUs shared
-#: with eight busy processes, so that 15 minutes are not reached by a slow machine.
+#: that hangs; it is not a bound on speed. When it was chosen, the slowest program of the
+#: suite, a two-process ``torchrun``, took 9 s alone and 25 s on four CPUs shared with
+#: eight busy processes: a slow machine stays far below 15 minutes.
 PROGRAM_TIMEOUT = 900.0
 
 
@@ -47,6 +48,20 @@ def _processes_below(root: int) -> list[int]:
     return found
 
 
+def _stop(pid: int, how: signal.Signals, wait: float) -> None:
+    """Send a signal to a process and wait until the process has ended, at most ``wait`` s."""
+    with contextlib.suppress(ProcessLookupError):
+        os.kill(pid, how)
+    end = time.monotonic() + wait
+    while time.monotonic() < end:
+        try:  # "Z": ended, an entry of the process table that its parent has not collected
+            if Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0] == "Z":
+                return
+        except OSError:
+            return
+        time.sleep(0.05)
+
+
 def run_program(
     command: Sequence[str], *, timeout: float = PROGRAM_TIMEOUT, **options: Any
 ) -> subprocess.CompletedProcess:
@@ -57,6 +72,7 @@ def run_program(
     every process below it, and fails the test with their output. It stops them with
     ``SIGABRT``: a Python process started with ``PYTHONFAULTHANDLER=1`` in its
     environment then prints the stack of each of its threads, which says where it hung.
+    It stops one process after the other: processes that print at once mix their lines.
     """
     process = subprocess.Popen(
         command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, **options
@@ -65,14 +81,13 @@ def run_program(
         stdout, stderr = process.communicate(timeout=timeout)
         return subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
     family = [process.pid, *_processes_below(process.pid)]
-    for stop in (signal.SIGABRT, signal.SIGKILL):
-        for pid in family:
-            with contextlib.suppress(ProcessLookupError):
-                os.kill(pid, stop)
-        with contextlib.suppress(subprocess.TimeoutExpired):
-            stdout, stderr = process.communicate(timeout=60)
-            break
-    else:  # a process outside the list holds the output open: report without it
+    for pid in family:
+        _stop(pid, signal.SIGABRT, wait=10.0)
+    for pid in family:  # what did not end on SIGABRT
+        _stop(pid, signal.SIGKILL, wait=0.0)
+    try:
+        stdout, stderr = process.communicate(timeout=60)
+    except subprocess.TimeoutExpired:  # a process outside the list holds the output open
         stdout = stderr = "(no output: a process of the program is still running)"
     pytest.fail(
         f"`{shlex.join(map(str, command))}` did not end within {timeout:.0f} s.\n"
