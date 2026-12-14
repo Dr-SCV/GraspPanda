@@ -18,7 +18,7 @@ import pytest
 
 from grasppanda.combine.grid import SHIPPED_EQUIVALENTS
 
-from .conftest import REPO
+from .conftest import PROGRAM_TIMEOUT, REPO
 
 EXPLORER = REPO / "docs" / "explorer"
 DATA = EXPLORER / "explorer.json"
@@ -442,7 +442,7 @@ def test_the_contract_answers_are_those_of_compose(data):
         cwd=REPO,
         capture_output=True,
         text=True,
-        timeout=300,
+        timeout=PROGRAM_TIMEOUT,
         check=False,
     )
     assert done.returncode == 0, done.stdout[-3000:] + done.stderr[-2000:]
@@ -479,7 +479,7 @@ def test_the_page_logic_with_node(data):
         [node, str(REPO / "tests" / "js" / "explorer_logic.test.js"), str(REPO)],
         capture_output=True,
         text=True,
-        timeout=120,
+        timeout=PROGRAM_TIMEOUT,
         check=False,
     )
     assert done.returncode == 0, done.stdout[-2000:] + done.stderr[-4000:]

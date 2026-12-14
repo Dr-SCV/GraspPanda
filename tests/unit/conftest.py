@@ -61,26 +61,25 @@ def run_program(
     process = subprocess.Popen(
         command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, **options
     )
-    try:
+    with contextlib.suppress(subprocess.TimeoutExpired):
         stdout, stderr = process.communicate(timeout=timeout)
-    except subprocess.TimeoutExpired:
-        family = [process.pid, *_processes_below(process.pid)]
-        for stop in (signal.SIGABRT, signal.SIGKILL):
-            for pid in family:
-                with contextlib.suppress(ProcessLookupError):
-                    os.kill(pid, stop)
-            with contextlib.suppress(subprocess.TimeoutExpired):
-                stdout, stderr = process.communicate(timeout=60)
-                break
-        else:  # a process outside the list holds the output open: report without it
-            stdout = stderr = "(no output: a process of the program is still running)"
-        pytest.fail(
-            f"`{shlex.join(map(str, command))}` did not end within {timeout:.0f} s.\n"
-            f"--- end of its standard output\n{stdout[-4000:]}\n"
-            f"--- end of its standard error\n{stderr[-12000:]}",
-            pytrace=False,
-        )
-    return subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
+        return subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
+    family = [process.pid, *_processes_below(process.pid)]
+    for stop in (signal.SIGABRT, signal.SIGKILL):
+        for pid in family:
+            with contextlib.suppress(ProcessLookupError):
+                os.kill(pid, stop)
+        with contextlib.suppress(subprocess.TimeoutExpired):
+            stdout, stderr = process.communicate(timeout=60)
+            break
+    else:  # a process outside the list holds the output open: report without it
+        stdout = stderr = "(no output: a process of the program is still running)"
+    pytest.fail(
+        f"`{shlex.join(map(str, command))}` did not end within {timeout:.0f} s.\n"
+        f"--- end of its standard output\n{stdout[-4000:]}\n"
+        f"--- end of its standard error\n{stderr[-12000:]}",
+        pytrace=False,
+    )
 
 
 def worker_loader(dataset: Dataset, context: str, **options: Any) -> DataLoader:

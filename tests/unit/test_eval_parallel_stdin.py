@@ -5,6 +5,8 @@ from __future__ import annotations
 import subprocess
 import sys
 
+from .conftest import PROGRAM_TIMEOUT
+
 PROGRAM = """
 from grasppanda.evaluation.graspnet1b.parallel import run_in_processes
 
@@ -20,7 +22,7 @@ def test_workers_start_for_a_program_read_from_stdin():
         input=PROGRAM,
         capture_output=True,
         text=True,
-        timeout=120,
+        timeout=PROGRAM_TIMEOUT,
         check=False,
     )
     assert done.returncode == 0, done.stderr[-800:]

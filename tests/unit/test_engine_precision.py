@@ -175,14 +175,14 @@ def test_a_run_sets_and_restores_its_precision_in_a_host_that_used_the_newer_int
     import subprocess
     import sys
 
-    from .conftest import REPO
+    from .conftest import PROGRAM_TIMEOUT, REPO
 
     done = subprocess.run(
         [sys.executable, "-c", IN_A_HOST.format(host=HOSTS[host])],
         cwd=REPO,
         capture_output=True,
         text=True,
-        timeout=300,
+        timeout=PROGRAM_TIMEOUT,
     )
     assert done.returncode == 0 and done.stdout.strip() == "held", done.stderr[-2000:]
 

@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pytest
 
-from .conftest import REPO
+from .conftest import PROGRAM_TIMEOUT, REPO
 
 REPRO = REPO / "reproductions"
 
@@ -295,7 +295,11 @@ def run(script: Path, stage: str, work: Path, data: Path, **variables: str):
     """Run a stage of a script with the given work and data folders."""
     env = {**os.environ, "GRASPPANDA_REPRO": str(work), "GRASPPANDA_DATA": str(data), **variables}
     return subprocess.run(
-        [BASH, str(script), stage], capture_output=True, text=True, env=env, timeout=120
+        [BASH, str(script), stage],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=PROGRAM_TIMEOUT,
     )
 
 
@@ -381,7 +385,7 @@ def test_the_stages_and_paths_of_common_sh(tmp_path):
             text=True,
             env=env,
             cwd=tmp_path,
-            timeout=120,
+            timeout=PROGRAM_TIMEOUT,
         )
 
     done = stage("help")
