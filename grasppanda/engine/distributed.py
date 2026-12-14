@@ -8,6 +8,8 @@ degrades to a single process, so the engine has one code path.
 
 from __future__ import annotations
 
+import atexit
+import contextlib
 import os
 from datetime import timedelta
 from typing import Any, TypeVar
@@ -84,9 +86,30 @@ def init(device: torch.device) -> None:
     dist.init_process_group(backend=backend, timeout=COLLECTIVE_TIMEOUT)
 
 
+#: Gloo backends of the groups that were shut down, kept until the process exits.
+_retired: list[Any] = []
+
+
 def shutdown() -> None:
-    if dist.is_available() and dist.is_initialized():
-        dist.destroy_process_group()
+    """Leave the process group.
+
+    PyTorch 2.1 destroys the gloo backend of a group while it holds the interpreter lock
+    and waits there for the threads of the backend. A thread that still releases the
+    tensors of the last collective needs the same lock, and the process never ends: seen
+    at the end of about one two-process CPU run in ten on a busy machine. The backend is
+    therefore kept until the process exits, whatever else refers to the group (the
+    gradient averaging of :func:`parallel` does). Releasing this last reference destroys
+    the backend without the lock. PyTorch 2.15 ends without this.
+    """
+    if not (dist.is_available() and dist.is_initialized()):
+        return
+    if dist.get_backend() == "gloo":
+        with contextlib.suppress(Exception):  # a private method: without it, as before
+            backend = dist.group.WORLD._get_backend(torch.device("cpu"))
+            if not _retired:
+                atexit.register(_retired.clear)
+            _retired.append(backend)
+    dist.destroy_process_group()
 
 
 def sync_batchnorm(model: nn.Module, device: torch.device) -> nn.Module:

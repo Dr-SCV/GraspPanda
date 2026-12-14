@@ -227,6 +227,36 @@ def test_a_program_that_hangs_is_stopped_with_what_it_started_and_says_where():
     assert run_program([sys.executable, "-c", "print(1)"], timeout=600.0).stdout == "1\n"
 
 
+LEAVES = """
+import torch
+import torch.distributed
+from grasppanda.engine import distributed as dist
+
+torch.distributed.init_process_group(
+    "gloo", store=torch.distributed.HashStore(), rank=0, world_size=1
+)
+group = torch.distributed.group.WORLD
+values = torch.zeros(1 << 18)
+for _ in range(100):  # not waited for: the group holds the only references to these tensors
+    group.allgather([[torch.empty_like(values)]], [values])
+del group
+dist.shutdown()
+print("left", flush=True)
+"""
+
+
+@pytest.mark.slow
+def test_a_process_leaves_its_group_while_tensors_of_a_collective_are_released():
+    """PyTorch 2.1 waited for the threads of the gloo backend under the interpreter lock
+    that those threads need to release such tensors: about one two-process run in ten never
+    ended on a busy machine. Here the group has 100 collectives left when it is shut down."""
+    environment = {**os.environ, "PYTHONPATH": str(REPO), "PYTHONFAULTHANDLER": "1"}
+    for name in ("RANK", "LOCAL_RANK", "WORLD_SIZE"):
+        environment.pop(name, None)
+    done = run_program([sys.executable, "-c", LEAVES], cwd=REPO, env=environment)
+    assert done.returncode == 0 and done.stdout == "left\n", done.stderr
+
+
 CONFIG = """
     custom_imports: [tests.unit.test_engine_tiny]
     model: {type: TinyDetector, bn: true, dropout: 0.2}
