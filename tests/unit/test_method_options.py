@@ -28,7 +28,7 @@ from grasppanda.combine.levels import BELOW_REFERENCE, CAVEAT, LEVELS
 from grasppanda.config import Config
 from grasppanda.utils.imports import EXTRA_BUILDS
 
-from .conftest import REPO
+from .conftest import PROGRAM_TIMEOUT, REPO
 from .test_combine_levels import BALL, FINEGRASP_COLLISION, GSNET, POINTNEXT, TWO_VECTOR
 
 MEASURED = REPO / "docs" / "advanced_guides" / "measured_combinations.json"
@@ -260,7 +260,7 @@ def test_the_explorer_lanes_list_exactly_the_options_compose_lists():
         [node, "-e", script, str(REPO / "docs/explorer/explorer_logic.js"), str(EXPLORER)],
         capture_output=True,
         text=True,
-        timeout=120,
+        timeout=PROGRAM_TIMEOUT,
         check=True,
     )
     offered = json.loads(done.stdout)
