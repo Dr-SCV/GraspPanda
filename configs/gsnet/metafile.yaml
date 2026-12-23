@@ -51,6 +51,36 @@ models:
         record: records/gsnet_sunet14_g1b-realsense_10e_reproduced_test_cd.json
         inputs: "workspace crop from the ground-truth segmentation, as in the reference (gt_assisted: workspace)"
         AP: {seen: 71.23, similar: 62.29, novel: 26.42}
+  - name: gsnet_sunet14_g1b-kinect_10e
+    config: gsnet/gsnet_sunet14_g1b-kinect_10e.yaml
+    protocol: graspnet1b-sv-v1
+    camera: kinect
+    weights:
+      # Retrained weights: checkpoint of epoch 10 of
+      # `grasppanda train gsnet/gsnet_sunet14_g1b-kinect_10e`,
+      # seed 0 (184,478,878 bytes). Training time: 6.3 h on one RTX 3090.
+      url: null
+      sha256: 65d0ca27b10acb50297df2429ac77e4188646f32fd53f42fd7f685c9e8e16452
+      license: null
+      source: grasppanda
+      note: "The retrained weights are not released."
+    results:
+      - {provenance: reported, collision_filter: false, source: "paper", AP: {seen: 61.19, similar: 47.39, novel: 19.01}}
+      - {provenance: reported, collision_filter: true, source: "paper", AP: {seen: 63.50, similar: 49.18, novel: 19.78}}
+      # GraspNet-1Billion, complete test split (90 scenes, 23,040 frames), evaluated with
+      # `grasppanda test` and GraspNet1BEvaluator.
+      - provenance: reproduced
+        collision_filter: false
+        evaluator: GraspNet1BEvaluator
+        record: records/gsnet_sunet14_g1b-kinect_10e_reproduced_test_raw.json
+        inputs: "workspace crop from the ground-truth segmentation, as in the reference (gt_assisted: workspace)"
+        AP: {seen: 60.76, similar: 49.87, novel: 18.48}
+      - provenance: reproduced
+        collision_filter: true
+        evaluator: GraspNet1BEvaluator
+        record: records/gsnet_sunet14_g1b-kinect_10e_reproduced_test_cd.json
+        inputs: "workspace crop from the ground-truth segmentation, as in the reference (gt_assisted: workspace)"
+        AP: {seen: 62.94, similar: 52.25, novel: 19.07}
   # The RealSense weights above, evaluated on GraspClutter6D.
   - name: gsnet_sunet14_g1b-realsense-to-gc6d-d435_10e
     config: gsnet/gsnet_sunet14_g1b-realsense-to-gc6d-d435_10e.yaml

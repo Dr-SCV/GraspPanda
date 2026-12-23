@@ -6,6 +6,14 @@ hide: [toc]
 
 # GSNet
 
+<figure class="gp-lead" markdown>
+
+![Path-traced scene of objects on a table with grasps of GSNet drawn as grippers.](../assets/home/scene-gsnet-light.webp#only-light){ width=1500 height=900 }![Path-traced scene of objects on a table with grasps of GSNet drawn as grippers.](../assets/home/scene-gsnet-dark.webp#only-dark){ width=1500 height=900 }
+
+<figcaption>The 50 ranked grasps with the retrained weights on one RealSense frame of scene 139 of GraspNet-1Billion, collision filter off. 39 are free of collisions and have force closure at a friction coefficient of 0.8 (blue).</figcaption>
+
+</figure>
+
 GSNet (ICCV 2021) predicts 6-DoF parallel-jaw grasps from the point cloud of a depth image. It predicts a graspness score for every point, samples 1024 seed points with high graspness, selects one of 300 approach views per seed and regresses grasp score and width over a grid of in-plane angles and depths.
 
 [Paper](https://openaccess.thecvf.com/content/ICCV2021/html/Wang_Graspness_Discovery_in_Clutters_for_Fast_and_Accurate_Grasp_Detection_ICCV_2021_paper.html) · [Unofficial implementation](https://github.com/graspnet/graspness_unofficial/tree/b5abf5a) at `b5abf5a` · [Config folder](https://github.com/Dr-SCV/GraspPanda/tree/main/configs/gsnet)
@@ -112,6 +120,7 @@ Results of the other configs: [Model zoo](../model_zoo.md).
 | Config | Training data | Test data |
 |---|---|---|
 | [`gsnet_sunet14_g1b-realsense_10e`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/gsnet/gsnet_sunet14_g1b-realsense_10e.yaml) | GraspNet-1Billion, RealSense | GraspNet-1Billion, RealSense |
+| [`gsnet_sunet14_g1b-kinect_10e`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/gsnet/gsnet_sunet14_g1b-kinect_10e.yaml) | GraspNet-1Billion, Kinect | GraspNet-1Billion, Kinect |
 | [`gsnet_sunet14_g1b-realsense-to-gc6d-d435_10e`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/gsnet/gsnet_sunet14_g1b-realsense-to-gc6d-d435_10e.yaml) | GraspNet-1Billion, RealSense | GraspClutter6D, RealSense D435 |
 | [`gsnet_sunet14_gc6d-d435_10e`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/gsnet/gsnet_sunet14_gc6d-d435_10e.yaml) | GraspClutter6D, RealSense D435 | GraspClutter6D, RealSense D435 |
 

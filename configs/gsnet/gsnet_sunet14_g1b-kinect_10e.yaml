@@ -1,0 +1,32 @@
+# GSNet (ICCV 2021) with the 14-layer sparse U-Net and the training recipe of
+# graspnet/graspness_unofficial (10 epochs), GraspNet-1Billion, Azure Kinect.
+# graspness_unofficial is a third-party implementation. No official training code is
+# released.
+#
+#   grasppanda prepare graspnet1b --labels
+#   grasppanda prepare graspnet1b --graspness --camera kinect
+#   grasppanda train gsnet/gsnet_sunet14_g1b-kinect_10e
+#   grasppanda test  gsnet/gsnet_sunet14_g1b-kinect_10e --weights <checkpoint>
+#
+# `grasppanda test` evaluates both post-processing variants below.
+_base_:
+  - ../_base_/models/gsnet.yaml
+  - ../_base_/datasets/graspnet1b_kinect.yaml
+  - ../_base_/schedules/gsnet_10e.yaml
+  - ../_base_/default_runtime.yaml
+
+data:
+  val:
+    dataset:
+      keep_full_points: true      # the collision filter reads the cloud before sub-sampling
+  test:
+    dataset:
+      keep_full_points: true
+
+# Slot `post` adds a variant `post` to these: grasppanda compose gsnet/gsnet_sunet14_g1b-kinect_10e --list post
+evaluation:
+  evaluator: {type: GraspNet1BEvaluator}
+  variants:
+    raw: []                       # predictions without post-processing
+    cd:                           # optional model-free collision filter of graspness_unofficial
+      - {type: ModelFreeCollisionFilter}

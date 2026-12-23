@@ -47,8 +47,10 @@ def test_shipped_configs_are_found_and_only_retrained_weights_are_downloaded():
         if config.name == "metafile.yaml" or (found := find_model(config)) is None:
             continue
         weights = found[1].weights
-        if weights is not None and weights.source == "grasppanda":  # retrained, on the Hub
-            assert weights.published, config
+        if weights is not None and weights.source == "grasppanda":  # retrained
+            if not weights.published:  # the metafile states it, and nothing is downloaded
+                assert zoo_weights(config)[0] is None and "not released" in weights.note, config
+                continue
             assert re.match(HUB + r"[0-9a-f]{40}/library/", weights.url), weights.url
             assert weights.license.startswith("CC BY-NC-SA 4.0"), config
             published += 1

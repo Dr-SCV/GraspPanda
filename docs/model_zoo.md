@@ -35,6 +35,8 @@ split, 90 scenes and 23,040 frames per camera.
 | GraspNet-baseline | RealSense | not stated | 27.56 / 26.11 / 10.55 | — | — |
 | GSNet | RealSense | off | 65.70 / 53.75 / 23.98 | — | 68.83 / 60.35 / 25.20 |
 | GSNet | RealSense | on | 67.12 / 54.81 / 24.31 | — | 71.23 / 62.29 / 26.42 |
+| GSNet | Kinect | off | 61.19 / 47.39 / 19.01 | — | 60.76 / 49.87 / 18.48 |
+| GSNet | Kinect | on | 63.50 / 49.18 / 19.78 | — | 62.94 / 52.25 / 19.07 |
 | Scale-Balanced-Grasp | RealSense | off | 58.95 / 52.97 / 22.63 | 57.78 / 51.67 / 22.12 | 57.23 / 51.13 / 21.98 |
 | Scale-Balanced-Grasp | RealSense | on | 63.83 / 58.46 / 24.63 | 62.29 / 56.81 / 23.99 | 62.00 / 56.28 / 23.74 |
 | EconomicGrasp | RealSense | off | 68.21 / 61.19 / 25.48 | 69.28 / 61.50 / 25.17 | 69.34 / 61.41 / 26.21 |
@@ -69,7 +71,8 @@ split, 90 scenes and 23,040 frames per camera.
   seed 0.
 - Three trainings of GSNet with the same config and seed differ by up to 1.12 AP. Three
   trainings of EconomicGrasp differ by up to 1.75 AP.
-- The retrained weights of the tables are in the folder
+- The Kinect rows of GSNet have no download. The retrained weights are not released.
+- The other retrained weights of the tables are in the folder
   [`library/`](https://huggingface.co/IkariShinji/GraspPanda/tree/main/library) of the Hugging Face repository
   IkariShinji/GraspPanda. They load without conversion and are licensed under CC BY-NC-SA 4.0.
   `configs/<method>/README.md` lists each file with its SHA-256.
@@ -137,6 +140,8 @@ reported values for these rows.
     | GraspNet-baseline | RealSense | on | +0.43 / +0.43 / +0.36 | −0.66 / −0.37 / +0.13 |
     | GSNet | RealSense | off | — | +3.13 / +6.60 / +1.22 |
     | GSNet | RealSense | on | — | +4.11 / +7.48 / +2.11 |
+    | GSNet | Kinect | off | — | −0.43 / +2.48 / −0.53 |
+    | GSNet | Kinect | on | — | −0.56 / +3.07 / −0.71 |
     | Scale-Balanced-Grasp | RealSense | off | −1.17 / −1.30 / −0.51 | −1.72 / −1.84 / −0.65 |
     | Scale-Balanced-Grasp | RealSense | on | −1.54 / −1.65 / −0.64 | −1.83 / −2.18 / −0.89 |
     | EconomicGrasp | RealSense | off | +1.07 / +0.31 / −0.31 | +1.13 / +0.22 / +0.73 |
