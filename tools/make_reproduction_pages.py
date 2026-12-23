@@ -1032,6 +1032,20 @@ def index_readme() -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+def readme_picture(family: str) -> list[str]:
+    """The picture of a task family for a README on GitHub, and its caption."""
+    path = f"../../docs/assets/home/{family}"
+    return [
+        "<picture>",
+        f'  <source media="(prefers-color-scheme: dark)" srcset="{path}-dark.webp">',
+        f'  <img src="{path}-light.webp" alt="{picture_caption(family)}" width="560">',
+        "</picture>",
+        "",
+        f"*{picture_caption(family)}.*",
+        "",
+    ]
+
+
 def family_readme(family: str) -> str:
     """``reproductions/<family>/README.md``."""
     title, description = FAMILIES[family]
@@ -1042,6 +1056,7 @@ def family_readme(family: str) -> str:
         "",
         description,
         "",
+        *readme_picture(family),
         *table(TABLE, family_rows(family, lambda method: f"{method.id}/")),
         "",
         *other_line(family),
@@ -1148,6 +1163,81 @@ def method_section(method: Method, library: dict[str, str]) -> list[str]:
     return lines
 
 
+def picture_caption(family: str) -> str:
+    """Caption of the picture of a task family. The home page (``docs/index.md``) holds it."""
+    home = (REPO / "docs" / "index.md").read_text(encoding="utf-8")
+    found = re.search(rf"<span>([^<]+)</span>\]\(reproductions/{family}\.md\)", home)
+    if found is None:
+        raise SystemExit(f"docs/index.md has no picture of the task family {family}")
+    return found[1]
+
+
+def lead_picture(family: str) -> list[str]:
+    """The picture of a task family beside the introduction of its page, and its caption. The
+    home page shows the same picture."""
+    pictures = "".join(
+        f"![{picture_caption(family)}](../assets/home/{family}-{theme}.webp#only-{theme})"
+        "{ width=1400 height=1050 }"
+        for theme in ("light", "dark")
+    )
+    return [
+        '<figure class="gp-lead" markdown>',
+        "",
+        pictures,
+        "",
+        f"<figcaption>{picture_caption(family)}</figcaption>",
+        "",
+        "</figure>",
+        "",
+    ]
+
+
+def thumbnail(family: str) -> str:
+    """The picture of a task family for the row of the overview."""
+    return "".join(
+        f"![](../assets/home/{family}-{theme}.webp#only-{theme})"
+        "{ loading=lazy width=1400 height=1050 }"
+        for theme in ("light", "dark")
+    )
+
+
+def depth_pair() -> list[str]:
+    """The picture of depth restoration next to its depth maps, the sensor's over the restored
+    one. ``docs/javascripts/wipe.js`` adds the slider that moves the border between them."""
+
+    def maps(kind: str, words: str) -> str:
+        return "".join(
+            f"![{words}](../assets/home/depth_{kind}-{theme}.webp#only-{theme})"
+            "{ width=1400 height=1050 }"
+            for theme in ("light", "dark")
+        )
+
+    lead = lead_picture("depth_restoration")
+    lead[0] = "<figure markdown>"
+    return [
+        '<div class="gp-pair" markdown>',
+        "",
+        *lead,
+        "<figure markdown>",
+        "",
+        '<div class="gp-wipe" data-gp-wipe markdown>',
+        "",
+        maps("restored", "Depth restored by CDM"),
+        "",
+        maps("sensor", "Depth of the simulated sensor"),
+        "",
+        "</div>",
+        "",
+        "<figcaption>Left: depth of a simulated stereo camera, orange where it has none. "
+        "Right: depth restored by CDM</figcaption>",
+        "",
+        "</figure>",
+        "",
+        "</div>",
+        "",
+    ]
+
+
 def family_page(family: str) -> str:
     """``docs/reproductions/<family>.md``."""
     title, description = FAMILIES[family]
@@ -1163,8 +1253,10 @@ def family_page(family: str) -> str:
         "",
         f"# {title}",
         "",
+        *([] if family == "depth_restoration" else lead_picture(family)),
         description,
         "",
+        *(depth_pair() if family == "depth_restoration" else []),
         *table(TABLE, family_rows(family, lambda method: f"#{method.id}", site=True)),
         "",
         "- Column definitions: [Table columns](index.md#table-columns)",
@@ -1203,12 +1295,12 @@ def index_page() -> str:
         "",
         "## Task families",
         "",
-        '<div class="gp-index" markdown>',
+        '<div class="gp-index gp-index--pictures" markdown>',
         "",
     ]
     for family, (title, _) in FAMILIES.items():
         lines += [
-            f"[{title}]({family}.md)",
+            f"[{thumbnail(family)}{title}]({family}.md)",
             f":   Benchmarks: {text(', '.join(BENCHMARKS[family]))}",
             "",
             f"    Methods: {family_names(family)}",

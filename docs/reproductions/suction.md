@@ -9,6 +9,14 @@ hide:
 
 # Suction grasping
 
+<figure class="gp-lead" markdown>
+
+![Diffusion-Suction with retrained weights on a test scene of GraspNet-1Billion, points of high score at least 42 mm apart](../assets/home/suction-light.webp#only-light){ width=1400 height=1050 }![Diffusion-Suction with retrained weights on a test scene of GraspNet-1Billion, points of high score at least 42 mm apart](../assets/home/suction-dark.webp#only-dark){ width=1400 height=1050 }
+
+<figcaption>Diffusion-Suction with retrained weights on a test scene of GraspNet-1Billion, points of high score at least 42 mm apart</figcaption>
+
+</figure>
+
 Methods that predict suction grasps (contact point, direction and score) from RGB-D or depth images of cluttered scenes. The benchmark is the RealSense test split of SuctionNet-1Billion with test seen, test similar and test novel. The metrics are top-50 AP and top-1 AP (%) of the SuctionNet-1Billion evaluator.
 
 | Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |

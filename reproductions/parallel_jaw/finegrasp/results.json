@@ -21,32 +21,58 @@
       "weights_source": "https://huggingface.co/HorizonRobotics/FineGrasp/blob/main/finegrasp_pipeline/model.safetensors",
       "benchmark": "GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames)",
       "evaluator": "GraspPanda (equal to graspnetAPI)",
-      "status": "unavailable",
-      "status_note": "Requires the per-frame normal maps read by the dataset loader of the official implementation, which are not released.",
-      "measured_on": null,
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-12-23",
       "reported_source": "Table I of the paper (arXiv 2507.05978), rows \"FineGrasp\" and \"FineGrasp + CD\"",
-      "headline": null,
-      "comparison": null,
+      "headline": {
+        "label": "test seen AP (%), RealSense, collision filter off",
+        "higher_is_better": true,
+        "reported": 71.67,
+        "measured": 71.61
+      },
+      "comparison": {
+        "class": "different_setting",
+        "reason": "The normal maps that the dataset loader reads are not released. They are computed from the depth images."
+      },
       "results": [
-        {"setting": "test seen, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 71.67, "measured": null},
-        {"setting": "test similar, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 62.83, "measured": null},
-        {"setting": "test novel, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 27.40, "measured": null},
-        {"setting": "test seen, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 73.71, "measured": null},
-        {"setting": "test similar, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 64.56, "measured": null},
-        {"setting": "test novel, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 28.14, "measured": null}
+        {"setting": "test seen, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 71.67, "measured": 71.61},
+        {"setting": "test seen, collision filter off", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 83.66},
+        {"setting": "test seen, collision filter off", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 66.08},
+        {"setting": "test similar, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 62.83, "measured": 62.70},
+        {"setting": "test similar, collision filter off", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 75.74},
+        {"setting": "test similar, collision filter off", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 54.42},
+        {"setting": "test novel, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 27.40, "measured": 27.31},
+        {"setting": "test novel, collision filter off", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 33.78},
+        {"setting": "test novel, collision filter off", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 15.14},
+        {"setting": "test seen, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 73.71, "measured": 73.74},
+        {"setting": "test seen, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 86.26},
+        {"setting": "test seen, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 67.73},
+        {"setting": "test similar, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 64.56, "measured": 64.52},
+        {"setting": "test similar, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 78.08},
+        {"setting": "test similar, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 55.62},
+        {"setting": "test novel, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 28.14, "measured": 28.08},
+        {"setting": "test novel, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 34.72},
+        {"setting": "test novel, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 15.38}
       ]
     }
   ],
   "compute": {
-    "gpu": null,
-    "peak_gpu_memory_gb": null,
-    "time": null
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 1.4,
+    "time": "normals 0.6 h (CPU, 8 workers), infer 1.2 h (3 processes of 1.4 GB on one GPU), score about 2 min per split and filter setting (CPU, 8 workers)"
   },
-  "deviations": [],
+  "deviations": [
+    "Normal maps computed from the depth images by `make_normals.py` with the estimator of the paper (equation 5) and the opposite sign: the normals point towards the camera, and equation 5 in the camera frame gives normals that point away from it. The maps are stored as 8-bit images. The paper does not state the encoding. Sign and encoding were selected by the AP of the released weights on 20 frames of the test split.",
+    "Predictions written by `predict.py` with the dataset, network, grasp decoding and collision filter of the official implementation. `train.py --eval_only` reads accelerate checkpoints, and the released weights are a `safetensors` file.",
+    "The module `robo_orchard_lab.ops.knn.knn_modules`, which the code imports and the repository does not contain, is the wrapper of the `knn_pytorch` extension in `predict.py`.",
+    "Collision filter on: `collision_thresh` 0.01, the commented value in the project configuration (active value: -1, filter off), and `voxel_size_cd` 0.01, the active value.",
+    "PyTorch 2.5.1+cu121, MinkowskiEngine 0.5.4 and NumPy 1.23.4 of the environment of the EconomicGrasp reproduction. The README installs NumPy 1.26.4 and a PyTorch build for CUDA 11.8.",
+    "Evaluation with the GraspPanda evaluator. The evaluator returns the same result as graspnetAPI on 1,592 recorded frames (`tests/integration/test_eval_parity.py`)."
+  ],
   "notes": [
-    "The dataset loader of the official implementation (`robo_orchard_lab/dataset/graspnet1b/ecograsp1b_dataset.py`) reads one normal map per frame from `normal/<frame>.npy`.",
     "The released weights are `finegrasp_pipeline/model.safetensors` of the model repository https://huggingface.co/HorizonRobotics/FineGrasp, SHA-256 `30c1f335567dcd726c11fb60249da65e26cc92c2f82928a4e4123ac235b38f79`.",
-    "The library method FineGrasp runs the released weights with normal maps from the estimator of the paper (equation 5). The model zoo lists its results.",
+    "The library method FineGrasp runs the released weights with normal maps from the same estimator. The model zoo lists its results.",
     "License: Apache-2.0. The FineGrasp metafile of the library (`configs/finegrasp/metafile.yaml`) records that the FineGrasp sources derive from EconomicGrasp and GraspNet-baseline. The license of GraspNet-baseline permits non-commercial research use only."
   ]
 }

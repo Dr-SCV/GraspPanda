@@ -9,6 +9,14 @@ hide:
 
 # Clutter removal in simulation
 
+<figure class="gp-lead" markdown>
+
+![GIGA in PyBullet, the executed grasp lifts one object, and blue grippers mark the grasps on the others](../assets/home/clutter_removal-light.webp#only-light){ width=1400 height=1050 }![GIGA in PyBullet, the executed grasp lifts one object, and blue grippers mark the grasps on the others](../assets/home/clutter_removal-dark.webp#only-dark){ width=1400 height=1050 }
+
+<figcaption>GIGA in PyBullet, the executed grasp lifts one object, and blue grippers mark the grasps on the others</figcaption>
+
+</figure>
+
 Methods that plan grasps from depth observations and remove objects one at a time from packed and pile scenes in PyBullet. The metrics are grasp success rate (successful grasps per attempt, %) and declutter rate (removed objects, %). Camera views, depth noise and number of rounds follow the protocol named in each method README (VGN, GIGA, EdgeGrasp, OrbitGrasp or TARGO).
 
 | Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |

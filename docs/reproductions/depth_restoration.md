@@ -11,6 +11,32 @@ hide:
 
 Methods that restore the depth of transparent and specular objects from RGB-D or stereo images. The benchmarks are ClearGrasp, TransCG, STD, DREDS, HISS and HAMMER. The metrics are RMSE, MAE and REL against ground-truth depth, and the share of pixels within a ratio δ of the ground truth.
 
+<div class="gp-pair" markdown>
+
+<figure markdown>
+
+![Input scene of CDM, which predicts the depth of glass from a color image and the depth of a simulated sensor](../assets/home/depth_restoration-light.webp#only-light){ width=1400 height=1050 }![Input scene of CDM, which predicts the depth of glass from a color image and the depth of a simulated sensor](../assets/home/depth_restoration-dark.webp#only-dark){ width=1400 height=1050 }
+
+<figcaption>Input scene of CDM, which predicts the depth of glass from a color image and the depth of a simulated sensor</figcaption>
+
+</figure>
+
+<figure markdown>
+
+<div class="gp-wipe" data-gp-wipe markdown>
+
+![Depth restored by CDM](../assets/home/depth_restored-light.webp#only-light){ width=1400 height=1050 }![Depth restored by CDM](../assets/home/depth_restored-dark.webp#only-dark){ width=1400 height=1050 }
+
+![Depth of the simulated sensor](../assets/home/depth_sensor-light.webp#only-light){ width=1400 height=1050 }![Depth of the simulated sensor](../assets/home/depth_sensor-dark.webp#only-dark){ width=1400 height=1050 }
+
+</div>
+
+<figcaption>Left: depth of a simulated stereo camera, orange where it has none. Right: depth restored by CDM</figcaption>
+
+</figure>
+
+</div>
+
 | Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
 |---|---|---|---|---:|---:|---|---|
 | [CDM-D435](#cdm) | <span class="gp-nowrap">ICLR 2026</span> | released | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> | — | — |

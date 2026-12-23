@@ -435,7 +435,8 @@ def test_the_pages_list_the_variables_of_common_sh():
 # ------------------------------------------------------------------------- privacy
 
 #: Absolute paths of a home folder.
-HOMES = re.compile(r"/(?:home|Users|root)/")
+#: An absolute home path. The folder ``docs/assets/home`` of the repository is not one.
+HOMES = re.compile(r"(?<!docs/assets)/(?:home|Users|root)/")
 
 
 def text_files() -> list[Path]:

@@ -5,6 +5,13 @@
 
 Generative models that sample grasps for a single object. The benchmarks use objects of ACRONYM and DA2. The metrics include grasp success rate in simulation (Isaac Gym, PyBullet or Isaac Sim), earth mover's distance (EMD) to reference grasps and precision-coverage AUC.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/home/grasp_generation-dark.webp">
+  <img src="../../docs/assets/home/grasp_generation-light.webp" alt="GraspGen with the Franka gripper, collision-free grasps of a mug among the 1000 of highest confidence" width="560">
+</picture>
+
+*GraspGen with the Franka gripper, collision-free grasps of a mug among the 1000 of highest confidence.*
+
 | Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
 |---|---|---|---|---:|---:|---|---|
 | [6-DoF GraspNet, full point clouds](6dof-graspnet/) | ICCV 2019 | released | Laptop, success rate (%) | 59.11 | 28.03 | — | **different setting**: The reported value is from the EquiGraspFlow paper, for a PyTorch port retrained on four categories with a VAE sampler; the measured value uses the released GAN checkpoint trained on all ACRONYM categories, in Isaac Gym without the shaking step. |

@@ -5,6 +5,13 @@
 
 Methods that plan grasps from depth observations and remove objects one at a time from packed and pile scenes in PyBullet. The metrics are grasp success rate (successful grasps per attempt, %) and declutter rate (removed objects, %). Camera views, depth noise and number of rounds follow the protocol named in each method README (VGN, GIGA, EdgeGrasp, OrbitGrasp or TARGO).
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/home/clutter_removal-dark.webp">
+  <img src="../../docs/assets/home/clutter_removal-light.webp" alt="GIGA in PyBullet, the executed grasp lifts one object, and blue grippers mark the grasps on the others" width="560">
+</picture>
+
+*GIGA in PyBullet, the executed grasp lifts one object, and blue grippers mark the grasps on the others.*
+
 | Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
 |---|---|---|---|---:|---:|---|---|
 | [EdgeGraspNet, 64 approach points](edgegrasp/) | ICRA 2023 | released | Grasp success rate on packed scenes (%) | 92.0 | 92.0 | — | **different setting**: The released test script classifies at most 1500 edges and renders one random view per attempt (paper: 4000 edges, fixed viewpoint), and the released weights are of epoch 180 (paper: 150 epochs). |

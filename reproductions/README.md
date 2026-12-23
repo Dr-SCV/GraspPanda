@@ -105,7 +105,7 @@ Reported values have the decimals of their source, and measured values the decim
 | [EconomicGrasp, RealSense](parallel_jaw/economicgrasp/) | ECCV 2024 | released | test seen / similar / novel AP (%), RealSense, collision filter off | 68.21 / 61.19 / 25.48 | 69.23 / 61.47 / 25.18 | +1.02 / +0.28 / −0.30 | like-for-like |
 | [FGC-GraspNet, RealSense, HPM](parallel_jaw/fgc-graspnet/) | ICRA 2022 | released | test seen / similar / novel HPM mAP (%), RealSense, collision filter on | 49.68 / 40.09 / 26.01 | 47.74 / 39.93 / 26.01 | — | **different setting**: The HPM values come from `--hpm_match_view`, an option that `code.patch` adds to `test.py`, and the batch size is 1 (`test.sh`: 3). |
 | [FGC-GraspNet, RealSense, AP](parallel_jaw/fgc-graspnet/) | ICRA 2022 | released | test seen / similar / novel AP (%), RealSense, collision filter on | — | 56.33 / 50.69 / 21.60 | — | — |
-| [FineGrasp, RealSense](parallel_jaw/finegrasp/) | arXiv 2025 | released | — | — | unavailable | — | — |
+| [FineGrasp, RealSense](parallel_jaw/finegrasp/) | arXiv 2025 | released | test seen / similar / novel AP (%), RealSense, collision filter off | 71.67 / 62.83 / 27.40 | 71.61 / 62.70 / 27.31 | — | **different setting**: The normal maps that the dataset loader reads are not released. They are computed from the depth images. |
 | [GraNet, RealSense](parallel_jaw/granet/) | IROS 2023 | released | test seen / similar / novel AP (%), RealSense, collision filter on | 43.33 / 39.98 / 14.90 | 43.15 / 39.90 / 14.84 | −0.18 / −0.08 / −0.06 | like-for-like |
 | [GraNet, Kinect](parallel_jaw/granet/) | IROS 2023 | released | test seen / similar / novel AP (%), Kinect, collision filter on | 41.48 / 35.29 / 11.57 | 41.35 / 35.08 / 11.43 | −0.13 / −0.21 / −0.14 | like-for-like |
 | [GraRe on RNGNet, RealSense](parallel_jaw/grare/) | arXiv 2026 | released | mean AP of the three test splits (%), RealSense | 59.98 | 59.92 | −0.06 | like-for-like |
@@ -192,7 +192,7 @@ Shared data: [GIGA training data](clutter_removal/giga-data/).
 | Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
 |---|---|---|---|---:|---:|---|---|
 | [DexGraspNet 2.0, GraspNet-1Billion objects](dexterous/dexgraspnet2/) | CoRL 2024 | released | GraspNet-1Billion objects, Dense, success rate (%) | 90.6 | 87.7 | −2.9 | like-for-like |
-| [DexGraspNet 2.0, ShapeNet objects](dexterous/dexgraspnet2/) | CoRL 2024 | released | — | — | unavailable | — | — |
+| [DexGraspNet 2.0, ShapeNet objects](dexterous/dexgraspnet2/) | CoRL 2024 | released | ShapeNet objects, Dense, success rate (%) | 81.0 | 79.8 | — | **different setting**: The object surface points of the collision check are regenerated from the object meshes, since the dataset does not include them; Random averages over 89 of 90 scenes. |
 | [DGS-Net](dexterous/dgs-net/) | T-ASE 2026 | released | — | — | unavailable | — | — |
 | [T(R,O) Grasp++, eight-hand weights](dexterous/tro-grasp/) | CoRL 2026 | released | mean of the eight hands, success rate (%) | 87.96 | 85.83 | — | **different setting**: The Ability hand is evaluated on the 4,000 released scenes (paper: 20,000 scenes per hand), and 740 scenes whose mesh simplification fails are excluded. |
 

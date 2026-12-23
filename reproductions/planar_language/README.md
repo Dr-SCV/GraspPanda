@@ -5,6 +5,13 @@
 
 Methods that predict planar grasps (oriented rectangles in the image) from RGB or RGB-D images, and methods that condition the grasp on a language instruction. The benchmarks are Cornell, Jacquard, OCID-Grasp, OCID-VLG, Grasp-Anything, Grasp-Anything++, Grasp-Anything-6D, VCoT-GraspSet and PRISM. The main metric is grasp accuracy under the rectangle metric (angle difference and Jaccard index).
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/home/planar_language-dark.webp">
+  <img src="../../docs/assets/home/planar_language-light.webp" alt="CROG on a rendered scene, the grasp of highest score for the prompt “Grab the banana”" width="560">
+</picture>
+
+*CROG on a rendered scene, the grasp of highest score for the prompt “Grab the banana”.*
+
 | Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
 |---|---|---|---|---:|---:|---|---|
 | [CROG, released weights](crog/) | CoRL 2023 | released | OCID-VLG test, J@1 (%) | 77.2 | 81.69 | — | **different setting**: The checkpoint is linked from an issue of the repository, which states that it may differ from the checkpoint of the paper; expressions are truncated at 17 tokens (paper: 20). |

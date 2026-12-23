@@ -5,10 +5,17 @@
 
 Methods that predict grasps for multi-fingered hands from an observation of a scene or an object. The metric is the success rate (%) of a lift test in a physics simulator. Scenes, hands and simulator follow each paper, for example the DexGraspNet 2.0 benchmark in Isaac Gym.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/home/dexterous-dark.webp">
+  <img src="../../docs/assets/home/dexterous-light.webp" alt="DexGraspNet 2.0 with the LEAP hand, a selected grasp that lifts the mustard bottle in Isaac Gym" width="560">
+</picture>
+
+*DexGraspNet 2.0 with the LEAP hand, a selected grasp that lifts the mustard bottle in Isaac Gym.*
+
 | Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
 |---|---|---|---|---:|---:|---|---|
 | [DexGraspNet 2.0, GraspNet-1Billion objects](dexgraspnet2/) | CoRL 2024 | released | GraspNet-1Billion objects, Dense, success rate (%) | 90.6 | 87.7 | −2.9 | like-for-like |
-| [DexGraspNet 2.0, ShapeNet objects](dexgraspnet2/) | CoRL 2024 | released | — | — | unavailable | — | — |
+| [DexGraspNet 2.0, ShapeNet objects](dexgraspnet2/) | CoRL 2024 | released | ShapeNet objects, Dense, success rate (%) | 81.0 | 79.8 | — | **different setting**: The object surface points of the collision check are regenerated from the object meshes, since the dataset does not include them; Random averages over 89 of 90 scenes. |
 | [DGS-Net](dgs-net/) | T-ASE 2026 | released | — | — | unavailable | — | — |
 | [T(R,O) Grasp++, eight-hand weights](tro-grasp/) | CoRL 2026 | released | mean of the eight hands, success rate (%) | 87.96 | 85.83 | — | **different setting**: The Ability hand is evaluated on the 4,000 released scenes (paper: 20,000 scenes per hand), and 740 scenes whose mesh simplification fails are excluded. |
 

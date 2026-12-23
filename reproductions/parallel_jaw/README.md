@@ -5,6 +5,13 @@
 
 Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or RGB-D images. The benchmarks are the test splits of GraspNet-1Billion (test seen, test similar, test novel) and GraspClutter6D. The metric is average precision (AP, %) as defined by GraspNet-1Billion.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/home/parallel_jaw-dark.webp">
+  <img src="../../docs/assets/home/parallel_jaw-light.webp" alt="RNGNet on a test scene of GraspNet-1Billion, the highest-ranked grasp of each object with a grasp among the 50 ranked ones" width="560">
+</picture>
+
+*RNGNet on a test scene of GraspNet-1Billion, the highest-ranked grasp of each object with a grasp among the 50 ranked ones.*
+
 | Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
 |---|---|---|---|---:|---:|---|---|
 | [Contact-GraspNet, trained on GraspNet-1Billion](contact-graspnet-gc6d/) | ICRA 2021 | released | GraspClutter6D test AP (%), RealSense D435, collision filter on | 10.73 | 9.90 | −0.83 | like-for-like |
@@ -13,7 +20,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 | [EconomicGrasp, RealSense](economicgrasp/) | ECCV 2024 | released | test seen / similar / novel AP (%), RealSense, collision filter off | 68.21 / 61.19 / 25.48 | 69.23 / 61.47 / 25.18 | +1.02 / +0.28 / −0.30 | like-for-like |
 | [FGC-GraspNet, RealSense, HPM](fgc-graspnet/) | ICRA 2022 | released | test seen / similar / novel HPM mAP (%), RealSense, collision filter on | 49.68 / 40.09 / 26.01 | 47.74 / 39.93 / 26.01 | — | **different setting**: The HPM values come from `--hpm_match_view`, an option that `code.patch` adds to `test.py`, and the batch size is 1 (`test.sh`: 3). |
 | [FGC-GraspNet, RealSense, AP](fgc-graspnet/) | ICRA 2022 | released | test seen / similar / novel AP (%), RealSense, collision filter on | — | 56.33 / 50.69 / 21.60 | — | — |
-| [FineGrasp, RealSense](finegrasp/) | arXiv 2025 | released | — | — | unavailable | — | — |
+| [FineGrasp, RealSense](finegrasp/) | arXiv 2025 | released | test seen / similar / novel AP (%), RealSense, collision filter off | 71.67 / 62.83 / 27.40 | 71.61 / 62.70 / 27.31 | — | **different setting**: The normal maps that the dataset loader reads are not released. They are computed from the depth images. |
 | [GraNet, RealSense](granet/) | IROS 2023 | released | test seen / similar / novel AP (%), RealSense, collision filter on | 43.33 / 39.98 / 14.90 | 43.15 / 39.90 / 14.84 | −0.18 / −0.08 / −0.06 | like-for-like |
 | [GraNet, Kinect](granet/) | IROS 2023 | released | test seen / similar / novel AP (%), Kinect, collision filter on | 41.48 / 35.29 / 11.57 | 41.35 / 35.08 / 11.43 | −0.13 / −0.21 / −0.14 | like-for-like |
 | [GraRe on RNGNet, RealSense](grare/) | arXiv 2026 | released | mean AP of the three test splits (%), RealSense | 59.98 | 59.92 | −0.06 | like-for-like |

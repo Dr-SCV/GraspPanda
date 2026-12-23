@@ -5,6 +5,13 @@
 
 Methods that restore the depth of transparent and specular objects from RGB-D or stereo images. The benchmarks are ClearGrasp, TransCG, STD, DREDS, HISS and HAMMER. The metrics are RMSE, MAE and REL against ground-truth depth, and the share of pixels within a ratio δ of the ground truth.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/home/depth_restoration-dark.webp">
+  <img src="../../docs/assets/home/depth_restoration-light.webp" alt="Input scene of CDM, which predicts the depth of glass from a color image and the depth of a simulated sensor" width="560">
+</picture>
+
+*Input scene of CDM, which predicts the depth of glass from a color image and the depth of a simulated sensor.*
+
 | Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
 |---|---|---|---|---:|---:|---|---|
 | [CDM-D435](cdm/) | ICLR 2026 | released | — | — | unavailable | — | — |

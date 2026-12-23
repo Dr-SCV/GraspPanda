@@ -5,6 +5,13 @@
 
 Methods that predict suction grasps (contact point, direction and score) from RGB-D or depth images of cluttered scenes. The benchmark is the RealSense test split of SuctionNet-1Billion with test seen, test similar and test novel. The metrics are top-50 AP and top-1 AP (%) of the SuctionNet-1Billion evaluator.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/home/suction-dark.webp">
+  <img src="../../docs/assets/home/suction-light.webp" alt="Diffusion-Suction with retrained weights on a test scene of GraspNet-1Billion, points of high score at least 42 mm apart" width="560">
+</picture>
+
+*Diffusion-Suction with retrained weights on a test scene of GraspNet-1Billion, points of high score at least 42 mm apart.*
+
 | Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
 |---|---|---|---|---:|---:|---|---|
 | [Diffusion-Suction](diffusion-suction/) | IROS 2025 | retrained | test seen / similar / novel, top-50 AP (%) | 31.90 / 31.59 / 10.00 | 37.49 / 39.95 / 11.07 | — | **different setting**: Retrained through a data converter written for the reproduction, with objectness in place of the visibility label and batch size 4 (`train.py`: 8); every view is cropped with the ground-truth segmentation. |

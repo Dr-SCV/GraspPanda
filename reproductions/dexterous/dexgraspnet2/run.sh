@@ -25,7 +25,8 @@
 #                  three GraspNet-1Billion ranges, and for the ACRONYM scenes with acronym in SPLITS.
 #                  README "compute edges" (src/preprocess/compute_edges.py) runs for the ACRONYM scenes.
 #                  The GraspNet-1Billion scenes of the dataset include realsense/edge_gt (256 maps per
-#                  scene).
+#                  scene). For the ACRONYM scenes, make_surface_points.py writes the surface points
+#                  of the objects, which the dataset does not include.
 #   predict        Runs src/eval/predict_dexterous.py per scene with the arguments of
 #                  predict_dexterous_all.py: leap_hand.urdf, 1024 grasps, stride 32, strategy ours,
 #                  seed 0.
@@ -47,16 +48,14 @@
 #   CUDA_HOME for TORCH_CUDA_ARCH_LIST. CUDA 11.8 requires a host gcc/g++ of version 11 or older. With a
 #   newer default compiler, install gcc-11 and g++-11 and set CC=gcc-11 CXX=g++-11. env exits with
 #   status 3 before the build if the toolkit or the compiler does not match.
-# Time (one RTX 3090): predict 4.6 min per scene on average (3.0 to 6.5 min), isaac about 50 s per
-#   scene with two evaluator processes.
+# Time (one RTX 3090): predict 4.6 min per scene on average (3.0 to 6.5 min) for the GraspNet-1Billion
+#   objects and 2.3 min for the ShapeNet objects, isaac about 50 s per scene with two evaluator processes.
 # GPU memory: predict allocates 2.44 GiB per step of 32 views, in addition to about 2.9 GiB reserved.
 #
 # Options:
 #   SPLITS="graspnet:dense graspnet:loose graspnet:random"
 #                                    splits of predict and isaac (default: these three); add acronym
-#                                    for the ShapeNet scenes, which prep then prepares. Their
-#                                    evaluation requires files that the dataset does not include
-#                                    (README.md, Notes)
+#                                    for the ShapeNet scenes, which prep then prepares
 #   SCENES="0100 0101"               GraspNet-1Billion scenes that setup links and prep checks
 #                                    (default: all test scenes)
 #   SMOKE=1                          predict and isaac on one scene per split
@@ -91,7 +90,7 @@ NEEDS=(
 case " $SPLITS " in
   *" acronym "*)
     NEEDS+=("$SRC/acronym_test_scenes|acronym_test_scenes.tar.gz of $HF")
-    NEEDS+=("$SRC/acronym/meshes|acronym.tar.gz of $HF (isaac stage)")
+    NEEDS+=("$SRC/acronym/meshes|acronym.tar.gz of $HF (prep and isaac stages)")
     ;;
 esac
 case "$STAGE" in
@@ -209,9 +208,18 @@ EOF
 # data folder: links into the dataset; the code reads ./data after changing to its root
 mkdir -p "$DATA/scenes"
 ln -sfn "$DATA" "$WORK/code/data"
-for d in meshdata acronym dex_graspness_new dex_grasps_new gripper_graspness gripper_grasps; do
+for d in meshdata dex_graspness_new dex_grasps_new gripper_graspness gripper_grasps; do
   [ -e "$SRC/$d" ] && [ ! -e "$DATA/$d" ] && ln -s "$SRC/$d" "$DATA/$d"
 done
+# ACRONYM objects: prep writes their surface points to acronym/meshes/pc, so a folder of links
+if [ -d "$SRC/acronym/meshes" ]; then
+  if [ -L "$DATA/acronym" ]; then rm "$DATA/acronym"; fi
+  mkdir -p "$DATA/acronym/meshes/pc"
+  for s in "$SRC"/acronym/* "$SRC"/acronym/meshes/*; do
+    o=$DATA/acronym/${s#"$SRC"/acronym/}
+    [ -e "$o" ] || ln -s "$s" "$o"
+  done
+fi
 # ACRONYM test scenes: the preprocessing writes network_input_<split>/ next to them, so a folder of links
 mkdir -p "$DATA/acronym_test_scenes"
 for s in "$SRC"/acronym_test_scenes/*; do
@@ -275,6 +283,8 @@ if repro_stage prep; then
     done
     [ "$ne" = 0 ] || "$PY" src/preprocess/compute_edges.py --dataset acronym
     "$PY" src/preprocess/compute_network_input_all.py --dataset acronym --n_cpu "$NCPU"
+    "$PY" "$HERE/make_surface_points.py" "$DATA/acronym/meshes/models" "$DATA/acronym/meshes/pc" \
+      "$DATA"/acronym_test_scenes/test_acronym_{dense,random,loose}
   fi
   # the launchers do not report the errors of their child processes: check that every input exists
   miss=0
@@ -308,10 +318,13 @@ if repro_stage prep; then
 fi
 
 # scenes of predict and isaac: GraspNet-1Billion splits as in evaluate_dexterous_all.py
-ACR_NAMES=$(
-  for i in $(seq 0 99); do echo "scene_dense_$i"; done
-  for i in $(seq 0 89); do echo "scene_random_$i"; done
-  for i in $(seq 0 29); do echo "scene_loose_$i"; done
+ACR_NAMES=$( # the scenes of the dataset (scene_random_42 is not part of it)
+  for x in dense:99 random:89 loose:29; do
+    for i in $(seq 0 "${x#*:}"); do
+      n=scene_${x%:*}_$i
+      if [ -f "$SRC/acronym_test_scenes/test_acronym_${x%:*}/$n.npz" ]; then echo "$n"; fi
+    done
+  done
 )
 if [ "${SMOKE:-0}" = 1 ]; then
   GN_SCENES="0100 0200 9000"
@@ -349,7 +362,7 @@ if repro_stage predict; then
   done
   if [ -n "$ACR_NAMES" ] && [ ! -f "$W/OURS/results_acronym/.done" ]; then # predict_dexterous_all.py --dataset acronym, in one process
     NA=$(echo $ACR_NAMES | wc -w)
-    "$PY" "${PRED[@]}" --scene_id 0 --scene_num $((NA + 1)) --dataset acronym --all_scene_ids_acronym $ACR_NAMES
+    "$PY" "${PRED[@]}" --scene_id 0 --scene_num $((NA + 1)) --dataset acronym --overwrite 0 --all_scene_ids_acronym $ACR_NAMES
     na=0
     for n in $ACR_NAMES; do
       if [ -s "$W/OURS/results_acronym/$n/grasps.npz" ]; then na=$((na + 1)); else echo "no grasps for $n"; fi

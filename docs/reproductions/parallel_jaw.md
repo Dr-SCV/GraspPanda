@@ -9,6 +9,14 @@ hide:
 
 # Parallel-jaw grasp detection in clutter
 
+<figure class="gp-lead" markdown>
+
+![RNGNet on a test scene of GraspNet-1Billion, the highest-ranked grasp of each object with a grasp among the 50 ranked ones](../assets/home/parallel_jaw-light.webp#only-light){ width=1400 height=1050 }![RNGNet on a test scene of GraspNet-1Billion, the highest-ranked grasp of each object with a grasp among the 50 ranked ones](../assets/home/parallel_jaw-dark.webp#only-dark){ width=1400 height=1050 }
+
+<figcaption>RNGNet on a test scene of GraspNet-1Billion, the highest-ranked grasp of each object with a grasp among the 50 ranked ones</figcaption>
+
+</figure>
+
 Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or RGB-D images. The benchmarks are the test splits of GraspNet-1Billion (test seen, test similar, test novel) and GraspClutter6D. The metric is average precision (AP, %) as defined by GraspNet-1Billion.
 
 | Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
@@ -19,7 +27,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 | [EconomicGrasp, RealSense](#economicgrasp) | <span class="gp-nowrap">ECCV 2024</span> | released | test seen / similar / novel AP (%), RealSense, collision filter off | 68.21 / 61.19 / 25.48 | 69.23 / 61.47 / 25.18 | +1.02 / +0.28 / −0.30 | like-for-like |
 | [FGC-GraspNet, RealSense, HPM](#fgc-graspnet) | <span class="gp-nowrap">ICRA 2022</span> | released | test seen / similar / novel HPM mAP (%), RealSense, collision filter on | 49.68 / 40.09 / 26.01 | 47.74 / 39.93 / 26.01 | — | **different setting**: The HPM values come from `--hpm_match_view`, an option that `code.patch` adds to `test.py`, and the batch size is 1 (`test.sh`: 3). |
 | [FGC-GraspNet, RealSense, AP](#fgc-graspnet) | <span class="gp-nowrap">ICRA 2022</span> | released | test seen / similar / novel AP (%), RealSense, collision filter on | — | 56.33 / 50.69 / 21.60 | — | — |
-| [FineGrasp, RealSense](#finegrasp) | <span class="gp-nowrap">arXiv 2025</span> | released | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> | — | — |
+| [FineGrasp, RealSense](#finegrasp) | <span class="gp-nowrap">arXiv 2025</span> | released | test seen / similar / novel AP (%), RealSense, collision filter off | 71.67 / 62.83 / 27.40 | 71.61 / 62.70 / 27.31 | — | **different setting**: The normal maps that the dataset loader reads are not released. They are computed from the depth images. |
 | [GraNet, RealSense](#granet) | <span class="gp-nowrap">IROS 2023</span> | released | test seen / similar / novel AP (%), RealSense, collision filter on | 43.33 / 39.98 / 14.90 | 43.15 / 39.90 / 14.84 | −0.18 / −0.08 / −0.06 | like-for-like |
 | [GraNet, Kinect](#granet) | <span class="gp-nowrap">IROS 2023</span> | released | test seen / similar / novel AP (%), Kinect, collision filter on | 41.48 / 35.29 / 11.57 | 41.35 / 35.08 / 11.43 | −0.13 / −0.21 / −0.14 | like-for-like |
 | [GraRe on RNGNet, RealSense](#grare) | <span class="gp-nowrap">arXiv 2026</span> | released | mean AP of the three test splits (%), RealSense | 59.98 | 59.92 | −0.06 | like-for-like |
@@ -249,23 +257,44 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
     - Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames)
     - Evaluator: GraspPanda (equal to graspnetAPI)
     - Reported values: Table I of the paper (arXiv 2507.05978), rows "FineGrasp" and "FineGrasp + CD"
+    - Comparison with the reported values: **different setting**. The normal maps that the dataset loader reads are not released. They are computed from the depth images.
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
-    | test seen, collision filter off | AP (%) | 71.67 | unavailable |
-    | test similar, collision filter off | AP (%) | 62.83 | unavailable |
-    | test novel, collision filter off | AP (%) | 27.40 | unavailable |
-    | test seen, collision filter on | AP (%) | 73.71 | unavailable |
-    | test similar, collision filter on | AP (%) | 64.56 | unavailable |
-    | test novel, collision filter on | AP (%) | 28.14 | unavailable |
+    | test seen, collision filter off | AP (%) | 71.67 | 71.61 |
+    | test seen, collision filter off | AP0.8 (%) | — | 83.66 |
+    | test seen, collision filter off | AP0.4 (%) | — | 66.08 |
+    | test similar, collision filter off | AP (%) | 62.83 | 62.70 |
+    | test similar, collision filter off | AP0.8 (%) | — | 75.74 |
+    | test similar, collision filter off | AP0.4 (%) | — | 54.42 |
+    | test novel, collision filter off | AP (%) | 27.40 | 27.31 |
+    | test novel, collision filter off | AP0.8 (%) | — | 33.78 |
+    | test novel, collision filter off | AP0.4 (%) | — | 15.14 |
+    | test seen, collision filter on | AP (%) | 73.71 | 73.74 |
+    | test seen, collision filter on | AP0.8 (%) | — | 86.26 |
+    | test seen, collision filter on | AP0.4 (%) | — | 67.73 |
+    | test similar, collision filter on | AP (%) | 64.56 | 64.52 |
+    | test similar, collision filter on | AP0.8 (%) | — | 78.08 |
+    | test similar, collision filter on | AP0.4 (%) | — | 55.62 |
+    | test novel, collision filter on | AP (%) | 28.14 | 28.08 |
+    | test novel, collision filter on | AP0.8 (%) | — | 34.72 |
+    | test novel, collision filter on | AP0.4 (%) | — | 15.38 |
 
-    Requires the per-frame normal maps read by the dataset loader of the official implementation, which are not released.
+    GPU: RTX 3090 · peak GPU memory: 1.4 GB · run time: normals 0.6 h (CPU, 8 workers), infer 1.2 h (3 processes of 1.4 GB on one GPU), score about 2 min per split and filter setting (CPU, 8 workers)
+
+??? note "Differences from the paper"
+
+    - Normal maps computed from the depth images by `make_normals.py` with the estimator of the paper (equation 5) and the opposite sign: the normals point towards the camera, and equation 5 in the camera frame gives normals that point away from it. The maps are stored as 8-bit images. The paper does not state the encoding. Sign and encoding were selected by the AP of the released weights on 20 frames of the test split.
+    - Predictions written by `predict.py` with the dataset, network, grasp decoding and collision filter of the official implementation. `train.py --eval_only` reads accelerate checkpoints, and the released weights are a `safetensors` file.
+    - The module `robo_orchard_lab.ops.knn.knn_modules`, which the code imports and the repository does not contain, is the wrapper of the `knn_pytorch` extension in `predict.py`.
+    - Collision filter on: `collision_thresh` 0.01, the commented value in the project configuration (active value: -1, filter off), and `voxel_size_cd` 0.01, the active value.
+    - PyTorch 2.5.1+cu121, MinkowskiEngine 0.5.4 and NumPy 1.23.4 of the environment of the EconomicGrasp reproduction. The README installs NumPy 1.26.4 and a PyTorch build for CUDA 11.8.
+    - Evaluation with the GraspPanda evaluator. The evaluator returns the same result as graspnetAPI on 1,592 recorded frames (`tests/integration/test_eval_parity.py`).
 
 ??? note "Notes"
 
-    - The dataset loader of the official implementation (`robo_orchard_lab/dataset/graspnet1b/ecograsp1b_dataset.py`) reads one normal map per frame from `normal/<frame>.npy`.
     - The released weights are `finegrasp_pipeline/model.safetensors` of the model repository <https://huggingface.co/HorizonRobotics/FineGrasp>, SHA-256 `30c1f335567dcd726c11fb60249da65e26cc92c2f82928a4e4123ac235b38f79`.
-    - The library method FineGrasp runs the released weights with normal maps from the estimator of the paper (equation 5). The model zoo lists its results.
+    - The library method FineGrasp runs the released weights with normal maps from the same estimator. The model zoo lists its results.
     - License: Apache-2.0. The FineGrasp metafile of the library (`configs/finegrasp/metafile.yaml`) records that the FineGrasp sources derive from EconomicGrasp and GraspNet-baseline. The license of GraspNet-baseline permits non-commercial research use only.
 
 ## GraNet {#granet}

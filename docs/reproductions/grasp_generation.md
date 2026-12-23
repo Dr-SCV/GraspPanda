@@ -9,6 +9,14 @@ hide:
 
 # Object-level grasp generation
 
+<figure class="gp-lead" markdown>
+
+![GraspGen with the Franka gripper, collision-free grasps of a mug among the 1000 of highest confidence](../assets/home/grasp_generation-light.webp#only-light){ width=1400 height=1050 }![GraspGen with the Franka gripper, collision-free grasps of a mug among the 1000 of highest confidence](../assets/home/grasp_generation-dark.webp#only-dark){ width=1400 height=1050 }
+
+<figcaption>GraspGen with the Franka gripper, collision-free grasps of a mug among the 1000 of highest confidence</figcaption>
+
+</figure>
+
 Generative models that sample grasps for a single object. The benchmarks use objects of ACRONYM and DA2. The metrics include grasp success rate in simulation (Isaac Gym, PyBullet or Isaac Sim), earth mover's distance (EMD) to reference grasps and precision-coverage AUC.
 
 | Method | Venue | Weights | Headline metric | Reported | Measured | Difference | Comparison |
