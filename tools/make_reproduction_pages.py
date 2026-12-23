@@ -1038,10 +1038,10 @@ def readme_picture(family: str) -> list[str]:
     return [
         "<picture>",
         f'  <source media="(prefers-color-scheme: dark)" srcset="{path}-dark.webp">',
-        f'  <img src="{path}-light.webp" alt="{picture_caption(family)}" width="560">',
+        f'  <img src="{path}-light.webp" alt="{CAPTIONS[family]}" width="560">',
         "</picture>",
         "",
-        f"*{picture_caption(family)}.*",
+        f"*{CAPTIONS[family]}.*",
         "",
     ]
 
@@ -1163,20 +1163,23 @@ def method_section(method: Method, library: dict[str, str]) -> list[str]:
     return lines
 
 
-def picture_caption(family: str) -> str:
-    """Caption of the picture of a task family. The home page (``docs/index.md``) holds it."""
-    home = (REPO / "docs" / "index.md").read_text(encoding="utf-8")
-    found = re.search(rf"<span>([^<]+)</span>\]\(reproductions/{family}\.md\)", home)
-    if found is None:
-        raise SystemExit(f"docs/index.md has no picture of the task family {family}")
-    return found[1]
+#: Caption of the picture of each task family.
+CAPTIONS = {
+    "parallel_jaw": "RNGNet on a test scene of GraspNet-1Billion, the highest-ranked grasp of each object with a grasp among the 50 ranked ones",
+    "dexterous": "DexGraspNet 2.0 with the LEAP hand, a selected grasp that lifts the mustard bottle in Isaac Gym",
+    "suction": "Diffusion-Suction with retrained weights on a test scene of GraspNet-1Billion, points of high score at least 42 mm apart",
+    "grasp_generation": "GraspGen with the Franka gripper, collision-free grasps of a mug among the 1000 of highest confidence",
+    "clutter_removal": "GIGA in PyBullet, the executed grasp lifts one object, and blue grippers mark the grasps on the others",
+    "planar_language": "CROG on a rendered scene, the grasp of highest score for the prompt “Grab the banana”",
+    "depth_restoration": "Input scene of CDM, which predicts the depth of glass from a color image and the depth of a simulated sensor",
+}
 
 
 def lead_picture(family: str) -> list[str]:
     """The picture of a task family beside the introduction of its page, and its caption. The
     home page shows the same picture."""
     pictures = "".join(
-        f"![{picture_caption(family)}](../assets/home/{family}-{theme}.webp#only-{theme})"
+        f"![{CAPTIONS[family]}](../assets/home/{family}-{theme}.webp#only-{theme})"
         "{ width=1400 height=1050 }"
         for theme in ("light", "dark")
     )
@@ -1185,7 +1188,7 @@ def lead_picture(family: str) -> list[str]:
         "",
         pictures,
         "",
-        f"<figcaption>{picture_caption(family)}</figcaption>",
+        f"<figcaption>{CAPTIONS[family]}</figcaption>",
         "",
         "</figure>",
         "",

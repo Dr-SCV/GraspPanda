@@ -66,6 +66,9 @@ if str(REPO) not in sys.path:
 from grasppanda.hub import PROTOCOL_SPLITS, Metafile, ModelEntry, Result, load_metafiles  # noqa: E402
 
 PAGE = REPO / "docs" / "benchmarks" / "graspnet1b.md"
+#: One benchmark frame: the highest-ranked grasps of each detector and how many of them hold
+#: (tools/showcase/compare_data.py).
+SCENE = REPO / "tools" / "showcase" / "scene.json"
 #: Table → ``(heading, protocol, camera of the metafiles)``, in page order.
 TABLES: dict[str, tuple[str, str, str]] = {
     "realsense": ("RealSense", "graspnet1b-sv-v1", "realsense"),
@@ -1322,6 +1325,46 @@ def data_json() -> str:
     return text.replace("</", "<\\/")
 
 
+def scene() -> str:
+    """The section with one frame of GraspNet-1Billion and the grasps of each detector of
+    :data:`SCENE`, in the order of the leaderboard."""
+    found = json.loads(SCENE.read_text(encoding="utf-8"))
+    names = [line.name for line in ranked("realsense", FILTERS[0]) if line.name in found["methods"]]
+    missing = set(found["methods"]) - set(names)
+    if missing:
+        raise SystemExit(f"{SCENE.relative_to(REPO)}: not on the leaderboard: {sorted(missing)}")
+    switch = tool("scene_switch")
+    choices = []
+    for name in names:
+        hold, grasps = found["methods"][name]["hold"], found["methods"][name]["grasps"]
+        choices.append(
+            switch.Choice(
+                key=re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-"),
+                name=name,
+                alt=(
+                    "Path-traced scene of eleven objects on a table with the highest-ranked "
+                    f"grasps of {name} drawn as grippers, blue if the grasp passes both tests and "
+                    "orange if it does not."
+                ),
+                value=f"{hold} of {grasps}",
+                share=hold / grasps,
+            )
+        )
+    line = (
+        f"The 50 ranked grasps of each detector on one RealSense frame of scene {found['scene']} of "
+        'GraspNet-1Billion, collision filter off. <span class="gp-scene__hold">Blue</span> grasps '
+        "are free of collisions and have force closure at a friction coefficient of "
+        f'{found["friction"]}. <span class="gp-scene__fail">Orange</span> grasps fail at least one '
+        f"of the two tests. {', '.join(found['retrained'])} uses retrained weights, the other "
+        "detectors released weights."
+    )
+    block = switch.markup("../../assets/home/scene-", (1500, 900), choices, [line], "Detector")
+    return (
+        '<section class="lb-scene" aria-labelledby="lb-scene"><h2 id="lb-scene">Detections on one '
+        f"scene</h2>{''.join(part.strip() for part in block)}</section>"
+    )
+
+
 def page() -> str:
     """``docs/benchmarks/graspnet1b.md``."""
     tables = boards()
@@ -1363,7 +1406,8 @@ def page() -> str:
             + "</div>",
             "",
             '<div class="lb-after">'
-            '<section class="lb-rules" aria-label="How the rows are chosen">'
+            + scene()
+            + '<section class="lb-rules" aria-label="How the rows are chosen">'
             f"<h2>How the rows are chosen</h2><ul>{rules}</ul></section>"
             + "".join(all_results(tables[key]) for key in TABLES)
             + '<details class="lb-fold"><summary>Columns and notes<span>'

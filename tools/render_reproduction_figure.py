@@ -96,7 +96,7 @@ TEXTS = (TITLE, SUBTITLE, WORSE, BETTER, AXIS, CAPTION, *WEIGHTS.values())
 MINUS = "\N{MINUS SIGN}"
 DIGEST = "Data-SHA256"  # PNG text chunk that holds :func:`digest`
 #: Ends of the axis of the agreement figure, in %.
-LIMIT = 100.0
+LIMIT = 10.0
 #: ``class`` of the ``comparison`` of the entries that are plotted.
 LIKE_FOR_LIKE = "like_for_like"
 

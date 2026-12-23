@@ -1728,15 +1728,58 @@ PIPELINE_ALT = (
 )
 
 
+#: Stages of the figure in the order of the data flow: picture, title, page of the slot, line.
+STAGES = (
+    (
+        "cloud",
+        "Point cloud",
+        "scene_encoders",
+        "The scene encoder reads the points of the depth image.",
+    ),
+    (
+        "graspness",
+        "Graspness",
+        "proposal",
+        "The network predicts a graspness score for each point. Orange is high.",
+    ),
+    ("seeds", "Seeds", "proposal", "The proposal keeps 1024 points of high graspness."),
+    (
+        "views",
+        "Approach",
+        "view",
+        "The view stage selects one approach direction per seed. The picture shows 90 seeds.",
+    ),
+    (
+        "grasps",
+        "Grasps",
+        "head_loss",
+        "The head predicts angle, depth, width and score. The picture shows the highest-ranked grasp per object.",
+    ),
+)
+
+
 def stages_figure() -> list[str]:
-    """The pictures of the stages of a detector, copied from the home page (docs/index.md)
-    with the paths of the components page."""
-    home = (REPO / "docs" / "index.md").read_text(encoding="utf-8")
-    found = re.search(r'<div class="gp-stages" markdown>\n.*?\n</div>\n\n[^\n]+', home, re.S)
-    if found is None:
-        raise SystemExit("docs/index.md has no pictures of the stages")
-    block = found[0].replace("](assets/", "](../assets/").replace("](slots/", "](")
-    return [*block.split("\n"), "{ .gp-stages__note }", ""]
+    """One picture per stage of a detector, each a link to the page of its slot."""
+
+    def picture(name: str, theme: str) -> str:
+        path = f"../assets/home/stage-{name}-{theme}.webp"
+        return f"![]({path}#only-{theme}){{ loading=lazy width=640 height=512 }}"
+
+    entries = [
+        f"[{picture(name, 'light')}{picture(name, 'dark')}<b>{title}</b><span>{line}</span>]({page}.md)"
+        for name, title, page, line in STAGES
+    ]
+    return [
+        '<div class="gp-stages" markdown>',
+        "",
+        *(part for entry in entries for part in (entry, "")),
+        "</div>",
+        "",
+        "The stages of GSNet with retrained weights on one frame of GraspNet-1Billion. Each picture "
+        "links to the slot of its stage.",
+        "{ .gp-stages__note }",
+        "",
+    ]
 
 
 def pipeline_figure() -> list[str]:

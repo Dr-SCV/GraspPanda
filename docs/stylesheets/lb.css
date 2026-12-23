@@ -301,6 +301,8 @@
 body:has(#lb-b-realsense:checked) .lb-after > .lb-all-realsense,
 body:has(#lb-b-kinect:checked) .lb-after > .lb-all-kinect,
 body:has(#lb-b-graspclutter6d:checked) .lb-after > .lb-all-graspclutter6d { display: block; }
+.md-typeset .lb-scene { margin: 0 0 2.8rem; }
+.md-typeset .lb-scene h2 { margin: 0 0 0.8rem; }
 .md-typeset .lb-rules { margin: 0 0 1.6rem; font-size: 0.7rem; }
 .md-typeset .lb-rules h2 { margin: 0 0 0.6rem; font-size: 0.8rem; font-stretch: 100%; font-weight: 600; letter-spacing: 0; }
 [dir] .md-typeset .lb-rules ul { max-width: 96ch; margin: 0; padding: 0; list-style: none; }

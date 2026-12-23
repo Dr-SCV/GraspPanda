@@ -1,14 +1,12 @@
-/* The film of the home page (overrides/home.html) and the pictures of the detectors.
+/* The film of the home page (overrides/home.html).
  *
- * The film: an H.264 file has no transparency, so the video holds the premultiplied color in
+ * An H.264 file has no transparency, so the video holds the premultiplied color in
  * its upper half and the opacity in its lower half (tools/showcase/encode.py), and a WebGL
  * canvas puts them together over the page. A still picture stands in its place until the first
  * frame is drawn, without WebGL, with reduced data usage, and with
  * `prefers-reduced-motion: reduce` until the reader presses play. The film stops while it is
  * out of view. A change of the color scheme continues at the same time in the other film. The
- * list beside it marks the detector whose grasp is executed, and a click starts its turn.
- *
- * The pictures: a radio group chooses the detector, and its picture fades in over the last. */
+ * list beside it marks the detector whose grasp is executed, and a click starts its turn. */
 (function () {
   "use strict";
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -137,47 +135,5 @@
     new IntersectionObserver(function (seen) { visible = seen[seen.length - 1].isIntersecting; update(); }, { threshold: 0.15 }).observe(root);
   }
 
-  /* ------------------------------------------------------------------ detectors on one scene */
-  function detectors(root) {
-    var stage = root.querySelector("[data-gp-stage]");
-    var choices = Array.prototype.slice.call(root.querySelectorAll("[role=radio]"));
-    var base = stage.getAttribute("data-base"), alt = stage.getAttribute("data-alt");
-    var current = 0, turn = 0;
-    function source(i) { return base + choices[i].getAttribute("data-key") + "-" + scheme() + ".webp"; }
-    function show(i, focus) {
-      var mine = ++turn;
-      current = i;
-      choices.forEach(function (c, k) { c.setAttribute("aria-checked", k === i ? "true" : "false"); c.tabIndex = k === i ? 0 : -1; });
-      if (focus) choices[i].focus();
-      var image = new Image();
-      image.width = 1500; image.height = 900; image.src = source(i);
-      image.alt = alt.replace("{}", choices[i].getAttribute("data-name"));
-      (image.decode ? image.decode() : Promise.resolve()).catch(function () {}).then(function () {
-        if (mine !== turn) return;
-        var old = Array.prototype.slice.call(stage.children);
-        stage.appendChild(image);
-        function clear() { old.forEach(function (el) { el.remove(); }); }
-        if (reduce.matches || !image.animate) return clear();
-        image.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
-        old.forEach(function (el) {
-          var fade = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: "linear", fill: "forwards" });
-          fade.onfinish = function () { el.remove(); };
-        });
-      });
-    }
-    choices.forEach(function (choice, i) {
-      choice.addEventListener("click", function () { show(i); });
-      choice.addEventListener("pointerenter", function () { new Image().src = source(i); });
-      choice.addEventListener("keydown", function (e) {
-        var n = choices.length, to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: n - 1 }[e.key];
-        if (to === undefined) return;
-        e.preventDefault(); show((to + n) % n, true);
-      });
-    });
-    root.classList.add("is-live");
-    onScheme(function () { show(current); });
-  }
-
   document.querySelectorAll("[data-gp-film]").forEach(film);
-  document.querySelectorAll("[data-gp-detectors]").forEach(detectors);
 })();

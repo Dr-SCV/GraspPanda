@@ -133,8 +133,8 @@ def pushed_tags(ref: str) -> dict[str, list[str]]:
 @pytest.mark.parametrize("name", READMES)
 def test_the_readme_shows_the_picture_of_the_quick_start(name):
     """The picture stands below the commands of the quick start, with a description and a
-    caption that names the method, the weights and the scene. It is no ``<picture>``: it has
-    one version."""
+    caption that names the method. The text above the commands names the weights and the
+    scene. It is no ``<picture>``: it has one version."""
     page = text(name)
     (tag,) = re.findall(rf'<img src="resources/{PICTURE}" alt="([^"]+)" width="(\d+)">', page)
     assert tag[0] and int(tag[1]) <= 838, "the README column of GitHub is 838 px wide"
@@ -142,9 +142,9 @@ def test_the_readme_shows_the_picture_of_the_quick_start(name):
     caption = page.split(f"{PICTURE}", 1)[1].split(COLAB)[0]
     assert METHOD in caption and "30" in caption
     if name == readme_tests.ENGLISH:
-        caption = flat(caption)
-        assert "released weights of its authors" in caption
-        assert "synthetic example scene" in caption and "collision filter" in caption
+        assert "collision filter" in flat(caption)
+        shown = f"synthetic example scene with the released weights of {METHOD}"
+        assert shown in flat(page.split(PICTURE)[0])
 
 
 def test_the_picture_is_the_file_that_the_demo_writes():
@@ -196,34 +196,23 @@ def test_the_numbers_of_the_quick_start_are_those_of_the_measured_runs():
 
 @pytest.mark.parametrize("name", READMES)
 def test_the_badges_state_what_the_project_files_state(name):
-    """Tests, documentation, PyPI, Python versions, license, DOI and the notebook, in this
-    order, before the links of the header. The DOI is that of ``CITATION.cff``."""
+    """Tests, PyPI, license, DOI and the notebook, in this order, before the links of the header. The DOI is that of ``CITATION.cff``."""
     header = readme_tests.preamble(name)
     badges = re.findall(r"^\[!\[([^\]]+)\]\(([^)]+)\)\]\(([^)]+)\)$", header, re.M)
     pictures = [picture for _, picture, _ in badges]
     (doi,) = re.findall(r'^doi: "(10\.5281/zenodo\.\d+)"$', text("CITATION.cff"), re.M)
     assert [target for _, _, target in badges] == [
         f"{REPOSITORY}/actions/workflows/test.yml",
-        f"{SITE}/",
         f"https://pypi.org/project/{PROJECT['name']}/",
-        "pyproject.toml",
         "LICENSE",
         f"https://doi.org/{doi}",
         COLAB,
     ]
-    assert pictures[2] == f"https://img.shields.io/pypi/v/{PROJECT['name']}"
-    assert pictures[5] == f"https://zenodo.org/badge/DOI/{doi}.svg"
-    for workflow_file, picture in zip(("test.yml", "docs.yml"), pictures):
-        assert picture == f"{REPOSITORY}/actions/workflows/{workflow_file}/badge.svg?branch=main"
-        assert (REPO / ".github" / "workflows" / workflow_file).is_file()
-    versions = [
-        item.rsplit(" ", 1)[1]
-        for item in PROJECT["classifiers"]
-        if re.fullmatch(r"Programming Language :: Python :: \d+\.\d+", item)
-    ]
-    assert badges[3][0] == "Python " + " | ".join(versions)
-    assert f"python-{'%20%7C%20'.join(versions)}-" in pictures[3]
-    assert f"license-{PROJECT['license'].replace('-', '--')}-" in pictures[4]
+    assert pictures[1] == f"https://img.shields.io/pypi/v/{PROJECT['name']}"
+    assert pictures[3] == f"https://zenodo.org/badge/DOI/{doi}.svg"
+    assert pictures[0] == f"{REPOSITORY}/actions/workflows/test.yml/badge.svg?branch=main"
+    assert (REPO / ".github" / "workflows" / "test.yml").is_file()
+    assert f"license-{PROJECT['license'].replace('-', '--')}-" in pictures[2]
     assert (REPO / NOTEBOOK).is_file()
     assert f"]({COLAB})" in text(QUICK_START)
 

@@ -56,12 +56,12 @@ ENGLISH = "README.md"
 READMES = sorted(path.name for path in REPO.glob("README*.md"))
 #: Level-2 sections of the English README, in order. The Chinese README has the same sections
 #: at the same positions.
-SECTIONS = ("Leaderboard", "Reproductions", "Installation", "Quick start")
+SECTIONS = ("Leaderboard", "Reproductions", "Quick start")
 #: The pictures of a README in order: the stem of their files in ``resources/``.
 PICTURES = ("wordmark-animated", "film", "hero-board", "leaderboard", "families", "agreement")
 #: Pictures with a narrow version for phones and narrow windows: stem → ``(wide, narrow)`` infixes of the files.
 NARROW_PICTURES = {"leaderboard": ("", "-narrow"), "agreement": ("-wide", "-narrow")}
-MAX_LINES = 163
+MAX_LINES = 148
 #: Chinese words of the patterns below, as code points: the numerals 2 to 10 and 100, measure
 #: words, and the nouns method, reproduction, paper, model and detector.
 ZH_NUMERALS = "二两三四五六七八九十百"
@@ -777,8 +777,7 @@ def test_the_versions_of_the_text_are_those_of_the_project(name):
     python = PROJECT["requires-python"].removeprefix(">=")
     (torch,) = [item for item in PROJECT["dependencies"] if item.startswith("torch>=")]
     torch = torch.removeprefix("torch>=")
-    after = section(name, "Installation").split("```")[-1]
-    requirements = after.split(README.BEGIN.format(name="status"))[0]
+    requirements = section(name, "Quick start").split("```")[2].strip().split("\n\n")[0]
     assert re.findall(r"\d+\.\d+", requirements) == [python, torch], name
 
 

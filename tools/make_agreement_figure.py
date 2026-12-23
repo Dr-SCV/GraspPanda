@@ -9,7 +9,7 @@ with the sign reversed where lower is better. The entries and their placement co
 ``tools/render_reproduction_figure.py`` (:func:`load` and :func:`swarm`): retrained entries
 and entries measured in a different setting are not drawn. A filled circle marks released
 weights and a diamond a method without weights. Marks closer than their size share a
-hexagonal grid. An entry beyond +-100 % is drawn at the end of
+hexagonal grid. An entry beyond +-10 % is drawn at the end of
 the axis with an arrowhead and its value. The legend names the kinds of mark that occur.
 
     python -m tools.make_agreement_figure           # requires fontTools
@@ -50,7 +50,7 @@ GAP = 1.2
 class Theme:
     ink: str  # marks, family names and the axis title
     muted: str  # legend, ticks and the ends of the axis
-    rule: str  # grid lines at +-50 and +-100
+    rule: str  # grid lines at half and all of the axis
     band: str  # the strip of a family, and the inside of a ring
     zero: str  # the line at 0
 
@@ -66,7 +66,7 @@ class Layout:
     width: int
     size: float  # text size
     radius: float  # of a mark
-    x0: float  # the axis runs from x0 (-100 %) to x1 (+100 %)
+    x0: float  # the axis runs from x0 to x1, -LIMIT to +LIMIT %
     x1: float
     label: float  # room for the name of a family
 
@@ -191,7 +191,7 @@ def svg(layout: str, theme: str) -> str:
         bands.append(
             f'<rect x="{x0 - 8}" y="{top:.1f}" width="{x1 - x0 + 16}" height="{height:.1f}" rx="6" fill="{c.band}"/>'
         )
-        for value in (-100, -50, 50, 100):
+        for value in (-rrf.LIMIT, -rrf.LIMIT / 2, rrf.LIMIT / 2, rrf.LIMIT):
             grid.append(
                 f'<rect x="{x_of(value) - 0.5:.1f}" y="{top:.1f}" width="1" height="{height:.1f}" fill="{c.rule}"/>'
             )
@@ -233,7 +233,8 @@ def svg(layout: str, theme: str) -> str:
     # axis: ticks, the ends and the title
     y += size + 6
     tick_size = size - 1 if wide else size
-    ticks = (-100, -50, 0, 50, 100) if wide else (-100, 0, 100)
+    half = rrf.LIMIT / 2
+    ticks = (-rrf.LIMIT, -half, 0, half, rrf.LIMIT) if wide else (-rrf.LIMIT, 0, rrf.LIMIT)
     for value in ticks:
         anchor = "middle"
         if not wide and value == ticks[0]:
