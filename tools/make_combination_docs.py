@@ -1678,6 +1678,7 @@ def slots_index(records: Records | None = None) -> str:
         f"images and has one slot of its own, the {' and the '.join(hggd)}. "
         f"{_join_words(for_all)} apply to every method.",
         "",
+        *stages_figure(),
         *pipeline_figure(),
         "",
         "## Slots by method",
@@ -1725,6 +1726,17 @@ PIPELINE_ALT = (
     "of the seed-based skeleton, the image encoder and fixed stages of HGGD, and the "
     "post-processing and training recipe of all methods"
 )
+
+
+def stages_figure() -> list[str]:
+    """The pictures of the stages of a detector, copied from the home page (docs/index.md)
+    with the paths of the components page."""
+    home = (REPO / "docs" / "index.md").read_text(encoding="utf-8")
+    found = re.search(r'<div class="gp-stages" markdown>\n.*?\n</div>\n\n[^\n]+', home, re.S)
+    if found is None:
+        raise SystemExit("docs/index.md has no pictures of the stages")
+    block = found[0].replace("](assets/", "](../assets/").replace("](slots/", "](")
+    return [*block.split("\n"), "{ .gp-stages__note }", ""]
 
 
 def pipeline_figure() -> list[str]:

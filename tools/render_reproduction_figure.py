@@ -382,7 +382,7 @@ class Theme:
     grid: str
     band: str  # ground of every other row, and of a box
     zero: str
-    mark: str  # marks: the ink, so that the color of a mark states no result
+    mark: str  # marks: the slate blue of the bars of the site, the same for every result
     accent: str  # text set as code: the link color of the site
     signal: str  # rules that open a column: the slate blue accent, the link color
 
@@ -405,26 +405,26 @@ def _rgb(color: str) -> tuple[int, int, int]:
 LIGHT = Theme(
     name="light",
     card="#ffffff",
-    card_line="#d4dae1",
+    card_line="#ffffff",
     ink="#191e27",
     muted="#5a6472",
     grid="#e9edf2",
     band="#f3f6f9",
     zero="#5a6472",
-    mark="#191e27",
+    mark="#4d6b8e",
     accent="#3a5d84",
     signal="#3a5d84",
 )
 DARK = Theme(
     name="dark",
-    card="#15191f",
-    card_line="#30363e",
+    card="#0e1116",
+    card_line="#0e1116",
     ink="#e4e8ed",
     muted="#a4adb9",
     grid="#1f242a",
-    band="#1d2229",
+    band="#15191f",
     zero="#a4adb9",
-    mark="#e4e8ed",
+    mark="#80a3cb",
     accent="#8cb0d8",
     signal="#8cb0d8",
 )
@@ -444,7 +444,7 @@ INDENT = 12  # rows under the name of their family
 ROW = 17  # height of a row of the full figure
 HEAD = 32  # height of the name of a family, with the space above it
 MARK = 4.25  # radius of a mark of the full figure
-STEM = 1  # width of the line from zero to a mark
+STEM = 2.5  # width of the line from zero to a mark
 TEXT = 12  # size of the text of the rows
 TICK_SPACING = 56  # least distance between two ticks
 

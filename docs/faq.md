@@ -48,9 +48,9 @@ dataset folder. [Datasets](user_guides/datasets.md) lists the folders, and
 
 ### Does GraspPanda host weights?
 
-The Hugging Face repository [IkariShinji/GraspPanda](https://huggingface.co/IkariShinji/GraspPanda) hosts the retrained
-weights of the library configs, which `grasppanda demo` and `GraspInferencer` download when no
-weights are given, and those of the reproduction scripts, with the license of each folder.
+The Hugging Face repository [IkariShinji/GraspPanda](https://huggingface.co/IkariShinji/GraspPanda)
+hosts the retrained weights of the library configs and of the reproduction scripts, and
+`grasppanda demo` and `GraspInferencer` download those of the library when no weights are given.
 Released weights stay at the source of each method, and each method page gives their link and
 conversion command ([Inference with released weights](get_started/run_a_method.md)).
 

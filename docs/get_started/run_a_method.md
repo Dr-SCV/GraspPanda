@@ -56,11 +56,14 @@ folder.
 | File | Content |
 |---|---|
 | `grasps.npy` | Grasps as a `(G, 17)` float32 array in the layout of `graspnetAPI`, sorted by score, in the camera frame, in meters |
-| `grasps.png` | Point cloud with the 30 grasps of highest score. `--top-k K` sets the number. |
+| `grasps.png` | Observed surface with the 30 grasps of highest score as grippers, colored by score rank from slate to orange. Grasps in the upper third are opaque, the others transparent. `--top-k K` sets the number. |
 | `grasps.gif` | The same view as an animation |
 | `example/` | With `--example`: `depth.png`, `rgb.png`, `mask.png` and `intrinsics.txt` of the scene |
 
 </div>
+
+The pictures show the table in a lighter color. They extend the table where the camera does not
+see it, and close the hidden side of a box down to the table. `grasps.npy` is not affected.
 
 ## Example scene
 

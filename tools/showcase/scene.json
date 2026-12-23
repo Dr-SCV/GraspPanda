@@ -1,0 +1,39 @@
+{
+  "scene": 139,
+  "camera": "realsense",
+  "frame": 0,
+  "friction": 0.8,
+  "retrained": [
+    "GSNet"
+  ],
+  "methods": {
+    "RNGNet": {
+      "grasps": 50,
+      "hold": 40
+    },
+    "FineGrasp": {
+      "grasps": 50,
+      "hold": 43
+    },
+    "EconomicGrasp": {
+      "grasps": 50,
+      "hold": 43
+    },
+    "GSNet": {
+      "grasps": 50,
+      "hold": 39
+    },
+    "HGGD": {
+      "grasps": 50,
+      "hold": 33
+    },
+    "Scale-Balanced-Grasp": {
+      "grasps": 50,
+      "hold": 37
+    },
+    "GraspNet-baseline": {
+      "grasps": 50,
+      "hold": 21
+    }
+  }
+}

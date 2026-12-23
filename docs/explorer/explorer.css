@@ -305,7 +305,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: clamp(32px, 24px + 1.6vw, 40px);  /* the page's title, as the titles of the site */
+  font-size: clamp(32px, 24px + 1.6vw, 40px);  /* the page's title, as the titles of the site */ font-stretch: 80%;
   line-height: 1.15;
   font-weight: 700;
   letter-spacing: -0.03em;

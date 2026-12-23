@@ -24,3 +24,4 @@ repos:
         exclude: ^mkdocs\.yml$
       - id: check-added-large-files
         args: [--maxkb=500]
+        exclude: ^(docs/assets/home|resources)/film-(light|dark)\.(mp4|webp)$

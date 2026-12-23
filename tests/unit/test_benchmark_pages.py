@@ -577,7 +577,8 @@ def test_a_reported_value_has_one_class_on_the_page():
         assert BENCH.compared(found) == (
             BENCH.paired(found) and found.comparison == BENCH.LIKE_FOR_LIKE
         )
-    assert blanked == {("Scale-Balanced-Grasp", "off"), ("Scale-Balanced-Grasp", "on")}
+    names = ("FineGrasp", "Scale-Balanced-Grasp")
+    assert blanked == {(name, setting) for name in names for setting in ("off", "on")}
 
 
 def test_a_leaderboard_has_one_row_per_method():

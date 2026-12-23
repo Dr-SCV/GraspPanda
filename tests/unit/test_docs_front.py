@@ -14,11 +14,13 @@ import json
 import os
 import re
 import shlex
+import struct
 import subprocess
 import sys
 
 import pytest
 import yaml
+from PIL import Image
 
 from grasppanda.config import Config
 
@@ -208,29 +210,94 @@ def test_the_generated_files_of_the_home_page_are_current():
     assert checked.returncode == 0, checked.stdout + checked.stderr
 
 
-def test_the_home_page_includes_the_leaderboard_figure():
-    """The leaderboard band includes the figure of ``tools/make_leaderboard_figure.py``, the
-    only include of the page. Its pictures are copies of the README's under the same
-    description, and on a phone the narrow picture replaces the figure."""
+def test_the_home_page_shows_a_picture_of_each_task_family():
+    """The band of the reproductions links the page of each task family under its title, with
+    a light and a dark picture of the same size and one line on the picture."""
     page = text(HOME)
-    included = re.findall(r'^ *--8<-- "(docs/includes/[\w.]+)"$', page, re.M)
-    assert included == ["docs/includes/home_leaderboard.md"]
-    found = sorted(path.relative_to(REPO).as_posix() for path in DOCS.glob("includes/home_*"))
-    assert found == included, "an include of the home page that the page does not include"
-    include = text(included[0])
-    assert "tools/make_leaderboard_figure.py" in include.splitlines()[0]
-    figure = readme_tests.tool("make_leaderboard_figure")
-    readme = text("README.md")
-    assert f'<img src="resources/leaderboard-light.svg" alt="{figure.ALT}"' in readme
-    for variant in ("light", "dark"):
-        assert (
-            f'<source media="{figure.NARROW}" srcset="assets/leaderboard-narrow-{variant}.svg">'
-            f'<img src="assets/leaderboard-{variant}.svg#only-{variant}" alt="{figure.ALT}"'
-        ) in include
-        for stem in ("leaderboard", "leaderboard-narrow"):
-            name = f"{stem}-{variant}.svg"
-            assert (DOCS / "assets" / name).read_bytes() == (REPO / "resources" / name).read_bytes()
-    assert re.search(r"^## \[Leaderboard\]\(benchmarks/graspnet1b\.md\)$", page, re.M)
+    band = page.split('<div class="gp-families" markdown>')[1].split("</div>")[0]
+    size = r"\{ loading=lazy width=(\d+) height=(\d+) \}"
+    entry = re.compile(
+        rf"^\[!\[\]\(([^)]+)-light\.webp#only-light\){size}!\[\]\(([^)]+)-dark\.webp#only-dark\){size}"
+        r"<b>([^<]+)</b><span>([^<]+)</span>\]\(reproductions/(\w+)\.md\)$",
+        re.M,
+    )
+    found = entry.findall(band)
+    assert {(name, title) for *_, title, _, name in found} == {
+        (name, title) for name, (title, _) in PAGES.FAMILIES.items()
+    }
+    assert len(found) == len(PAGES.FAMILIES)
+    for light, width, height, dark, dark_width, dark_height, _, line, name in found:
+        assert light == dark == f"assets/home/{name}" and line
+        assert (width, height) == (dark_width, dark_height)
+        for scheme in ("light", "dark"):
+            with Image.open(DOCS / f"{light}-{scheme}.webp") as picture:
+                assert picture.size == (int(width), int(height)), (name, scheme)
+    assert re.search(r"^## \[Reproductions\]\(reproductions/index\.md\)$", page, re.M)
+
+
+def test_the_home_page_shows_the_stages_of_a_detector():
+    """The stages stand in the order of the data flow, each with a light and a dark picture
+    of one size and a link to the page of its slot. The components page shows the same."""
+    band = text(HOME).split('<div class="gp-stages" markdown>')[1].split("</div>")[0]
+    entry = re.compile(
+        r"assets/home/stage-(\w+)-(light|dark)\.webp#only-\2\)\{ loading=lazy width=(\d+) height=(\d+)"
+    )
+    found = entry.findall(band)
+    order = ("cloud", "graspness", "seeds", "views", "grasps")
+    assert [(name, scheme) for name, scheme, *_ in found] == [
+        (name, scheme) for name in order for scheme in ("light", "dark")
+    ]
+    for name, scheme, width, height in found:
+        with Image.open(DOCS / f"assets/home/stage-{name}-{scheme}.webp") as picture:
+            assert picture.size == (int(width), int(height)), (name, scheme)
+    components = text("docs/slots/index.md").split('<div class="gp-stages" markdown>')[1]
+    assert components.split("</div>")[0].count("../assets/home/stage-") == len(found)
+
+
+def test_the_home_page_plays_the_film_in_both_color_schemes():
+    """The film has a file and a still picture per color scheme. Color and opacity are stacked,
+    so the video is twice as high as the picture. The list beside it has the detectors of
+    ``tools/showcase/film.json`` with the start of their turns, and the first one is marked."""
+    template = text("overrides/home.html")
+    film = json.loads(tool_of_the_home_page().FILM.read_text(encoding="utf-8"))
+    shown = re.findall(r'data-at="([\d.]+)"([^>]*)><b>([^<]+)</b><small>([^<]+)</small>', template)
+    assert [(name, venue) for *_, name, venue in shown] == [
+        (turn["method"], turn["venue"]) for turn in film["turns"]
+    ]
+    assert [round(float(at) * film["fps"]) for at, *_ in shown] == [
+        turn["first"] for turn in film["turns"]
+    ]
+    assert ["aria-current" in rest for _, rest, *_ in shown] == [True] + [False] * (len(shown) - 1)
+    assert "data-gp-film" in template
+    for scheme in ("light", "dark"):
+        name = f"assets/home/film-{scheme}"
+        assert f"data-{scheme}=\"{{{{ '{name}.mp4' | url }}}}\"" in template
+        assert f"src=\"{{{{ '{name}.webp' | url }}}}\"" in template
+        with Image.open(DOCS / f"{name}.webp") as still:
+            assert still.size == (1440, 756) and still.mode == "RGBA"
+        assert f"data-{scheme}-small=\"{{{{ '{name}-small.mp4' | url }}}}\"" in template
+        for suffix, size in (("", (1440, 2 * 756)), ("-small", (720, 2 * 378))):
+            header = (DOCS / f"{name}{suffix}.mp4").read_bytes()
+            track = header.index(b"tkhd")
+            width, height = struct.unpack(">II", header[track + 80 : track + 88])
+            assert (width >> 16, height >> 16) == size, (scheme, suffix)
+
+
+def test_the_scene_of_the_home_page_has_a_picture_of_each_detector():
+    """The list has the detectors of ``tools/showcase/scene.json`` in the order of the
+    leaderboard, with the counts of the file and a picture per color scheme."""
+    home = tool_of_the_home_page()
+    data = json.loads(home.SCENE.read_text(encoding="utf-8"))
+    shown = re.findall(
+        r'class="gp-scene__opt" data-key="([^"]+)" data-name="([^"]+)".*?<span>(\d+) of (\d+)</span>',
+        text("overrides/home.html"),
+    )
+    assert {name for _, name, *_ in shown} == set(data["methods"])
+    for key, name, hold, grasps in shown:
+        assert key == home.slug(name)
+        assert data["methods"][name] == {"grasps": int(grasps), "hold": int(hold)}
+        for scheme in ("light", "dark"):
+            assert (DOCS / f"{home.PICTURES}{key}-{scheme}.webp").is_file(), (key, scheme)
 
 
 def tool_of_the_home_page():
@@ -304,7 +371,7 @@ def test_the_caption_of_the_home_rows_keeps_the_height_of_the_longest():
     captions = [board["caption"] for board in data["boards"]]
     assert [html.unescape(caption) for caption in shown] == captions[:1]
     assert [html.unescape(caption) for caption in copies] == captions
-    assert "<noscript><style>.gp-hero__seg { display: none; }</style></noscript>" in template
+    assert "<noscript><style>.gp-hero__seg, " in template  # the switch needs the script
 
 
 def test_the_heading_of_the_home_page_is_the_tagline_of_the_project():
@@ -324,7 +391,8 @@ def test_the_heading_of_the_home_page_is_the_tagline_of_the_project():
 
 def test_the_home_page_links_the_entry_pages_and_the_quick_start():
     """The documentation band lists each entry page with one line on what it holds. The
-    slate field has one action, the quick start, and loads the script of its rows."""
+    slate field has one action, the quick start. The page loads the scripts of the film and of
+    the rows."""
     page = text(HOME)
     band = page.split('<div class="gp-paths" markdown>')[1].split("</div>")[0]
     entries = re.findall(r"^\[([^<\]]+?) <span>[^<]+</span>\]\(([^)]+)\)$", band, re.M)
@@ -335,12 +403,13 @@ def test_the_home_page_links_the_entry_pages_and_the_quick_start():
     assert families in page
     template = text("overrides/home.html")
     links = re.findall(r'href="\{\{ \'([^\']+)\' \| url \}\}"', template)
-    assert links == ["get_started/"]
+    assert links == ["get_started/", "benchmarks/graspnet1b/", "benchmarks/graspnet1b/"]
     assert template.count('class="gp-poster__action"') == 1
     for link in links:
         assert (DOCS / link / "index.md").is_file() or (DOCS / f"{link[:-1]}.md").is_file(), link
     scripts = re.findall(r'<script src="\{\{ \'([^\']+)\' \| url \}\}"', template)
-    assert scripts == ["javascripts/hero.js"] and (DOCS / scripts[0]).is_file()
+    assert scripts == ["javascripts/film.js", "javascripts/hero.js"]
+    assert all((DOCS / script).is_file() for script in scripts)
 
 
 def test_the_faces_of_the_site_are_served_with_their_license():

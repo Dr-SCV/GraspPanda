@@ -11,6 +11,23 @@ A grasp detector in GraspPanda is a sequence of stages. Each stage is a **slot**
 
 The seed-based methods share one skeleton and its slots. HGGD reads images and has one slot of its own, the image encoder. Post-processing and the training recipe apply to every method.
 
+<div class="gp-stages" markdown>
+
+[![](../assets/home/stage-cloud-light.webp#only-light){ loading=lazy width=640 height=512 }![](../assets/home/stage-cloud-dark.webp#only-dark){ loading=lazy width=640 height=512 }<b>Point cloud</b><span>The scene encoder reads the points of the depth image.</span>](scene_encoders.md)
+
+[![](../assets/home/stage-graspness-light.webp#only-light){ loading=lazy width=640 height=512 }![](../assets/home/stage-graspness-dark.webp#only-dark){ loading=lazy width=640 height=512 }<b>Graspness</b><span>The network predicts a graspness score for each point. Orange is high.</span>](proposal.md)
+
+[![](../assets/home/stage-seeds-light.webp#only-light){ loading=lazy width=640 height=512 }![](../assets/home/stage-seeds-dark.webp#only-dark){ loading=lazy width=640 height=512 }<b>Seeds</b><span>The proposal keeps 1024 points of high graspness.</span>](proposal.md)
+
+[![](../assets/home/stage-views-light.webp#only-light){ loading=lazy width=640 height=512 }![](../assets/home/stage-views-dark.webp#only-dark){ loading=lazy width=640 height=512 }<b>Approach</b><span>The view stage selects one approach direction per seed. The picture shows 90 seeds.</span>](view.md)
+
+[![](../assets/home/stage-grasps-light.webp#only-light){ loading=lazy width=640 height=512 }![](../assets/home/stage-grasps-dark.webp#only-dark){ loading=lazy width=640 height=512 }<b>Grasps</b><span>The head predicts angle, depth, width and score. The picture shows the highest-ranked grasp per object.</span>](head_loss.md)
+
+</div>
+
+The stages of GSNet with retrained weights on one frame of GraspNet-1Billion. Each picture links to the slot of its stage.
+{ .gp-stages__note }
+
 [![Pipeline of the two detector families on GraspNet-1Billion and GraspClutter6D: the slots of the seed-based skeleton, the image encoder and fixed stages of HGGD, and the post-processing and training recipe of all methods](../assets/pipeline.png#only-light)](../assets/pipeline.png)
 [![Pipeline of the two detector families on GraspNet-1Billion and GraspClutter6D: the slots of the seed-based skeleton, the image encoder and fixed stages of HGGD, and the post-processing and training recipe of all methods](../assets/pipeline-dark.png#only-dark)](../assets/pipeline-dark.png)
 

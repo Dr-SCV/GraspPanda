@@ -5,7 +5,7 @@ looked up below ``$GRASPPANDA_CACHE`` (they are converted author checkpoints und
 non-commercial licences, or weights trained on such data, and are not committed)::
 
     runs/author_ckpt_smoke/{baseline_rs,sbg_rs,hggd_rs}.pth
-    weights/converted/{gsnet_local_enhanced_rs_e18,economicgrasp_author_kinect}.pth
+    weights/converted/{gsnet_sunet14_g1b-realsense_10e_seed0,economicgrasp_author_kinect}.pth
 
 What is compared, and how tightly.
 
@@ -55,7 +55,7 @@ METHODS = {
     ),
     "gsnet": (
         "gsnet/gsnet_sunet14_g1b-realsense_10e",
-        "weights/converted/gsnet_local_enhanced_rs_e18.pth",
+        "weights/converted/gsnet_sunet14_g1b-realsense_10e_seed0.pth",
         "realsense",
         True,
     ),

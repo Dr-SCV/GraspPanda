@@ -64,7 +64,7 @@ Retrained weights, which load without conversion:
 
 | Config | File | SHA-256 |
 |---|---|---|
-| `hggd_r34w8_g1b-realsense_15e` | [`hggd_r34w8_g1b-realsense_15e_labels-1cm-30deg_seed0.pth`](https://huggingface.co/IkariShinji/GraspPanda/blob/main/library/hggd/hggd_r34w8_g1b-realsense_15e_labels-1cm-30deg_seed0.pth) | `71b91709aaed24e2e6c9a8364db2c350bb50969007383f97391edb1393c7b07f` |
+| `hggd_r34w8_g1b-realsense_15e`, `hggd_r34w8_g1b-realsense-to-gc6d-d435_15e` | [`hggd_r34w8_g1b-realsense_15e_labels-1cm-30deg_seed0.pth`](https://huggingface.co/IkariShinji/GraspPanda/blob/main/library/hggd/hggd_r34w8_g1b-realsense_15e_labels-1cm-30deg_seed0.pth) | `71b91709aaed24e2e6c9a8364db2c350bb50969007383f97391edb1393c7b07f` |
 | `hggd_r34w8_g1b-kinect_15e` | [`hggd_r34w8_g1b-kinect_15e_labels-1cm-30deg_seed0.pth`](https://huggingface.co/IkariShinji/GraspPanda/blob/main/library/hggd/hggd_r34w8_g1b-kinect_15e_labels-1cm-30deg_seed0.pth) | `62e8841991d5b88c8e8ffe63c24754654f98cfc41848f2f8b564f344b600074d` |
 
 License: CC BY-NC-SA 4.0. The weights are trained on GraspNet-1Billion (CC BY-NC-SA 4.0).

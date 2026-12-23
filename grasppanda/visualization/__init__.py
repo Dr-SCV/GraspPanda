@@ -2,6 +2,7 @@
 
 from .render import (
     Camera,
+    SceneRenderer,
     fit_camera,
     gripper_segments,
     orbit_cameras,
@@ -12,6 +13,7 @@ from .render import (
 
 __all__ = [
     "Camera",
+    "SceneRenderer",
     "fit_camera",
     "gripper_segments",
     "orbit_cameras",

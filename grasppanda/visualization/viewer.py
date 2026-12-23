@@ -1,7 +1,7 @@
 """An interactive window for a cloud and its grasps, for machines that have a display.
 
-The pictures of this package come from :mod:`.render`, which needs nothing but NumPy
-and Pillow. This module adds a viewer one can turn with the mouse. It uses Open3D, an
+The pictures of this package come from :mod:`.render`, which needs no display and no optional
+dependency. This module adds a viewer one can turn with the mouse. It uses Open3D, an
 optional dependency (``pip install -e ".[vis]"``) that is imported only when a
 window is actually opened.
 """
@@ -50,7 +50,7 @@ def wireframe(
     Returns:
         ``(V, 3)`` vertices, ``(L, 2)`` vertex index pairs and ``(L, 3)`` colours in
         ``[0, 1]``: four lines (two fingers, palm, stem) per grasp, coloured by score
-        rank from red (lowest shown) to green (highest).
+        rank from slate (lowest shown) to orange (highest).
     """
     chosen = grasps.sort_by_score()
     if top_k is not None:

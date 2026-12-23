@@ -84,7 +84,7 @@ def test_wireframe_holds_four_lines_per_shown_grasp_best_first():
     assert vertices.shape == (16, 3) and pairs.shape == (8, 2) and tint.shape == (8, 3)
     assert pairs.tolist()[:2] == [[0, 1], [2, 3]]
     assert np.allclose(vertices[1], [0.04 + 0.02, -0.03, 0.5])  # the best grasp's left fingertip
-    assert tint[0, 1] > tint[0, 0] and tint[-1, 0] > tint[-1, 1]  # best green, last shown red
+    assert tint[0, 0] > tint[0, 2] and tint[-1, 2] > tint[-1, 0]  # best orange, last slate
     assert tint.min() >= 0.0 and tint.max() <= 1.0
 
 

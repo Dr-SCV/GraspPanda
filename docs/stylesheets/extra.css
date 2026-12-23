@@ -574,6 +574,32 @@ body:has(.gp-poster) :is(.gp-sections__link, .md-header__button.md-icon, .md-sou
   .md-typeset .gp-index dd { padding-top: 0.15rem; }
 }
 
+/* The same list with a picture in front of each page. */
+.md-typeset .gp-index--pictures dl { grid-template-columns: 22rem minmax(0, 1fr); max-width: none; }
+.md-typeset .gp-index--pictures dt a { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 1.2rem; align-items: center; }
+.md-typeset .gp-index--pictures img { width: 100%; height: auto; vertical-align: top; }
+.md-typeset .gp-index--pictures dd { display: flex; flex-direction: column; justify-content: center; }
+@media screen and (max-width: 76.1875em) {
+  .md-typeset .gp-index--pictures dl { grid-template-columns: minmax(0, 1fr); }
+  .md-typeset .gp-index--pictures dt { padding-bottom: 0; border-bottom: 0; }
+  .md-typeset .gp-index--pictures dd { padding-top: 0.15rem; }
+}
+@media screen and (max-width: 44.9375em) {
+  .md-typeset .gp-index--pictures dt { padding-right: 0; }
+  .md-typeset .gp-index--pictures dt a { grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0.8rem; }
+}
+
+/* The methods of the library as cards. */
+.gp-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 2rem 1.6rem; margin: 1.6rem 0 0; }
+.md-typeset .gp-cards p { max-width: none; margin: 0; }
+.md-typeset .gp-cards a { display: block; color: var(--gp-ink); text-decoration: none; }
+.md-typeset .gp-cards img { width: 100%; height: auto; vertical-align: top; }
+.gp-cards b, .gp-cards span { display: block; }
+.gp-cards b { margin-top: 0.4rem; font-size: 1.05rem; font-stretch: 80%; font-weight: 750; line-height: 1.2; }
+.gp-cards span { margin-top: 0.2rem; font-size: var(--gp-text-sm); line-height: 1.5; color: var(--gp-muted); }
+.gp-cards a:is(:hover, :focus-visible) b { color: var(--gp-link); }
+.md-typeset .gp-cards__note { margin: 1.4rem 0 0; font-size: var(--gp-text-sm); color: var(--gp-muted); }
+
 /* The settings line under the title of a component page: plain text, muted. */
 .md-typeset .gp-meta { margin-top: -0.4em; color: var(--gp-muted); }
 .md-typeset .gp-meta code { color: var(--gp-ink); }
@@ -583,6 +609,45 @@ body:has(.gp-poster) :is(.gp-sections__link, .md-header__button.md-icon, .md-sou
 .md-typeset img.gp-shot, .md-typeset img[src$="explore-run.webp"] {
   border: 1px solid var(--gp-line); border-radius: var(--gp-radius);
 }
+
+/* The picture beside the introduction of a method page or a page of a task family. */
+.md-typeset .gp-lead { float: right; width: min(48%, 34rem); margin: -3.4rem 0 1.2rem 2rem; text-align: left; }
+.md-typeset .gp-lead p { margin: 0; }
+.md-typeset .gp-lead img { width: 100%; height: auto; vertical-align: top; }
+.md-typeset .gp-lead figcaption { max-width: none; margin: 0.4rem 0 0; font-size: var(--gp-text-sm); font-style: normal; line-height: 1.5; color: var(--gp-muted); }
+.md-typeset .gp-lead ~ :is(h2, .md-typeset__scrollwrap, .md-typeset__table) { clear: both; }
+@media screen and (max-width: 59.9375em) {
+  .md-typeset .gp-lead { float: none; width: auto; margin: 0 0 1.4rem; }
+}
+
+/* Two pictures side by side. The wipe holds two maps of one view: the paragraph on top is cut at
+ * --gp-wipe, and a transparent range input over both moves the border. */
+.gp-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem; max-width: 60rem; margin: 1.2rem 0 2rem; }
+.md-typeset .gp-pair figure { width: auto; margin: 0; text-align: left; }
+.md-typeset .gp-pair p { margin: 0; }
+.md-typeset .gp-pair img { width: 100%; height: auto; vertical-align: top; }
+.md-typeset .gp-pair figcaption { max-width: none; margin: 0.5rem 0 0; font-size: var(--gp-text-sm); font-style: normal; line-height: 1.5; color: var(--gp-muted); }
+.gp-wipe { --gp-wipe: 50%; position: relative; overflow: hidden; border-radius: 0.3rem; }
+.gp-wipe > p + p { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--gp-wipe)) 0 0); }
+.gp-wipe::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: var(--gp-wipe); width: 2px; margin-left: -1px;
+  background-color: #f26a1b; pointer-events: none;
+}
+.gp-wipe input {
+  position: absolute; inset: 0; z-index: 1; width: calc(100% + 2rem); height: 100%; margin: 0 -1rem;
+  appearance: none; background: none; cursor: ew-resize; touch-action: pan-y;
+}
+.gp-wipe input::-webkit-slider-thumb {
+  appearance: none; width: 2rem; height: 2rem; border: 0; border-radius: 50%;
+  background: #f26a1b radial-gradient(circle, #ffffff 0 0.22rem, transparent 0.25rem); box-shadow: 0 1px 6px rgb(0 0 0 / 30%);
+}
+.gp-wipe input::-moz-range-thumb {
+  width: 2rem; height: 2rem; border: 0; border-radius: 50%;
+  background: #f26a1b radial-gradient(circle, #ffffff 0 0.22rem, transparent 0.25rem); box-shadow: 0 1px 6px rgb(0 0 0 / 30%);
+}
+.gp-wipe input:focus-visible { outline: none; }
+.gp-wipe:has(input:focus-visible) { outline: 2px solid var(--gp-link); outline-offset: 2px; }
+@media screen and (max-width: 44.9375em) { .gp-pair { grid-template-columns: minmax(0, 1fr); } }
 
 /* ------------------------------------------------------------------ home: poster
  * overrides/home.html. A slate field under the header of the same color: the tagline, whose
@@ -607,7 +672,7 @@ body:has(.gp-poster) :is(.gp-sections__link, .md-header__button.md-icon, .md-sou
   font-weight: 850; line-height: 0.78; letter-spacing: -0.025em; white-space: nowrap;
 }
 .gp-poster__close {
-  display: flex; align-items: center; justify-content: space-between; gap: 2.4rem; margin-top: 1.5rem;
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 2.4rem; margin-top: 0.6rem;
 }
 .gp-poster__close p {
   max-width: 68ch; margin: 0; font-size: var(--gp-home-body); line-height: 1.5; color: var(--gp-on-poster);
@@ -625,6 +690,69 @@ body:has(.gp-poster) :is(.gp-sections__link, .md-header__button.md-icon, .md-sou
 @media screen and (max-width: 44.9375em) {
   .gp-poster__inner { padding: 1.1rem 0.8rem 1.6rem; }
   .gp-poster__close { flex-direction: column; align-items: flex-start; gap: 1.2rem; margin-top: 1.4rem; }
+}
+
+/* ------------------------------------------------------------------ home: film
+ * The robot stands in front of the giant line. The frame has the size of the film and its
+ * width leaves room for the line below it in a low window. docs/javascripts/film.js draws the
+ * frames on the canvas; the picture stands in until then. */
+.gp-film { position: relative; width: min(100%, calc((100vh - 13rem) * 1.905)); margin: -13.6cqi auto 0; aspect-ratio: 1440 / 756; }
+.gp-film :is(img, canvas) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.gp-film canvas { opacity: 0; }
+.gp-film.is-live canvas { opacity: 1; }
+.gp-film.is-live img { visibility: hidden; }
+[data-md-color-scheme="default"] .gp-film .gp-only-dark,
+[data-md-color-scheme="slate"] .gp-film .gp-only-light { display: none; }
+.gp-film__note {
+  position: absolute; right: calc((100% - 100cqi) / 2 + 2.6rem); bottom: 0.75rem; max-width: 17rem; text-wrap: balance; margin: 0; font-size: 0.7rem; line-height: 1.45;
+  text-align: right; color: var(--gp-on-poster-muted);
+}
+.gp-film .gp-film__turns { position: absolute; left: calc((100% - 100cqi) / 2); bottom: 0.55rem; margin: 0; padding: 0; list-style: none; }
+.gp-film .gp-film__turns li { margin: 0; }
+.gp-film__turns button {
+  position: relative; display: flex; align-items: baseline; gap: 0.5rem; padding: 0.24rem 0.5rem 0.24rem 0; font-size: 0.8rem; line-height: 1.35;
+  color: var(--gp-on-poster-muted); cursor: pointer; border-radius: 2px; transition: color 200ms var(--gp-ease), transform 320ms var(--gp-spring, var(--gp-ease));
+}
+.gp-film__turns button::before {
+  content: ""; position: absolute; left: -0.75rem; top: 0.42rem; bottom: 0.42rem; width: 3px; background: var(--gp-tick, #e8641b); border-radius: 2px;
+  transform: scaleY(0); transition: transform 260ms var(--gp-ease);
+}
+.gp-film__turns b { font-weight: 600; }
+.gp-film__turns small { font-size: 0.7rem; opacity: 0; transition: opacity 200ms var(--gp-ease); }
+.gp-film__turns button:is(:hover, :focus-visible) { color: var(--gp-on-poster); }
+.gp-film__turns button:disabled { cursor: default; }
+.gp-film__turns button:disabled:hover:not([aria-current]) { color: var(--gp-on-poster-muted); }
+.gp-film__turns [aria-current] { color: var(--gp-on-poster); transform: translateX(0.75rem); }
+.gp-film__turns [aria-current]::before { transform: none; }
+.gp-film__turns [aria-current] small { opacity: 1; }
+@media screen and (min-width: 60em) and (max-height: 42em) {
+  .gp-film__turns button { padding-block: 0.08rem; }
+  .gp-film__turns button::before { top: 0.2rem; bottom: 0.2rem; }
+}
+@media (prefers-reduced-motion: reduce) { .gp-film__turns :is(button, button::before, small) { transition: none; } }
+.gp-film__toggle {
+  position: absolute; right: calc((100% - 100cqi) / 2); bottom: 0.4rem; display: grid; place-items: center; width: 2.2rem; height: 2.2rem;
+  color: var(--gp-on-poster-muted); border-radius: 999px; cursor: pointer; transition: color 160ms var(--gp-ease), background-color 160ms var(--gp-ease);
+}
+.gp-film__toggle[hidden] { display: none; }
+.gp-film__toggle:is(:hover, :focus-visible) { color: var(--gp-on-poster); background-color: var(--gp-well); }
+.gp-film__toggle::before {
+  content: ""; width: 0.7rem; height: 0.8rem; background: currentColor;
+  clip-path: polygon(0 0, 32% 0, 32% 100%, 0 100%, 0 0, 68% 0, 100% 0, 100% 100%, 68% 100%, 68% 0);
+}
+.gp-film.is-paused .gp-film__toggle::before { clip-path: polygon(12% 0, 100% 50%, 12% 100%); }
+@media screen and (max-width: 59.9375em) {
+  .gp-film { margin-bottom: 3.6rem; }
+  .gp-film__toggle { right: 0; top: calc(100% + 0.1rem); bottom: auto; }
+  .gp-film__note { right: auto; left: 0; top: calc(100% + 0.3rem); bottom: auto; max-width: 80%; text-align: left; }
+}
+@media screen and (max-width: 44.9375em) {
+  .gp-film { width: 150%; margin: -9cqi 0 6.4rem -31%; }
+  .gp-film__toggle { right: 13%; top: calc(100% + 0.1rem); bottom: auto; }
+  .gp-film .gp-film__turns { left: 20.7%; top: calc(100% + 0.1rem); bottom: auto; }
+  .gp-film__turns li:not(:has([aria-current])) { display: none; }
+  .gp-film__turns [aria-current] { pointer-events: none; }
+  .gp-film__note { right: auto; left: 20.7%; top: calc(100% + 2.1rem); bottom: auto; max-width: 56%; text-align: left; }
 }
 
 /* ------------------------------------------------------------------ home: leaderboard rows
@@ -646,6 +774,9 @@ body:has(.gp-poster) :is(.gp-sections__link, .md-header__button.md-icon, .md-sou
   font-feature-settings: "kern", "tnum";
 }
 .gp-hero p { margin: 0; }
+.gp-band--rows > h2 { color: var(--gp-ink); }
+.gp-band--rows .gp-hero { margin-top: 0; }
+.gp-band--rows .gp-hero__tick { box-shadow: 0 0 0 1.5px var(--gp-bg); }
 
 /* The benchmarks are a segmented control in a well; the pill and the ink copy of the labels
  * above it are clipped to the choice. */
@@ -729,6 +860,40 @@ body:has(.gp-poster) :is(.gp-sections__link, .md-header__button.md-icon, .md-sou
 }
 @media (prefers-reduced-motion: reduce) { .gp-hero__opt { transition: none; } }
 
+/* ------------------------------------------------------------------ home: one scene, each detector
+ * The picture of a detector on a slate field and the list that chooses it. */
+.gp-band--scene { overflow: hidden; color: var(--gp-on-band); background-color: var(--gp-band); }
+.gp-scene { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 2.4rem; align-items: center; }
+.gp-scene__stage { position: relative; aspect-ratio: 5 / 3; margin-left: -3%; }
+.gp-scene__stage img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+[data-md-color-scheme="default"] .gp-scene .gp-only-dark,
+[data-md-color-scheme="slate"] .gp-scene .gp-only-light { display: none; }
+.gp-scene__opt {
+  position: relative; display: flex; align-items: baseline; justify-content: space-between; width: 100%;
+  padding: 0.62rem 0 0.72rem; font: inherit; color: var(--gp-band-muted); text-align: left; cursor: pointer;
+  border-bottom: 1px solid var(--gp-band-line); transition: color 160ms var(--gp-ease);
+}
+.gp-scene__opt b { font-size: 1.2rem; font-stretch: 72%; font-weight: 750; line-height: 1.1; letter-spacing: -0.01em; }
+.gp-scene__opt span { font-size: var(--gp-text-body); font-variant-numeric: tabular-nums; }
+.gp-scene__opt i {
+  position: absolute; left: 0; bottom: -2px; width: 100%; height: 3px; background: var(--gp-bar); border-radius: 2px;
+  transform: scaleX(0); transform-origin: 0 50%; transition: transform 320ms var(--gp-ease);
+}
+.gp-scene__opt:is(:hover, [aria-checked="true"]) { color: var(--gp-on-band); }
+.gp-scene__opt[aria-checked="true"] i { transform: scaleX(var(--share)); }
+.gp-scene:not(.is-live) .gp-scene__opt { cursor: default; }
+.gp-scene__side > p { margin: 1.4rem 0 0; font-size: 0.75rem; line-height: 1.5; color: var(--gp-band-muted); }
+.gp-scene__hold, .gp-scene__fail { font-weight: 650; }
+.gp-scene__hold { color: var(--gp-band-link); }
+.gp-scene__fail { color: var(--gp-scene-fail); }
+[data-md-color-scheme="default"] { --gp-scene-fail: #b34508; }
+[data-md-color-scheme="slate"] { --gp-scene-fail: #ff8a2e; }
+@media screen and (max-width: 59.9375em) {
+  .gp-scene { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
+  .gp-scene__stage { margin: 0 -8%; }
+}
+@media (prefers-reduced-motion: reduce) { .gp-scene__opt, .gp-scene__opt i { transition: none; } }
+
 /* ------------------------------------------------------------------ home: bands
  * The sections of docs/index.md: the leaderboard figure on the page's ground, then the entry
  * pages of the documentation on a band of the slate field. */
@@ -745,11 +910,46 @@ body:has(.gp-poster) :is(.gp-sections__link, .md-header__button.md-icon, .md-sou
 }
 .gp-band > h2 a:is(:hover, :focus-visible) { color: inherit; text-decoration: none; }
 .gp-band > h2 a:is(:hover, :focus-visible)::after { transform: translateX(0.25rem); }
-.gp-board-figure { max-width: 41rem; }
-.gp-board-figure picture, .gp-board-figure img { display: block; width: 100%; height: auto; }
 
-.gp-band--paths { color: var(--gp-on-band); background-color: var(--gp-band); }
-.gp-band--paths > h2 { color: var(--gp-on-band); }
+/* The stages of a detector, left to right. On a phone the row scrolls. */
+.gp-stages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.2rem; margin: 0 -1rem; }
+.md-typeset .gp-index ~ .gp-stages, article > .gp-stages { margin-inline: -0.8rem; }
+.gp-stages > p { margin: 0; }
+.md-typeset .gp-stages a { display: block; color: var(--gp-ink); text-decoration: none; }
+.md-typeset .gp-stages img { width: 100%; height: auto; vertical-align: top; }
+.gp-stages b, .gp-stages span { display: block; padding: 0 1rem; }
+.gp-stages b { margin-top: 0.3rem; font-size: 1.2rem; font-stretch: 72%; font-weight: 780; line-height: 1.1; letter-spacing: -0.01em; }
+.gp-stages span { margin-top: 0.3rem; font-size: 0.75rem; line-height: 1.5; color: var(--gp-muted); }
+.gp-stages a:is(:hover, :focus-visible) b { color: var(--gp-link); }
+.md-typeset .gp-stages__note { margin: 1.6rem 0 0; font-size: 0.75rem; color: var(--gp-muted); }
+@media screen and (max-width: 59.9375em) {
+  .gp-stages { grid-template-columns: repeat(5, 15rem); overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
+  .gp-stages > p { scroll-snap-align: start; }
+}
+
+/* One picture per task family: a wide first row, then smaller ones. */
+.gp-families { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3rem 1.6rem; }
+.gp-families > p { grid-column: span 2; margin: 0; }
+.gp-families > p:nth-child(-n + 2), .gp-families > p:nth-child(n + 6) { grid-column: span 3; }
+.md-typeset .gp-families a { display: block; color: var(--gp-ink); text-decoration: none; }
+.md-typeset .gp-families img {
+  width: 100%; height: auto; vertical-align: top; transition: transform 240ms var(--gp-ease);
+}
+.gp-families b, .gp-families span { display: block; }
+.gp-families b {
+  margin-top: 0.4rem; font-size: 1.2rem; font-stretch: 72%; font-weight: 780; line-height: 1.1; letter-spacing: -0.01em;
+}
+.gp-families span { margin-top: 0.3rem; font-size: var(--gp-text-body); line-height: 1.5; color: var(--gp-muted); }
+@media (hover: hover) { .md-typeset .gp-families a:hover img { transform: scale(1.025); } }
+.gp-families a:is(:hover, :focus-visible) b { color: var(--gp-link); }
+@media screen and (max-width: 44.9375em) {
+  .gp-families { gap: 2rem 1rem; }
+  .gp-families > p:nth-child(n) { grid-column: span 6; }
+}
+@media (prefers-reduced-motion: reduce) { .md-typeset .gp-families img { transition: none; } }
+
+.gp-band--families { background-color: var(--gp-band); }
+.gp-band--families > h2 { color: var(--gp-on-band); }
 .gp-paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.4rem; }
 .gp-paths > p { margin: 0; }
 .gp-paths a {

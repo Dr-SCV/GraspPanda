@@ -326,8 +326,14 @@ def test_the_method_pages_are_current_and_have_their_structure():
         # the title equals the navigation label
         assert f"- {method}: methods/{stem}.md" in nav
         assert tuple(line for line in page.splitlines() if line.startswith("## ")) == SECTIONS
-        # one paragraph and the links stand between the title and the first section
-        head = page.split(f"# {method}\n")[1].split("## ")[0].strip().split("\n\n")
+        # the picture, one paragraph and the links stand between the title and the first section
+        head = page.split(f"# {method}\n")[1].split("## ")[0].strip()
+        picture, head = head.split("</figure>")
+        assert picture.startswith('<figure class="gp-lead" markdown>'), method
+        for target in re.findall(r"\]\(([^)#]+)#only-(?:light|dark)\)", picture):
+            assert (REPO / "docs" / "methods" / target).resolve().is_file(), (method, target)
+        assert picture.count("#only-light") == picture.count("#only-dark") == 1, method
+        head = head.strip().split("\n\n")
         assert len(head) == 2 and head[0].startswith(f"{method} (")
         assert "[Paper](" in head[1] and "[Config folder](" in head[1]
         # every slot keeps its anchor (the component pages link it), inside its fold
@@ -672,11 +678,12 @@ def test_the_methods_overview_and_the_requirements_table_are_computed():
     assert "\n# Library methods\n" in index
     assert '--8<-- "docs/includes/choose_method.md"' in index
     assert "{: #what-each-method-ships }" in index  # the config READMEs link it
-    # the methods in page order, each with its venue
+    # the methods in page order, each a card with its picture and its venue
     order = [
-        index.index(f"- [{info.name}]({info.folder}.md) ({info.venue}): ")
+        index.index(f"<b>{info.name}</b>]({info.folder}.md)\n<span>{info.venue}. ")
         for info in chips.methods()
     ]
+    assert index.count("#only-light)") == index.count("#only-dark)") == len(order)
     assert order == sorted(order)
     # the table of weights and configs agrees with the names of the config files
     for info in chips.methods():

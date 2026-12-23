@@ -20,6 +20,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from PIL import Image
 
 try:  # Python 3.11+
     import tomllib
@@ -57,10 +58,10 @@ READMES = sorted(path.name for path in REPO.glob("README*.md"))
 #: at the same positions.
 SECTIONS = ("Leaderboard", "Reproductions", "Installation", "Quick start")
 #: The pictures of a README in order: the stem of their files in ``resources/``.
-PICTURES = ("wordmark-animated", "hero-board", "leaderboard", "agreement")
+PICTURES = ("wordmark-animated", "film", "hero-board", "leaderboard", "families", "agreement")
 #: Pictures with a narrow version for phones and narrow windows: stem → ``(wide, narrow)`` infixes of the files.
 NARROW_PICTURES = {"leaderboard": ("", "-narrow"), "agreement": ("-wide", "-narrow")}
-MAX_LINES = 141
+MAX_LINES = 163
 #: Chinese words of the patterns below, as code points: the numerals 2 to 10 and 100, measure
 #: words, and the nouns method, reproduction, paper, model and detector.
 ZH_NUMERALS = "二两三四五六七八九十百"
@@ -378,9 +379,10 @@ def test_the_status_line_counts_the_methods_and_the_rows_of_the_family_tables():
 
 @pytest.mark.parametrize("name", READMES)
 def test_the_pictures_of_a_readme_have_a_light_and_a_dark_version(name):
-    """The wordmark, the hero, the leaderboard and the reproductions figure, in this order.
-    Each has a dark source; the hero, the leaderboard and the reproductions figure have a
-    narrow one for windows narrower than 1280 px, the first source that fits."""
+    """The wordmark, the film, the hero, the leaderboard, the sheet of the task families and the
+    reproductions figure, in this order. Each has a dark source; the hero, the leaderboard and
+    the reproductions figure have a narrow one for windows narrower than 1280 px, and the sheet
+    one for windows narrower than 768 px, the first source that fits."""
     found = pictures(name)
     assert len(found) == len(PICTURES), name
     for (sources, image), stem in zip(found, PICTURES, strict=True):
@@ -389,6 +391,22 @@ def test_the_pictures_of_a_readme_have_a_light_and_a_dark_version(name):
         if stem == "wordmark-animated":
             assert sources == [(README.DARK, f"resources/{stem}-dark.svg")]
             assert image["src"] == f"resources/{stem}.svg"
+        elif stem == "film":
+            still = "(prefers-reduced-motion: reduce)"
+            assert sources == [
+                (f"{still} and {README.DARK}", "resources/film-dark-still.webp"),
+                (still, "resources/film-light-still.webp"),
+                (README.DARK, "resources/film-dark.webp"),
+            ]
+            assert image["src"] == "resources/film-light.webp"
+        elif stem == "families":
+            phone = "(max-width: 47.9375em)"
+            assert sources == [
+                (f"{README.DARK} and {phone}", "resources/families-narrow-dark.webp"),
+                (phone, "resources/families-narrow-light.webp"),
+                (README.DARK, "resources/families-wide-dark.webp"),
+            ]
+            assert image["src"] == "resources/families-wide-light.webp"
         elif stem == "hero-board":
             assert sources == README.hero_sources()
             assert image["src"] == f"resources/{stem}-wide-light.svg"
@@ -409,9 +427,24 @@ def test_the_pictures_of_a_readme_have_a_light_and_a_dark_version(name):
 def test_the_size_of_a_picture_is_that_of_its_file(name):
     """A picture with a width shows its file at the width of the file; the wordmark has a width
     only, so it keeps the proportions of its file. A picture with a narrow source has no width:
-    each of its files keeps its own, and a narrow file is not stretched to the column."""
+    each of its files keeps its own, and a narrow file is not stretched to the column. The film
+    fills the column; its files have one size, and the animated ones loop."""
     for sources, image in pictures(name):
         path = REPO / image["src"]
+        if path.name.startswith("families"):
+            assert "width" not in image and "height" not in image
+            for file in (path, *(REPO / other for _, other in sources)):
+                with Image.open(file) as picture:
+                    assert picture.width == (900 if "narrow" in file.name else 1660), file.name
+            continue
+        if path.suffix == ".webp":
+            assert "width" not in image and "height" not in image
+            for file in (path, *(REPO / other for _, other in sources)):
+                with Image.open(file) as film:
+                    assert film.size == (880, 462), file.name
+                    assert film.is_animated == ("still" not in file.name), file.name
+                    assert "still" in file.name or film.info["loop"] == 0, file.name
+            continue
         width, height, box_width, box_height = svg_size(path)
         for _, other in sources:
             other_width, other_height, _, _ = svg_size(REPO / other)
@@ -434,7 +467,7 @@ def test_the_descriptions_of_the_pictures_are_those_of_the_generators():
     assert english["wordmark-animated"] == "GraspPanda"
     assert english["agreement"] == AGREEMENT.ALT
     for texts in README.TEXTS.values():
-        hero = pictures(texts["file"])[1][1]["alt"]
+        hero = pictures(texts["file"])[2][1]["alt"]
         assert hero == README.hero_description(texts), texts["file"]
 
 

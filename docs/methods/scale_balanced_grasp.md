@@ -6,6 +6,14 @@ hide: [toc]
 
 # Scale-Balanced-Grasp
 
+<figure class="gp-lead" markdown>
+
+![Path-traced scene of objects on a table with grasps of Scale-Balanced-Grasp drawn as grippers.](../assets/home/scene-scale-balanced-grasp-light.webp#only-light){ width=1500 height=900 }![Path-traced scene of objects on a table with grasps of Scale-Balanced-Grasp drawn as grippers.](../assets/home/scene-scale-balanced-grasp-dark.webp#only-dark){ width=1500 height=900 }
+
+<figcaption>The 50 ranked grasps with the released weights on one RealSense frame of scene 139 of GraspNet-1Billion, collision filter off. 37 are free of collisions and have force closure at a friction coefficient of 0.8 (blue).</figcaption>
+
+</figure>
+
 Scale-Balanced-Grasp (CoRL 2022) predicts 6-DoF parallel-jaw grasps from the point cloud of a depth image. The architecture follows GraspNet-baseline and adds point-transformer layers to the encoder, crops at four radii and loss weights that increase for rare grasp widths.
 
 [Paper](https://openreview.net/pdf?id=tiPHpS4eA4) · [Official implementation](https://github.com/mahaoxiang822/Scale-Balanced-Grasp/tree/995d6f892474c91fbfcdf58f7d79589be4cbb41c) at `995d6f8` · [Config folder](https://github.com/Dr-SCV/GraspPanda/tree/main/configs/scale_balanced_grasp)

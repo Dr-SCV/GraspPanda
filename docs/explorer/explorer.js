@@ -3058,7 +3058,7 @@
     var lines = result.lines.map(function (line) {
       return [line[0], [line[1]]];
     });
-    var caption = "The " + result.drawn + " best grasps, colored by score rank from red to green." +
+    var caption = "The " + result.drawn + " grasps of highest score, colored by score rank from slate to orange." +
       (result.input === "the example scene" ? " A synthetic scene." : "") +
       (result.drawn_frame !== result.frame ? " Drawn before the step that changed their frame." : "");
     return h("div", { class: "gx-run-body" }, [
@@ -3073,7 +3073,7 @@
           src: runLive.urls ? runLive.urls.png : "",
           width: String(result.picture_size[0]),
           height: String(result.picture_size[1]),
-          alt: "The " + result.drawn + " best grasps of " + result.target + " on " + result.input + ", drawn as grippers over the point cloud",
+          alt: "The " + result.drawn + " grasps of highest score of " + result.target + " on " + result.input + ", drawn as grippers",
         }),
         h("figcaption", { text: caption }),
       ]),
@@ -3096,7 +3096,7 @@
               h("span", { class: "gx-label", text: "Best " + rows.length + " of " + num(result.total) }),
               infoButton("Camera frame, meters: x right, y down, z forward. The approach is the first column of the rotation. The .npy holds one row per grasp, best first: score, width, height, depth, rotation (9, row-major), translation (3), object id.", "Columns"),
             ]),
-            h("div", { class: "gx-table-wrap", role: "region", "aria-label": "The best grasps", tabindex: "0" }, [
+            h("div", { class: "gx-table-wrap", role: "region", "aria-label": "Grasps of highest score", tabindex: "0" }, [
               h("table", { class: "gx-table" }, [
                 h("thead", {}, [h("tr", {}, ["#", "Score", "Width", "Depth", "Position (m)", "Approach"].map(function (name) {
                   return h("th", { scope: "col", text: name });
@@ -3125,7 +3125,7 @@
       return h("div", { class: "gx-empty is-run" }, [h("span", { class: "gx-empty-icon" }, [icon("image", 22)]), h("p", { text: line })]);
     }
     if (!liveBase) {
-      body = empty("No run. The output holds the picture of the predicted grasps, the ten best grasps and the counts.");
+      body = empty("No run. The output holds the picture of the predicted grasps, the ten grasps of highest score and the counts.");
     } else if (runLive.failure) {
       body = failureCard(runLive.failure, null);
     } else if (runLive.sending) {

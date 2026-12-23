@@ -12,12 +12,30 @@ The library implements the following methods for 6-DoF grasp detection. [Reprodu
 
 GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp and FineGrasp use the seed-based detector and its component slots. HGGD is an image-based detector with an image encoder slot.
 
-- [GraspNet-baseline](graspnet_baseline.md) (CVPR 2020): PointNet++ seeds, 300 approach views, four depths per view.
-- [GSNet](gsnet.md) (ICCV 2021): Graspness-guided seeds on a sparse U-Net, one of 300 views, a grid of angles and depths.
-- [Scale-Balanced-Grasp](scale_balanced_grasp.md) (CoRL 2022): GraspNet-baseline with point-transformer layers, four crop radii and width-balanced losses.
-- [EconomicGrasp](economicgrasp.md) (ECCV 2024): Compact labels per point and view, a head that classifies angle, depth and quality.
-- [FineGrasp](finegrasp.md) (arXiv 2025): Surface normals as input, graspness per object, four crop radii fused by attention.
-- [HGGD](hggd.md) (RA-L 2023): A 2-D heatmap of grasp centers, completed in 3-D by a PointNet over local regions.
+<div class="gp-cards" markdown>
+
+[![](../assets/home/scene-graspnet-baseline-light-small.webp#only-light){ loading=lazy width=720 height=432 }![](../assets/home/scene-graspnet-baseline-dark-small.webp#only-dark){ loading=lazy width=720 height=432 }<b>GraspNet-baseline</b>](graspnet_baseline.md)
+<span>CVPR 2020. PointNet++ seeds, 300 approach views, four depths per view.</span>
+
+[![](../assets/home/scene-gsnet-light-small.webp#only-light){ loading=lazy width=720 height=432 }![](../assets/home/scene-gsnet-dark-small.webp#only-dark){ loading=lazy width=720 height=432 }<b>GSNet</b>](gsnet.md)
+<span>ICCV 2021. Graspness-guided seeds on a sparse U-Net, one of 300 views, a grid of angles and depths.</span>
+
+[![](../assets/home/scene-scale-balanced-grasp-light-small.webp#only-light){ loading=lazy width=720 height=432 }![](../assets/home/scene-scale-balanced-grasp-dark-small.webp#only-dark){ loading=lazy width=720 height=432 }<b>Scale-Balanced-Grasp</b>](scale_balanced_grasp.md)
+<span>CoRL 2022. GraspNet-baseline with point-transformer layers, four crop radii and width-balanced losses.</span>
+
+[![](../assets/home/scene-economicgrasp-light-small.webp#only-light){ loading=lazy width=720 height=432 }![](../assets/home/scene-economicgrasp-dark-small.webp#only-dark){ loading=lazy width=720 height=432 }<b>EconomicGrasp</b>](economicgrasp.md)
+<span>ECCV 2024. Compact labels per point and view, a head that classifies angle, depth and quality.</span>
+
+[![](../assets/home/scene-finegrasp-light-small.webp#only-light){ loading=lazy width=720 height=432 }![](../assets/home/scene-finegrasp-dark-small.webp#only-dark){ loading=lazy width=720 height=432 }<b>FineGrasp</b>](finegrasp.md)
+<span>arXiv 2025. Surface normals as input, graspness per object, four crop radii fused by attention.</span>
+
+[![](../assets/home/scene-hggd-light-small.webp#only-light){ loading=lazy width=720 height=432 }![](../assets/home/scene-hggd-dark-small.webp#only-dark){ loading=lazy width=720 height=432 }<b>HGGD</b>](hggd.md)
+<span>RA-L 2023. A 2-D heatmap of grasp centers, completed in 3-D by a PointNet over local regions.</span>
+
+</div>
+
+The 50 ranked grasps of each method on one RealSense frame of scene 139 of GraspNet-1Billion, collision filter off. Blue grasps are free of collisions and have force closure at a friction coefficient of 0.8. Orange grasps fail at least one of the two tests. GSNet uses retrained weights, the other methods released weights.
+{ .gp-cards__note }
 
 ## Weights and configs
 
@@ -28,7 +46,7 @@ The cells name the cameras of GraspNet-1Billion.
 | Method | Released<br>weights | Retrained<br>weights | GraspNet-1Billion<br>configs | GraspClutter6D<br>configs |
 |---|---|---|---|---|
 | [GraspNet-baseline](graspnet_baseline.md) | RealSense | RealSense | RealSense | evaluation of RealSense weights |
-| [GSNet](gsnet.md) | RealSense | RealSense | RealSense | evaluation of RealSense weights, training |
+| [GSNet](gsnet.md) | RealSense | RealSense, Kinect (not released) | Kinect, RealSense | evaluation of RealSense weights, training |
 | [Scale-Balanced-Grasp](scale_balanced_grasp.md) | RealSense | RealSense | RealSense | evaluation of RealSense weights |
 | [EconomicGrasp](economicgrasp.md) | Kinect, RealSense | RealSense | Kinect, RealSense | evaluation of Kinect, RealSense weights, training |
 | [FineGrasp](finegrasp.md) | RealSense | RealSense | RealSense | evaluation of RealSense weights |

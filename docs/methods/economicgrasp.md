@@ -6,6 +6,14 @@ hide: [toc]
 
 # EconomicGrasp
 
+<figure class="gp-lead" markdown>
+
+![Path-traced scene of objects on a table with grasps of EconomicGrasp drawn as grippers.](../assets/home/scene-economicgrasp-light.webp#only-light){ width=1500 height=900 }![Path-traced scene of objects on a table with grasps of EconomicGrasp drawn as grippers.](../assets/home/scene-economicgrasp-dark.webp#only-dark){ width=1500 height=900 }
+
+<figcaption>The 50 ranked grasps with the released weights on one RealSense frame of scene 139 of GraspNet-1Billion, collision filter off. 43 are free of collisions and have force closure at a friction coefficient of 0.8 (blue).</figcaption>
+
+</figure>
+
 EconomicGrasp (ECCV 2024) predicts 6-DoF parallel-jaw grasps from the point cloud of a depth image. It samples seed points by graspness, selects one of 300 approach views per seed and classifies in-plane angle, depth and grasp quality with a head of interacting task tokens. Training uses one compact label per point and view.
 
 [Paper](https://arxiv.org/abs/2407.08366) · [Official implementation](https://github.com/iSEE-Laboratory/EconomicGrasp/tree/7361bb6) at `7361bb6` · [Config folder](https://github.com/Dr-SCV/GraspPanda/tree/main/configs/economicgrasp)

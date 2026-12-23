@@ -132,13 +132,14 @@ def pushed_tags(ref: str) -> dict[str, list[str]]:
 
 @pytest.mark.parametrize("name", READMES)
 def test_the_readme_shows_the_picture_of_the_quick_start(name):
-    """The picture stands before the leaderboard, with a description and a caption that names
-    the method, the weights and the scene. It is no ``<picture>``: it has one version."""
+    """The picture stands below the commands of the quick start, with a description and a
+    caption that names the method, the weights and the scene. It is no ``<picture>``: it has
+    one version."""
     page = text(name)
     (tag,) = re.findall(rf'<img src="resources/{PICTURE}" alt="([^"]+)" width="(\d+)">', page)
     assert tag[0] and int(tag[1]) <= 838, "the README column of GitHub is 838 px wide"
-    assert page.index(PICTURE) < page.index("<!-- hero:begin")
-    caption = page.split(f"{PICTURE}", 1)[1].split("<!-- hero:begin")[0]
+    assert page.index("--example --collision-filter") < page.index(PICTURE)
+    caption = page.split(f"{PICTURE}", 1)[1].split(COLAB)[0]
     assert METHOD in caption and "30" in caption
     if name == readme_tests.ENGLISH:
         caption = flat(caption)

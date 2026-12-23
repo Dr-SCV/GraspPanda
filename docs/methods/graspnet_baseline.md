@@ -6,6 +6,14 @@ hide: [toc]
 
 # GraspNet-baseline
 
+<figure class="gp-lead" markdown>
+
+![Path-traced scene of objects on a table with grasps of GraspNet-baseline drawn as grippers.](../assets/home/scene-graspnet-baseline-light.webp#only-light){ width=1500 height=900 }![Path-traced scene of objects on a table with grasps of GraspNet-baseline drawn as grippers.](../assets/home/scene-graspnet-baseline-dark.webp#only-dark){ width=1500 height=900 }
+
+<figcaption>The 50 ranked grasps with the released weights on one RealSense frame of scene 139 of GraspNet-1Billion, collision filter off. 21 are free of collisions and have force closure at a friction coefficient of 0.8 (blue).</figcaption>
+
+</figure>
+
 GraspNet-baseline (CVPR 2020) predicts 6-DoF parallel-jaw grasps from the point cloud of a depth image. PointNet++ extracts features for 1024 seed points. For each seed the network scores 300 approach views and predicts grasp score, in-plane angle, width and tolerance at four depths along the selected view.
 
 [Paper](https://openaccess.thecvf.com/content_CVPR_2020/html/Fang_GraspNet-1Billion_A_Large-Scale_Benchmark_for_General_Object_Grasping_CVPR_2020_paper.html) · [Official implementation](https://github.com/graspnet/graspnet-baseline/tree/fb2f089a9515d2a5e433b28b53827c1c914437f2) at `fb2f089` · [Config folder](https://github.com/Dr-SCV/GraspPanda/tree/main/configs/graspnet_baseline)

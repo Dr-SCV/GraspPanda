@@ -20,13 +20,14 @@ from PIL import Image
 from grasppanda.evaluation import load_prediction
 from grasppanda.structures import SampleKey
 from grasppanda.utils.paths import dataset_root
-from grasppanda.visualization import Camera, render
+from grasppanda.visualization import Camera, SceneRenderer
 
 
 def load_frame(
     root: Path, scene: int, camera: str, frame: int, max_depth: float
-) -> tuple[np.ndarray, np.ndarray]:
-    """Coloured point cloud of one GraspNet-1Billion frame, in the camera frame."""
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Coloured point cloud of one GraspNet-1Billion frame, in the camera frame, and the
+    camera matrix."""
     base = root / "scenes" / f"scene_{scene:04d}" / camera
     depth = np.asarray(Image.open(base / "depth" / f"{frame:04d}.png")).astype(np.float64)
     color = np.asarray(Image.open(base / "rgb" / f"{frame:04d}.png"))
@@ -37,7 +38,7 @@ def load_frame(
     keep = (z > 0) & (z < max_depth)
     x = (u - intrinsics[0, 2]) * z / intrinsics[0, 0]
     y = (v - intrinsics[1, 2]) * z / intrinsics[1, 1]
-    return np.stack([x, y, z], axis=-1)[keep], color[keep]
+    return np.stack([x, y, z], axis=-1)[keep], color[keep], intrinsics
 
 
 def swing(points: np.ndarray, frames: int, degrees: float, lift: float) -> list[Camera]:
@@ -77,13 +78,16 @@ def main() -> None:
     args = parser.parse_args()
 
     root = dataset_root("graspnet1b", args.root)
-    points, colors = load_frame(root, args.scene, args.camera, args.frame, args.max_depth)
+    points, colors, intrinsics = load_frame(
+        root, args.scene, args.camera, args.frame, args.max_depth
+    )
     grasps = load_prediction(
         args.predictions, SampleKey("graspnet1b", args.scene, args.camera, args.frame)
     )
     cameras = swing(points, max(args.frames, 1), degrees=26.0, lift=0.22)
+    renderer = SceneRenderer(points, colors, grasps, intrinsics=intrinsics, top_k=args.top_k)
     images = [
-        render(points, colors, grasps, camera=camera, size=tuple(args.size), top_k=args.top_k)
+        renderer.draw(camera, size=tuple(args.size))
         for camera in (cameras if args.frames > 1 else cameras[:1])
     ]
     out = Path(args.out)

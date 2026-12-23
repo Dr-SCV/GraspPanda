@@ -41,7 +41,7 @@ of `grasppanda demo`.
 
 | File | Content |
 |---|---|
-| `grasps.png`, `grasps.gif` | Point cloud with the 30 grasps of highest score |
+| `grasps.png`, `grasps.gif` | Observed surface with the 30 grasps of highest score |
 | `grasps.npy` | Grasps after the collision filter ([Output](run_a_method.md#output)) |
 | `weights/` | The download and the converted checkpoint. A second run does not download again. |
 

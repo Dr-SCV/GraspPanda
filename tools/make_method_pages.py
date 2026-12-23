@@ -1454,9 +1454,6 @@ def index_page(records: option_lists.Measured) -> str:
     every = dc.methods()
     seed = [info.name for info in every if info.family == "seed-based"]
     own = [info.name for info in every if info.family != "seed-based"]
-    methods = [
-        f"- [{info.name}]({info.folder}.md) ({info.venue}): {WHAT[info.name][2]}" for info in every
-    ]
     lines = [
         "---",
         "title: Library methods",  # MkDocs takes no title from a heading below a comment
@@ -1477,7 +1474,7 @@ def index_page(records: option_lists.Measured) -> str:
         f"{_names(own)} {'is an image-based detector' if len(own) == 1 else 'are image-based'}"
         " with an image encoder slot.",
         "",
-        *methods,
+        *gallery(every),
         "",
         "## Weights and configs",
         "",
@@ -1505,6 +1502,74 @@ def index_page(records: option_lists.Measured) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+def lead_picture(stem: str, alt: str, caption: str, size: tuple[int, int]) -> list[str]:
+    """The picture beside the introduction of a page, in both color schemes. Its files are in
+    ``docs/assets/home/``, which the home page shows too."""
+    pictures = "".join(
+        f"![{alt}](../assets/home/{stem}-{theme}.webp#only-{theme})"
+        f"{{ width={size[0]} height={size[1]} }}"
+        for theme in ("light", "dark")
+    )
+    return [
+        '<figure class="gp-lead" markdown>',
+        "",
+        pictures,
+        "",
+        f"<figcaption>{html.escape(caption)}</figcaption>",
+        "",
+        "</figure>",
+        "",
+    ]
+
+
+def gallery(every: list[Any]) -> list[str]:
+    """The methods as cards: the picture of the detections, the name, the venue and one line."""
+    scene = json.loads((REPO / "tools" / "showcase" / "scene.json").read_text(encoding="utf-8"))
+    lines = ['<div class="gp-cards" markdown>', ""]
+    for info in every:
+        stem = "scene-" + re.sub(r"[^a-z0-9]+", "-", info.name.lower()).strip("-")
+        pictures = "".join(
+            f"![](../assets/home/{stem}-{theme}-small.webp#only-{theme})"
+            "{ loading=lazy width=720 height=432 }"
+            for theme in ("light", "dark")
+        )
+        lines += [
+            f"[{pictures}<b>{info.name}</b>]({info.folder}.md)",
+            f"<span>{info.venue}. {WHAT[info.name][2]}</span>",
+            "",
+        ]
+    return [
+        *lines,
+        "</div>",
+        "",
+        f"The 50 ranked grasps of each method on one RealSense frame of scene {scene['scene']} of "
+        "GraspNet-1Billion, collision filter off. Blue grasps are free of collisions and have force "
+        f"closure at a friction coefficient of {scene['friction']}. Orange grasps fail at least one of "
+        f"the two tests. {', '.join(scene['retrained'])} uses retrained weights, the other methods "
+        "released weights.",
+        "{ .gp-cards__note }",
+    ]
+
+
+def scene_picture(method: str) -> list[str]:
+    """The grasps of a method on the benchmark frame of ``tools/showcase/scene.json``."""
+    scene = json.loads((REPO / "tools" / "showcase" / "scene.json").read_text(encoding="utf-8"))
+    counts = scene["methods"].get(method)
+    if counts is None:
+        return []
+    stem = "scene-" + re.sub(r"[^a-z0-9]+", "-", method.lower()).strip("-")
+    return lead_picture(
+        stem,
+        f"Path-traced scene of objects on a table with grasps of {method} drawn as grippers.",
+        f"The {counts['grasps']} ranked grasps with the "
+        f"{'retrained' if method in scene['retrained'] else 'released'} weights on one RealSense "
+        f"frame of scene {scene['scene']} of GraspNet-1Billion, collision filter off. "
+        f"{counts['hold']} are free of collisions and have force closure "
+        f"at a friction coefficient of {scene['friction']} (blue).",
+        (1500, 900),
+    )
+
+
 def page(method: str, records: option_lists.Measured) -> str:
     listings = option_lists.listing(method, records=records)
     lines = [
@@ -1516,6 +1581,7 @@ def page(method: str, records: option_lists.Measured) -> str:
         "",
         f"# {method}",
         "",
+        *scene_picture(method),
         description(method),
         "",
         links_line(method),

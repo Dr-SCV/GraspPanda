@@ -13,9 +13,9 @@ writes, into ``--out``:
 * ``grasps.npy``: every returned grasp as a ``(G, 17)`` float32 array in the GraspNet
   layout ``[score, width, height, depth, R (9, row-major), t (3), object_id]``, best
   first, in the camera frame (x right, y down, z forward), meters;
-* ``grasps.png``: the cloud with the ``--top-k`` best grasps, colored by score rank
-  from red (lowest shown) to green (highest);
-* ``grasps.gif``: the same, orbiting the scene.
+* ``grasps.png``: the observed surface with the ``--top-k`` grasps of highest score as grippers, colored by
+  score rank from slate (lowest shown) to orange (highest);
+* ``grasps.gif``: the same, with a camera that swings around the scene.
 
 ``--show`` also opens an interactive window; it needs Open3D
 (``pip install -e ".[vis]"``) and a display.
@@ -36,9 +36,6 @@ from grasppanda import __version__
 from grasppanda.utils.console import banner, style, table
 
 __all__ = ["register"]
-
-#: Points drawn at most: a full 1280 x 720 image is drawn as it is, a larger cloud is thinned.
-_RENDER_POINTS = 1_000_000
 
 
 def register(commands: Any) -> None:
@@ -120,7 +117,7 @@ def register(commands: Any) -> None:
         "component name; name=value sets its main option, name:option=value,... any option",
     )
     parser.add_argument(
-        "--top-k", type=int, default=30, metavar="K", help="grasps to draw (default 30)"
+        "--top-k", type=_count, default=30, metavar="K", help="grasps to draw (default 30)"
     )
     parser.add_argument(
         "--seed",
@@ -161,6 +158,14 @@ def register(commands: Any) -> None:
 
 
 # ---------------------------------------------------------------------------- inputs
+
+
+def _count(text: str) -> int:
+    """A number of grasps on the command line, 0 or more."""
+    value = int(text)
+    if value < 0:
+        raise argparse.ArgumentTypeError("must be 0 or more")
+    return value
 
 
 def _one_input(args: argparse.Namespace) -> str:
@@ -212,7 +217,7 @@ def _call_arguments(args: argparse.Namespace, kind: str, inferencer: Any) -> tup
     from grasppanda.apis import example_scene, io
 
     call: dict[str, Any] = {}
-    info: dict[str, Any] = {"rgb": None, "intrinsics": None, "colors": None, "caption": None}
+    info: dict[str, Any] = {"rgb": None, "intrinsics": None, "colors": None}
     if args.workspace:
         call["workspace"] = args.workspace
     if args.seed is not None:
@@ -235,7 +240,6 @@ def _call_arguments(args: argparse.Namespace, kind: str, inferencer: Any) -> tup
         info.update(
             rgb=scene.rgb,
             intrinsics=scene.intrinsics,
-            caption="synthetic example scene",
             scene=scene,
             line=f"synthetic example scene: {width} x {height}, {len(scene.objects)} primitives "
             f"on a table, no sensor noise (not a camera image){crop}",
@@ -284,8 +288,14 @@ def _frame_colour(inferencer: Any, key: Any) -> np.ndarray | None:
         return None
 
 
-def _picture_cloud(observation: Any, info: dict[str, Any]) -> tuple[np.ndarray, np.ndarray | None]:
-    """The cloud to draw and its colors: what the pipeline kept, at sensor resolution."""
+def _picture_cloud(
+    observation: Any, info: dict[str, Any]
+) -> tuple[np.ndarray, np.ndarray | None, np.ndarray | None]:
+    """The cloud to draw, its colors and the camera matrix of the depth image it comes from.
+
+    The cloud is what the pipeline kept, at sensor resolution. The matrix is ``None`` for a
+    cloud that comes from no depth image.
+    """
     from grasppanda.visualization.viewer import colors_from_image
 
     intrinsics = info["intrinsics"]
@@ -319,63 +329,38 @@ def _picture_cloud(observation: Any, info: dict[str, Any]) -> tuple[np.ndarray, 
         colors = None  # the cloud was filtered or cropped; the file's colors no longer line up
     if colors is None and rgb is not None and intrinsics is not None:
         colors = colors_from_image(points, rgb, intrinsics)
-    if len(points) > _RENDER_POINTS:
-        # A fixed random subset: every n-th pixel of an image would draw stripes.
-        keep = np.sort(np.random.default_rng(0).choice(len(points), _RENDER_POINTS, replace=False))
-        points, colors = points[keep], None if colors is None else colors[keep]
-    return points, colors
-
-
-def _caption(image: Any, text: str) -> Any:
-    from PIL import ImageDraw, ImageFont
-
-    try:  # the scalable face of Pillow 10.1 and newer, sized with the picture
-        font = ImageFont.load_default(size=max(12, round(image.height / 52)))
-    except TypeError:  # an older Pillow has the small bitmap face only
-        font = ImageFont.load_default()
-    draw = ImageDraw.Draw(image)
-    left, top, right, bottom = draw.textbbox((0, 0), text, font=font)
-    pad = max(4, (bottom - top) // 2)
-    x, y = 2 * pad, image.height - (bottom - top) - 3 * pad
-    draw.rectangle(
-        [x - pad, y - pad + top, x + (right - left) + pad, y + bottom + pad], fill=(255, 255, 255)
-    )
-    draw.text((x, y), text, fill=(89, 99, 110), font=font)
-    return image
+    return points, colors, intrinsics
 
 
 def _draw(
-    points, colors, grasps, args: argparse.Namespace, out: Path, caption: str | None
+    points: np.ndarray,
+    colors: np.ndarray | None,
+    intrinsics: np.ndarray | None,
+    grasps: Any,
+    args: argparse.Namespace,
+    out: Path,
 ) -> list[tuple[Path, str]]:
-    from grasppanda.visualization import fit_camera, orbit_cameras, render, save_gif
+    from grasppanda.visualization import SceneRenderer, orbit_cameras, save_gif
 
     size = tuple(args.size)
     shown = min(args.top_k, len(grasps))
-    focus = None
-    if shown:  # frame the grasps that are drawn, with some of the scene around them
-        centres = grasps.sort_by_score()[:shown].translation.numpy().astype(np.float64)
-        pad = 0.12 * np.concatenate([np.eye(3), -np.eye(3)])
-        focus = (centres[:, None, :] + pad[None, :, :]).reshape(-1, 3)
-    view = fit_camera(points, focus, aspect=size[0] / size[1])
-    still = render(points, colors, grasps, camera=view, size=size, top_k=args.top_k)
-    if caption:
-        _caption(still, caption)
-    still.save(out / "grasps.png")
+    scene = SceneRenderer(points, colors, grasps, intrinsics=intrinsics, top_k=args.top_k)
+    scene.draw(size=size).save(out / "grasps.png", optimize=True)
     written = [
-        (out / "grasps.png", f"the cloud and the {shown} best grasps, red (lowest shown) to green")
+        (
+            out / "grasps.png",
+            f"the surface and the {shown} grasps of highest score, slate (lowest shown) to orange",
+        )
     ]
     if args.gif_frames > 0:
         small = (size[0] * 2 // 3, size[1] * 2 // 3)
-        frames = [
-            render(
-                points, colors, grasps, camera=camera, size=small, top_k=args.top_k, supersample=1
-            )
-            for camera in orbit_cameras(points, frames=args.gif_frames, base=view)
-        ]
-        if caption:
-            frames = [_caption(frame, caption) for frame in frames]
+        view = scene.camera(aspect=size[0] / size[1], margin=1.2)  # room for the swing
+        cameras = orbit_cameras(points, args.gif_frames, swing_degrees=18.0, base=view)
+        frames = [scene.draw(camera, size=small) for camera in cameras]
         save_gif(frames, out / "grasps.gif")
-        written.append((out / "grasps.gif", f"{args.gif_frames} frames orbiting the scene"))
+        written.append(
+            (out / "grasps.gif", f"{args.gif_frames} frames, the camera swings around the scene")
+        )
     return written
 
 
@@ -421,7 +406,7 @@ def _grasp_table(grasps: Any, rows: int) -> str:
 
 
 def _demo(args: argparse.Namespace) -> None:
-    from grasppanda.apis import GraspInferencer, InferenceWarning, parse_frame_key
+    from grasppanda.apis import GraspInferencer, InferenceWarning, InputError, parse_frame_key
     from grasppanda.engine.checkpoint import file_sha256
     from grasppanda.utils.imports import require
 
@@ -470,9 +455,12 @@ def _demo(args: argparse.Namespace) -> None:
         cloud += f"; ground-truth-assisted inputs: {', '.join(assisted)}"
     print(f"  {'cloud':<{width}}  {cloud}")
 
-    chain = inferencer.chain(
-        collision_filter=args.collision_filter, variant=args.variant, post=args.post
-    )
+    try:
+        chain = inferencer.chain(
+            collision_filter=args.collision_filter, variant=args.variant, post=args.post
+        )
+    except ValueError as error:  # an option out of range, e.g. score-threshold=1000
+        raise InputError(f"post-processing: {error}") from error
     started = time.perf_counter()
     raw = inferencer.predict(observation, seed=args.seed)
     seconds = time.perf_counter() - started
@@ -501,9 +489,9 @@ def _demo(args: argparse.Namespace) -> None:
         )
     if kind == "--frame" and info["rgb"] is None and observation.rgb is None:
         info["rgb"] = _frame_colour(inferencer, parse_frame_key(args.frame))
-    points, colors = _picture_cloud(observation, info)
+    points, colors, intrinsics = _picture_cloud(observation, info)
     grasps_cpu, drawn_cpu = grasps.to("cpu"), drawn.to("cpu")
-    written[1:1] = _draw(points, colors, drawn_cpu, args, out, info["caption"])
+    written[1:1] = _draw(points, colors, intrinsics, drawn_cpu, args, out)
 
     print()
     if len(grasps):

@@ -8,6 +8,7 @@ lists the third-party material that the repository adapts, serves or clones.
 | Adapted code, from [Pointcept](#pointcept) to [OpenPCDet](#openpcdet) | One section per upstream repository: repository, commit, license with its copyright line, and the files of this repository that contain adapted code |
 | [Fonts of the documentation site](#fonts-of-the-documentation-site) | The font files that the documentation site and the wheel carry |
 | [Font of the logo generator](#font-of-the-logo-generator) | The font file that `tools/make_brand_assets.py` reads to draw the letters of the logo |
+| [Models in the rendered pictures](#models-in-the-rendered-pictures) | The object, robot and hand models that the pictures of `docs/assets/home/`, `resources/film-*` and `resources/families-*` show |
 | [Repositories cloned by the reproductions](#repositories-cloned-by-the-reproductions) | The upstream repositories that the scripts in `reproductions/` clone, and the files in `reproductions/` that patch or adapt their code |
 
 Each file with adapted code keeps the upstream copyright notice at its top.
@@ -225,6 +226,25 @@ license requires to be kept.
 - `tools/make_brand_assets.py` (through `tools/brand_logo.py`) reads it to draw the letters
   of the logo as outlines. The documentation site does not serve it.
 
+## Models in the rendered pictures
+
+The repository carries the rendered pictures, not the models.
+
+| Model | Source | License |
+|---|---|---|
+| Objects of GraspNet-1Billion | GraspNet team, MVIG, SJTU, https://graspnet.net/ | CC BY-NC-SA 4.0 |
+| Franka robot arm and hand | https://github.com/frankarobotics/franka_ros (`franka_description`), in the versions of https://github.com/mani-skill/ManiSkill and, for `clutter_removal-*`, https://github.com/UT-Austin-RPL/GIGA | Apache-2.0; assets of ManiSkill: CC BY-NC 4.0 |
+| LEAP hand (`dexterous-*`) | https://github.com/leap-hand/LEAP_Hand_API, in the version of https://github.com/PKU-EPIC/DexGraspNet2 | CAD: CC BY-NC-SA; repository of the copy: CC BY-NC 4.0 |
+| Mug (`grasp_generation-*`) | ShapeNetSem, https://shapenet.org/ | [Terms of use](https://huggingface.co/spaces/ShapeNet/README/blob/main/TERMS.md): non-commercial research and educational purposes |
+| Objects of the pile (`clutter_removal-*`) | https://github.com/UT-Austin-RPL/GIGA, the object set of VGN, assembled from KIT, BigBIRD, YCB and Kappler et al. (2015) | The repository states no license for the models |
+
+- Files: `docs/assets/home/*`, `resources/film-*` and `resources/families-*`. The scripts in
+  `tools/showcase/` render the models with SAPIEN, and `tools/make_family_sheet.py` composes
+  the sheets.
+- Pictures with objects of GraspNet-1Billion are licensed under CC BY-NC-SA 4.0. The others are
+  for non-commercial use, under the terms in the table.
+- The names and logos on the objects belong to their owners.
+
 ## Repositories cloned by the reproductions
 
 The scripts in `reproductions/` clone the repositories below at the listed commits and run
@@ -253,7 +273,8 @@ their code. No file of these repositories is part of this repository.
 | [graspnet/graspnet-baseline](https://github.com/graspnet/graspnet-baseline) | `fb2f089a9515d2a5e433b28b53827c1c914437f2` | GraspNet-baseline software license agreement of Shanghai Jiao Tong University (academic or non-profit, non-commercial research use only) | `graspnet-baseline` (patch) |
 | [graspnet/graspness_unofficial](https://github.com/graspnet/graspness_unofficial) | `b5abf5aaaf3a797514f89161d8ccc8dfc2ec0eca` | GraspNet-baseline software license agreement (as above) | `gsnet` (patch) |
 | [iSEE-Laboratory/EconomicGrasp](https://github.com/iSEE-Laboratory/EconomicGrasp) | `7361bb6ae578a28a3ca8418564712bbdc22112eb` | MIT, `Copyright (c) iSEE lab.` | `economicgrasp` (patch) |
-| [mahaoxiang822/Scale-Balanced-Grasp](https://github.com/mahaoxiang822/Scale-Balanced-Grasp) | `995d6f892474c91fbfcdf58f7d79589be4cbb41c` | MIT, `Copyright (c) [2022] [Haoxiang Ma]` | `scale-balanced-grasp` (patch) |
+| [HorizonRobotics/robo_orchard_lab](https://github.com/HorizonRobotics/robo_orchard_lab) | `221ec0e1030b1fa0a57a3d92c22e8603f4419c93` | Apache-2.0 | `finegrasp` |
+| [mahaoxiang822/Scale-Balanced-Grasp](https://github.com/mahaoxiang822/Scale-Balanced-Grasp) | `995d6f892474c91fbfcdf58f7d79589be4cbb41c` | MIT, `Copyright (c) [2022] [Haoxiang Ma]` | `scale-balanced-grasp` (patch), `finegrasp` |
 | [THU-VCLab/HGGD](https://github.com/THU-VCLab/HGGD) | `69580ffefc70247e982f08f3d80d619561919b5e` | MIT, `Copyright (c) 2023 THU-VCLab` | `hggd` (patch) |
 | [THU-VCLab/RegionNormalizedGrasp](https://github.com/THU-VCLab/RegionNormalizedGrasp) | `25a60d0a4232e9e6061193200837dc4f8a18a508` | no license file | `rngnet` (patch) |
 | [Minakanmi-Yuki/grare](https://github.com/Minakanmi-Yuki/grare) | `86a2361aba96e61d176d43f95e934da99d732cf0` | MIT | `grare` |
@@ -271,6 +292,9 @@ their code. No file of these repositories is part of this repository.
 - EconomicGrasp: the vendored `libs/pointnet2` includes the cylinder-query operator of
   GraspNet-baseline, whose license agreement allows non-commercial research use only.
 - Scale-Balanced-Grasp: the README states that the code is based on GraspNet-baseline.
+- FineGrasp: `configs/finegrasp/metafile.yaml` records that the FineGrasp sources derive from
+  EconomicGrasp and, through it, from GraspNet-baseline, whose license agreement allows
+  non-commercial research use only.
 - GraNet: `code.patch` applies to `GraNet-unsort.zip`, the code archive that the repository's
   README links (MIT, `Copyright (c) 2022 Haowen Wang`). The script clones the repository for
   reference only. One file that the patch modifies derives from the dataset code of
@@ -365,13 +389,8 @@ repository.
 
 | Repository | Commit | License | Referenced by |
 |---|---|---|---|
-| [HorizonRobotics/robo_orchard_lab](https://github.com/HorizonRobotics/robo_orchard_lab) | `221ec0e1030b1fa0a57a3d92c22e8603f4419c93` | Apache-2.0 | `parallel_jaw/finegrasp` |
 | [Fsoft-AIC/Language-Driven-6-DoF-Grasp-Detection-Using-Negative-Prompt-Guidance](https://github.com/Fsoft-AIC/Language-Driven-6-DoF-Grasp-Detection-Using-Negative-Prompt-Guidance) | `ed313481467525d6095d5682945b24cb94732a12` | no license file | `planar_language/lgrasp6d` |
 | [HilbertXu/CROG](https://github.com/HilbertXu/CROG) | `1eeee85de1fe6bffdc66c9ed9a622028ea04578e` | MIT, `Copyright (c) 2022 HilbertXu` | `planar_language/ssg` |
-
-- FineGrasp: `configs/finegrasp/metafile.yaml` records that the FineGrasp sources derive from
-  EconomicGrasp and, through it, from GraspNet-baseline, whose license agreement allows
-  non-commercial research use only.
 
 ### Adapted helper files
 

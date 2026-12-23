@@ -320,7 +320,7 @@ def test_the_example_scene_is_passed_as_demo_passes_it(runner, files):
     assert sorted(ours) == sorted(theirs)
     for key, value in theirs.items():
         assert np.array_equal(np.asarray(ours[key]), np.asarray(value)), key
-    for key in ("caption", "line"):
+    for key in ("line",):
         assert info[key] == their_info[key]
 
 

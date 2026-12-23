@@ -869,7 +869,6 @@ class Runner:
                 "rgb": scene.rgb,
                 "intrinsics": scene.intrinsics,
                 "colors": None,
-                "caption": "synthetic example scene",
                 "line": f"synthetic example scene: {width} x {height}, {len(scene.objects)} "
                 f"primitives on a table, no sensor noise (not a camera image){crop}",
             }
@@ -895,7 +894,6 @@ class Runner:
             "rgb": plan.rgb,
             "intrinsics": call["intrinsics"],
             "colors": None,
-            "caption": None,
             "line": line,
         }
         return call, info
@@ -941,9 +939,9 @@ class Runner:
         grasps, drawn = grasps.sort_by_score().to("cpu"), drawn.sort_by_score().to("cpu")
 
         job.enter(4)
-        points, colors = _picture_cloud(observation, info)
+        points, colors, intrinsics = _picture_cloud(observation, info)
         options = SimpleNamespace(size=self.picture_size, top_k=_TOP_K, gif_frames=0)
-        _draw(points, colors, drawn, options, plan.work, info["caption"])
+        _draw(points, colors, intrinsics, drawn, options, plan.work)
         picture = (plan.work / "grasps.png").read_bytes()
         array = grasps.to_graspnet_array()
         buffer = io.BytesIO()

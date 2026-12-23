@@ -6,6 +6,14 @@ hide: [toc]
 
 # FineGrasp
 
+<figure class="gp-lead" markdown>
+
+![Path-traced scene of objects on a table with grasps of FineGrasp drawn as grippers.](../assets/home/scene-finegrasp-light.webp#only-light){ width=1500 height=900 }![Path-traced scene of objects on a table with grasps of FineGrasp drawn as grippers.](../assets/home/scene-finegrasp-dark.webp#only-dark){ width=1500 height=900 }
+
+<figcaption>The 50 ranked grasps with the released weights on one RealSense frame of scene 139 of GraspNet-1Billion, collision filter off. 43 are free of collisions and have force closure at a friction coefficient of 0.8 (blue).</figcaption>
+
+</figure>
+
 FineGrasp (arXiv 2025) predicts 6-DoF parallel-jaw grasps from the point cloud of a depth image and its surface normals. The architecture follows EconomicGrasp, with graspness normalized per object and crops at four radii fused by attention.
 
 [Paper](https://arxiv.org/abs/2507.05978) · [Official implementation](https://github.com/HorizonRobotics/robo_orchard_lab/tree/221ec0e1030b1fa0a57a3d92c22e8603f4419c93) at `221ec0e` · [Config folder](https://github.com/Dr-SCV/GraspPanda/tree/main/configs/finegrasp)

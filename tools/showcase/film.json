@@ -1,0 +1,69 @@
+{
+  "fps": 30,
+  "frames": 609,
+  "turns": [
+    {
+      "method": "RNGNet",
+      "venue": "CoRL 2024",
+      "scene": 130,
+      "yaw": 90,
+      "rank": 1,
+      "object": 25,
+      "first": 0
+    },
+    {
+      "method": "FineGrasp",
+      "venue": "arXiv 2025",
+      "scene": 105,
+      "yaw": 90,
+      "rank": 1,
+      "object": 21,
+      "first": 83
+    },
+    {
+      "method": "EconomicGrasp",
+      "venue": "ECCV 2024",
+      "scene": 102,
+      "yaw": 0,
+      "rank": 1,
+      "object": 41,
+      "first": 167
+    },
+    {
+      "method": "GSNet",
+      "venue": "ICCV 2021",
+      "scene": 115,
+      "yaw": 0,
+      "rank": 1,
+      "object": 66,
+      "first": 261
+    },
+    {
+      "method": "HGGD",
+      "venue": "RA-L 2023",
+      "scene": 148,
+      "yaw": 0,
+      "rank": 1,
+      "object": 59,
+      "first": 342
+    },
+    {
+      "method": "Scale-Balanced-Grasp",
+      "venue": "CoRL 2022",
+      "scene": 145,
+      "yaw": 0,
+      "rank": 1,
+      "object": 68,
+      "first": 436
+    },
+    {
+      "method": "GraspNet-baseline",
+      "venue": "CVPR 2020",
+      "scene": 134,
+      "yaw": 180,
+      "rank": 4,
+      "object": 23,
+      "first": 519
+    }
+  ]
+}

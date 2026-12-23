@@ -35,7 +35,7 @@ grasppanda demo economicgrasp/economicgrasp_sunet14_g1b-realsense_10e \
     --weights economicgrasp_realsense.pth --example --collision-filter
 ```
 
-![Point cloud of the example scene with the 30 grasps of highest score, colored from red to green by score](../assets/quickstart-grasps.png){ width="560" }
+![Objects of the example scene with the 30 grasps of highest score drawn as grippers, colored from slate to orange by score](../assets/quickstart-grasps.png){ width="560" }
 
 The commands download the released weights of EconomicGrasp, convert them to a GraspPanda
 checkpoint and predict grasps on the bundled synthetic example scene. `demo` reports 1024

@@ -6,6 +6,14 @@ hide: [toc]
 
 # HGGD
 
+<figure class="gp-lead" markdown>
+
+![Path-traced scene of objects on a table with grasps of HGGD drawn as grippers.](../assets/home/scene-hggd-light.webp#only-light){ width=1500 height=900 }![Path-traced scene of objects on a table with grasps of HGGD drawn as grippers.](../assets/home/scene-hggd-dark.webp#only-dark){ width=1500 height=900 }
+
+<figcaption>The 50 ranked grasps with the released weights on one RealSense frame of scene 139 of GraspNet-1Billion, collision filter off. 33 are free of collisions and have force closure at a friction coefficient of 0.8 (blue).</figcaption>
+
+</figure>
+
 HGGD (RA-L 2023) predicts 6-DoF parallel-jaw grasps from an RGB-D image. A 2-D network predicts a heatmap of grasp centers. Each peak is lifted to 3-D, and a PointNet over a ball of scene points completes the grasp.
 
 [Paper](https://arxiv.org/abs/2403.18546) · [Official implementation](https://github.com/THU-VCLab/HGGD/tree/69580ff) at `69580ff` · [Config folder](https://github.com/Dr-SCV/GraspPanda/tree/main/configs/hggd)
