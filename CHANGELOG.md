@@ -57,6 +57,7 @@ The format follows
 
 ### Fixed
 
+- The `env` stage of parallel-jaw reproductions retries an incomplete installation in the existing conda environment.
 - `grasppanda demo` prints a message of one line for an invalid option of `--post`, and rejects a negative `--top-k`.
 - Run training cleanup hooks after an epoch-loop failure without masking the original exception.
 - `grasppanda.engine.distributed.shutdown` keeps the gloo backend of the process group until the process exits. With PyTorch 2.1, a run of several CPU processes could otherwise wait forever at its end.

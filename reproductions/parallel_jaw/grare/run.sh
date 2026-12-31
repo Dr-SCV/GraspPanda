@@ -101,13 +101,13 @@ activate() { # conda environment, paths file of GraRe, and the GraRe clone as wo
 }
 
 do_env() {
+  repro_env_ready grare && return 0
   source "$(conda info --base)/etc/profile.d/conda.sh"
-  conda env list | grep -q "^$(repro_env grare) " && return 0
   [ -d "$C/external/RNGNet" ] || {
     echo "run the code stage first" >&2
     exit 1
   }
-  conda create -y -n "$(repro_env grare)" -c conda-forge --override-channels python=3.12
+  repro_create_env grare -c conda-forge --override-channels python=3.12
   conda activate "$(repro_env grare)"
   python -m pip install --upgrade pip
   python -m pip install --index-url https://download.pytorch.org/whl/cu130 \
@@ -118,6 +118,7 @@ do_env() {
   python -m pip install -e external/MobileSAM
   python -m pip install grasp_nms
   python -m pip install -e '.[prepare]'
+  repro_mark_env_ready grare
 }
 
 do_code() {

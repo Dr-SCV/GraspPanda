@@ -104,13 +104,13 @@ activate() {
 }
 
 do_env() { # builds the feature extractor from the submodule, requires the code stage
+  repro_env_ready zerograsp && return 0
   [ -d "$C/submodules/octree_feature_extractor" ] || {
     echo "run the code stage first" >&2
     exit 1
   }
   source "$(conda info --base)/etc/profile.d/conda.sh"
-  conda env list | grep -q "^$(repro_env zerograsp) " && return 0
-  conda create -y -n "$(repro_env zerograsp)" -c conda-forge --override-channels python=3.11
+  repro_create_env zerograsp -c conda-forge --override-channels python=3.11
   activate
   export CUDA_HOME="$CU" PATH="$CU/bin:$PATH" TORCH_CUDA_ARCH_LIST="${TORCH_CUDA_ARCH_LIST:-8.6}"
   export MAX_JOBS="${MAX_JOBS:-4}"
@@ -129,6 +129,7 @@ do_env() { # builds the feature extractor from the submodule, requires the code 
   # the pinned versions.
   pip install "ocnn==2.2.6" "numpy<2" scipy==1.10.1 opencv-python-headless==4.7.0.72 \
     scikit-learn==1.2.2 scikit-image==0.21.0 "setuptools<70"
+  repro_mark_env_ready zerograsp
 }
 
 do_code() {

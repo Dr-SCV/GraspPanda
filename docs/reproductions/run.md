@@ -64,6 +64,8 @@ A script writes to `$GRASPPANDA_REPRO/<method>/`. The common subfolders are `cod
 
 Conda environments are named `${REPRO_ENV_PREFIX:-repro-}<stack>`. Methods with the same software stack share an environment, and `bash run.sh help` names the script that creates it.
 
+If installation or a build fails in a `parallel_jaw` method, fix the error and rerun `bash run.sh env`. The script keeps the environment and repeats the setup steps. It writes `.repro-ready-<stack>` in the environment only after setup succeeds. A later run skips a stack with this marker. Environments created by older scripts without a marker go through setup once more. FGC-GraspNet checks its extensions separately from the shared `pn2` packages.
+
 ## Isaac Gym
 
 Isaac Gym Preview 4 is distributed by NVIDIA under its own license and is not redistributed in this repository. Download `IsaacGym_Preview_4_Package.tar.gz` from <https://developer.nvidia.com/isaac-gym> and set `ISAACGYM_TAR` to its path. The first stage that requires it extracts the archive to `$GRASPPANDA_REPRO/_isaacgym`.

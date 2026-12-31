@@ -80,20 +80,6 @@ activate() {
   conda activate "$(repro_env "$1")"
 }
 
-# base_env <stack> <reproduction> <stages...>: run the given stages of ../<reproduction>/run.sh
-# unless the conda environment of <stack> exists.
-base_env() {
-  local stack=$1 script=$HERE/../$2/run.sh stage
-  conda env list | grep -q "^$(repro_env "$stack") " && return 0
-  [ -f "$script" ] || {
-    echo "conda environment $(repro_env "$stack") not found and $script does not exist" >&2
-    exit 1
-  }
-  for stage in "${@:3}"; do
-    bash "$script" "$stage"
-  done
-}
-
 do_code() {
   [ -d "$C/.git" ] || git clone https://github.com/mahaoxiang822/Scale-Balanced-Grasp.git "$C"
   git -C "$C" reset -q --hard "$COMMIT"
@@ -101,6 +87,7 @@ do_code() {
 }
 
 do_env() {
+  repro_env_ready sbg && return 0
   [ -d "$C/.git" ] || {
     echo "run the code stage first" >&2
     exit 1
@@ -110,9 +97,7 @@ do_env() {
       "(default /usr/local/cuda-11.8)" >&2
     exit 1
   }
-  base_env pcr pcr code env
-  conda env list | grep -q "^$(repro_env sbg) " ||
-    conda create -y -n "$(repro_env sbg)" --clone "$(repro_env pcr)"
+  repro_create_env sbg --clone pcr pcr code env
   activate sbg
   pip uninstall -y pointnet2 knn-pytorch knn_pytorch || true
   export CUDA_HOME="$CU" PATH="$CU/bin:$PATH" TORCH_CUDA_ARCH_LIST="${TORCH_CUDA_ARCH_LIST:-8.6}"
@@ -125,6 +110,7 @@ do_env() {
     (cd "$B/$op" && CUDA_VISIBLE_DEVICES="" python -c \
       "import torch, runpy, sys; torch.cuda.is_available = lambda: True; sys.argv = ['setup.py', 'install']; runpy.run_path('setup.py', run_name='__main__')")
   done
+  repro_mark_env_ready sbg
 }
 
 do_weights() {

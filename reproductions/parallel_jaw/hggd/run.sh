@@ -13,7 +13,7 @@
 # Stages:
 #   code     clone THU-VCLab/HGGD at 69580ff and apply code.patch
 #   env      run the env stage of ../rngnet/run.sh unless the conda environment repro-rngnet
-#            (Python 3.8, PyTorch 1.11.0+cu113, pytorch3d 0.7.2) exists
+#            (Python 3.8, PyTorch 1.11.0+cu113, pytorch3d 0.7.2) is ready
 #   weights  download HGGD_realsense_checkpoint from the Tsinghua Cloud folder of the README and
 #            verify its SHA-256
 #   infer    run test_graspnet.py on scenes 100-189 (GPU)
@@ -79,20 +79,6 @@ activate() {
   conda activate "$(repro_env "$1")"
 }
 
-# base_env <stack> <reproduction> <stages...>: run the given stages of ../<reproduction>/run.sh
-# unless the conda environment of <stack> exists.
-base_env() {
-  local stack=$1 script=$HERE/../$2/run.sh stage
-  conda env list | grep -q "^$(repro_env "$stack") " && return 0
-  [ -f "$script" ] || {
-    echo "conda environment $(repro_env "$stack") not found and $script does not exist" >&2
-    exit 1
-  }
-  for stage in "${@:3}"; do
-    bash "$script" "$stage"
-  done
-}
-
 do_code() {
   [ -d "$C/.git" ] || git clone https://github.com/THU-VCLab/HGGD.git "$C"
   git -C "$C" reset -q --hard "$COMMIT"
@@ -100,7 +86,7 @@ do_code() {
 }
 
 do_env() {
-  base_env rngnet rngnet env
+  repro_base_env rngnet rngnet env
 }
 
 do_weights() {

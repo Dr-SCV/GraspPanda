@@ -82,20 +82,6 @@ activate() {
   conda activate "$(repro_env "$1")"
 }
 
-# base_env <stack> <reproduction> <stages...>: run the given stages of ../<reproduction>/run.sh
-# unless the conda environment of <stack> exists.
-base_env() {
-  local stack=$1 script=$HERE/../$2/run.sh stage
-  conda env list | grep -q "^$(repro_env "$stack") " && return 0
-  [ -f "$script" ] || {
-    echo "conda environment $(repro_env "$stack") not found and $script does not exist" >&2
-    exit 1
-  }
-  for stage in "${@:3}"; do
-    bash "$script" "$stage"
-  done
-}
-
 build() { # setup.py install that compiles the CUDA sources without a visible GPU
   (cd "$1" && CUDA_VISIBLE_DEVICES="" python -c "import torch, runpy, sys; torch.cuda.is_available = lambda: True; \
 sys.argv = ['setup.py', 'install'] + sys.argv[1:]; runpy.run_path('setup.py', run_name='__main__')" "${@:2}")
@@ -108,6 +94,7 @@ do_code() {
 }
 
 do_env() {
+  repro_env_ready economicgrasp && return 0
   [ -d "$C/.git" ] || {
     echo "run the code stage first" >&2
     exit 1
@@ -117,9 +104,7 @@ do_env() {
       "(default /usr/local/cuda-12.1)" >&2
     exit 1
   }
-  base_env cgnet contact-graspnet-gc6d env
-  conda env list | grep -q "^$(repro_env economicgrasp) " ||
-    conda create -y -n "$(repro_env economicgrasp)" --clone "$(repro_env cgnet)"
+  repro_create_env economicgrasp --clone cgnet contact-graspnet-gc6d env
   activate economicgrasp
   conda install -y openblas-devel -c anaconda
   pip install "setuptools==59.8.0" ninja
@@ -139,6 +124,7 @@ do_env() {
   build "$B/pointnet2"
   build "$B/knn"
   python -c "import MinkowskiEngine as ME, pointnet2._ext, knn_pytorch; print('ME', ME.__version__)"
+  repro_mark_env_ready economicgrasp
 }
 
 do_weights() {
