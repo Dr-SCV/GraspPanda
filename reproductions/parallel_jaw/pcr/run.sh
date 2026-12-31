@@ -93,13 +93,13 @@ do_code() {
 }
 
 do_env() {
+  repro_env_ready pcr && return 0
   source "$(conda info --base)/etc/profile.d/conda.sh"
-  conda env list | grep -q "^$(repro_env pcr) " && return 0
   [ -d "$C/.git" ] || {
     echo "run the code stage first" >&2
     exit 1
   }
-  conda create -y -n "$(repro_env pcr)" -c conda-forge --override-channels python=3.8 openblas
+  repro_create_env pcr -c conda-forge --override-channels python=3.8 openblas
   activate
   export CUDA_HOME="$CU" PATH="$CU/bin:$PATH" TORCH_CUDA_ARCH_LIST="${TORCH_CUDA_ARCH_LIST:-8.6}"
   export MAX_JOBS="${MAX_JOBS:-3}"
@@ -128,6 +128,7 @@ do_env() {
   (cd "$B/knn" && CUDA_VISIBLE_DEVICES="" python -c \
     "import torch, runpy, sys; torch.cuda.is_available = lambda: True; sys.argv = ['setup.py', 'install']; runpy.run_path('setup.py', run_name='__main__')")
   rm -rf "$B"
+  repro_mark_env_ready pcr
 }
 
 do_weights() {

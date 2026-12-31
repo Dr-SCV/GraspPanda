@@ -68,15 +68,16 @@ activate() {
 }
 
 do_env() {
+  repro_env_ready cgnet && return 0
   source "$(conda info --base)/etc/profile.d/conda.sh"
-  conda env list | grep -q "^$(repro_env cgnet) " && return 0
-  conda create -y -n "$(repro_env cgnet)" -c conda-forge --override-channels python=3.10
+  repro_create_env cgnet -c conda-forge --override-channels python=3.10
   activate
   pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu121
   pip install "git+https://github.com/SeungBack/graspnetAPI.git@$G1BAPI_COMMIT"
   pip install "git+https://github.com/SeungBack/graspclutter6dAPI.git@$API_COMMIT"
   pip install tensorboardX easydict tqdm packaging PyYAML ruamel.yaml open3d h5py scipy trimesh \
     matplotlib autolab-core gdown
+  repro_mark_env_ready cgnet
 }
 
 do_code() {

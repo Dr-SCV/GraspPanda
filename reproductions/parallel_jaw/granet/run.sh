@@ -107,15 +107,14 @@ do_code() {
 }
 
 do_env() {
+  repro_env_ready granet && return 0
   [ -f "$RAW/test_granet.py" ] || {
     echo "run the code stage first" >&2
     exit 1
   }
   source "$(conda info --base)/etc/profile.d/conda.sh"
-  if ! conda env list | grep -q "^$(repro_env granet) "; then
-    conda create -y -n "$(repro_env granet)" -c conda-forge --override-channels python=3.9 \
-      "dgl=1.1.3=cuda118*"
-  fi
+  repro_create_env granet -c conda-forge --override-channels python=3.9 \
+    "dgl=1.1.3=cuda118*"
   activate
   pip install "setuptools<70" wheel ninja
   pip install "numpy<1.24" scipy open3d==0.17.0 Pillow tqdm tensorboard transforms3d autolab_core \
@@ -131,6 +130,7 @@ do_env() {
       "import torch, runpy, sys; torch.cuda.is_available = lambda: True; sys.argv = ['setup.py', 'install']; runpy.run_path('setup.py', run_name='__main__')")
   done
   rm -rf "$B"
+  repro_mark_env_ready granet
 }
 
 do_weights() {

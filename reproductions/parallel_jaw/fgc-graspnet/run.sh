@@ -99,8 +99,8 @@ do_code() {
 
 do_env() { # the environment is shared with ../rgb-matters and ../pointnetgpd
   source "$(conda info --base)/etc/profile.d/conda.sh"
-  if ! conda env list | grep -q "^$(repro_env pn2) "; then
-    conda create -y -n "$(repro_env pn2)" -c conda-forge --override-channels python=3.8 pip
+  if ! repro_env_ready pn2; then
+    repro_create_env pn2 -c conda-forge --override-channels python=3.8 pip
     activate
     pip install torch==1.13.1+cu117 torchvision==0.14.1+cu117 \
       --extra-index-url https://download.pytorch.org/whl/cu117
@@ -109,6 +109,7 @@ do_env() { # the environment is shared with ../rgb-matters and ../pointnetgpd
     pip install numpy==1.23.5 numba==0.56.4 llvmlite==0.39.1 scipy==1.10.1 open3d==0.17.0 \
       opencv-python==4.8.1.78 tensorboard==2.14.0 pyyaml tqdm transforms3d==0.3.1 trimesh==4.12.2 \
       Pillow==10.4.0
+    repro_mark_env_ready pn2
   fi
   activate
   if ! (cd "$WORK" && python -c "import torch, pointnet2._ext, knn_pytorch.knn_pytorch") 2>/dev/null; then

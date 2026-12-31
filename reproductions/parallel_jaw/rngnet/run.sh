@@ -84,9 +84,9 @@ activate() {
 }
 
 do_env() { # the environment is shared with ../hggd
+  repro_env_ready rngnet && return 0
   source "$(conda info --base)/etc/profile.d/conda.sh"
-  conda env list | grep -q "^$(repro_env rngnet) " && return 0
-  conda create -y -n "$(repro_env rngnet)" -c conda-forge --override-channels python=3.8
+  repro_create_env rngnet -c conda-forge --override-channels python=3.8
   activate
   pip install torch==1.11.0+cu113 torchvision==0.12.0+cu113 \
     --extra-index-url https://download.pytorch.org/whl/cu113
@@ -96,6 +96,7 @@ do_env() { # the environment is shared with ../hggd
   pip install cupoch e2cnn einops matplotlib numba numpy==1.23 open3d==0.17.0 opencv-python \
     scikit-image tensorboardX thop timm torchsummary tqdm trimesh==3.6.20 transforms3d autolab_core \
     cvxopt pandas scipy scikit-learn grasp_nms
+  repro_mark_env_ready rngnet
 }
 
 do_code() {

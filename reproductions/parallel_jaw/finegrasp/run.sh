@@ -88,16 +88,12 @@ do_code() {
 }
 
 do_env() {
-  local stage
+  repro_env_ready finegrasp && return 0
   [ -f "$C/robo_orchard_lab/version.py" ] && [ -d "$SBG/pointnet2" ] || {
     echo "run the code stage first" >&2
     exit 1
   }
-  if ! conda env list | grep -q "^$(repro_env economicgrasp) "; then
-    for stage in code env; do bash "$HERE/../economicgrasp/run.sh" "$stage"; done
-  fi
-  conda env list | grep -q "^$(repro_env finegrasp) " ||
-    conda create -y -n "$(repro_env finegrasp)" --clone "$(repro_env economicgrasp)"
+  repro_create_env finegrasp --clone economicgrasp economicgrasp code env
   activate
   pip install numpy==1.23.4 pydantic==2.10.6 pydantic-settings==2.15.0 transformers==4.49.0 \
     accelerate==1.15.0 datasets==5.0.1 safetensors==0.8.0 torch-geometric==2.8.1 \
@@ -111,6 +107,7 @@ do_env() {
     cumm-cu121==0.8.2
   PYTHONPATH=$HERE:$C:$SBG:$SBG/pointnet2 python -c \
     "import predict; predict.install_knn(); import robo_orchard_lab.models.finegrasp"
+  repro_mark_env_ready finegrasp
 }
 
 do_weights() {

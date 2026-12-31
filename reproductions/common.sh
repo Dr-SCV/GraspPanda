@@ -71,6 +71,67 @@ repro_env_prefix() {
   echo "${REPRO_CONDA_ENVS:-$(conda info --base 2>/dev/null)/envs}/$(repro_env "$1")"
 }
 
+# Resolve by name just as the script does. Conda can store named environments outside
+# its default envs folder. Keep activation in a subshell so the caller stays unchanged.
+repro_env_ready() (
+  source "$(conda info --base)/etc/profile.d/conda.sh" || return 1
+  conda activate "$(repro_env "$1")" >/dev/null 2>&1 &&
+    [ -f "$CONDA_PREFIX/.repro-ready-$1" ]
+)
+
+# Call last, with the environment active. A clone can inherit its base's files, so
+# only the marker for this stack counts.
+repro_mark_env_ready() {
+  touch "${CONDA_PREFIX:?}/.repro-ready-$1"
+}
+
+# This only guards creation. A failed listing must never trigger conda create -y.
+repro_env_exists() {
+  local name envs current
+  name=$(repro_env "$1")
+  envs=$(conda env list) || exit 1
+  while read -r current _; do
+    [ "$current" != "$name" ] || return 0
+  done <<< "$envs"
+  return 1
+}
+
+# repro_base_env <stack> <method> <stages...>: finish a shared stack before using it.
+repro_base_env() {
+  local stack=$1 script=$HERE/../$2/run.sh stage
+  repro_env_ready "$stack" && return 0
+  [ -f "$script" ] || {
+    echo "conda environment $(repro_env "$stack") is not ready and $script does not exist" >&2
+    return 1
+  }
+  for stage in "${@:3}"; do
+    # The code stage resets the checkout. Keep it when only installation failed.
+    if [ "$stage" = code ] && [ -d "${WORK%/*}/$2/code/.git" ] && repro_env_exists "$stack"; then
+      continue
+    fi
+    bash "$script" "$stage"
+  done
+}
+
+# repro_create_env <stack> <conda arguments...> or
+# repro_create_env <stack> --clone <base stack> <method> <stages...>.
+# Keep an unfinished environment and rerun the installation in it. Only a new clone
+# needs its base.
+repro_create_env() {
+  local stack=$1
+  shift
+  repro_env_exists "$stack" && return 0
+  if [ -e "$(repro_env_prefix "$stack")" ]; then
+    echo "will not replace the existing folder of $(repro_env "$stack")" >&2
+    return 1
+  fi
+  if [ "$1" = --clone ]; then
+    repro_base_env "${@:2}"
+    set -- --clone "$(repro_env "$2")"
+  fi
+  conda create -y -n "$(repro_env "$stack")" "$@"
+}
+
 # True if the requested stage is <name> or `all`: if repro_stage weights; then ...; fi
 repro_stage() {
   [ "$STAGE" = all ] || [ "$STAGE" = "$1" ]

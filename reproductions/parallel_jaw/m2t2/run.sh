@@ -89,13 +89,13 @@ do_code() {
 }
 
 do_env() {
+  repro_env_ready m2t2 && return 0
   [ -d "$C/.git" ] || {
     echo "run the code stage first" >&2
     exit 1
   }
   source "$(conda info --base)/etc/profile.d/conda.sh"
-  conda env list | grep -q "^$(repro_env m2t2) " && return 0
-  conda create -y -n "$(repro_env m2t2)" -c conda-forge --override-channels python=3.10
+  repro_create_env m2t2 -c conda-forge --override-channels python=3.10
   activate
   export CUDA_HOME="$CU" PATH="$CU/bin:$PATH" TORCH_CUDA_ARCH_LIST="${TORCH_CUDA_ARCH_LIST:-8.6}"
   export MAX_JOBS="${MAX_JOBS:-4}"
@@ -107,6 +107,7 @@ do_env() {
   pip install --no-build-isolation .
   pip install graspnetAPI --no-deps
   pip install transforms3d autolab_core "numpy<2"
+  repro_mark_env_ready m2t2
 }
 
 do_weights() { # Hugging Face revision of the file with the SHA-256 value CKPT_SHA
